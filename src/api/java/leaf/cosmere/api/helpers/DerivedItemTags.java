@@ -1,3 +1,7 @@
+/*
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
+ */
+
 package leaf.cosmere.api.helpers;
 
 import leaf.cosmere.api.CosmereAPI;
@@ -11,11 +15,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
@@ -24,6 +24,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 // Thanks to ProjectE's EMC mapper for inspiration on how to handle this
+
 /**
  * Adds items to tags like {@link CosmereTags.Items#CONTAINS_METAL} when they are crafted (at any depth) from something
  * already in the tag. Runs on the server after every data load; the result is bound into the real tags, so clients
@@ -36,9 +37,14 @@ import java.util.function.Predicate;
 public final class DerivedItemTags
 {
 	// excluded: datapack tag of items never derived into this tag, even when crafted from something in it
-	private record TrackedTag(TagKey<Item> items, TagKey<Block> blocks, TagKey<Item> excluded) {}
+	private record TrackedTag(TagKey<Item> items, TagKey<Block> blocks, TagKey<Item> excluded)
+	{
+	}
 
-	private record Conversion(Item result, List<Set<Item>> slots) {}
+	// figure out what recipe caused this and from what mod
+	private record Conversion(Item result, List<Set<Item>> slots, String source)
+	{
+	}
 
 	private static final List<TrackedTag> TRACKED = List.of(
 			new TrackedTag(CosmereTags.Items.CONTAINS_METAL, CosmereTags.Blocks.CONTAINS_METAL, CosmereTags.Items.CONTAINS_METAL_EXCLUSIONS),
@@ -55,7 +61,9 @@ public final class DerivedItemTags
 				ingredientMatching(r::isAdditionIngredient)));
 	}
 
-	private DerivedItemTags() {}
+	private DerivedItemTags()
+	{
+	}
 
 	@SuppressWarnings("unchecked")
 	public static synchronized <R extends Recipe<?>> void registerIngredientReader(Class<R> type, Function<R, List<Ingredient>> reader)
@@ -63,7 +71,9 @@ public final class DerivedItemTags
 		READERS.put(type, recipe -> reader.apply((R) recipe));
 	}
 
-	/** Called after tags are bound on a server data load (world start, /reload). */
+	/**
+	 * Called after tags are bound on a server data load (world start, /reload).
+	 */
 	public static synchronized void inject(RecipeManager recipeManager, RegistryAccess registryAccess)
 	{
 		final List<Conversion> conversions = readRecipes(recipeManager, registryAccess);
@@ -127,7 +137,9 @@ public final class DerivedItemTags
 					}
 					slots.add(options);
 				}
-				conversions.add(new Conversion(resultStack.getItem(), slots));
+				final String source = "recipe " + holder.id()
+						+ " (type " + BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()) + ")";
+				conversions.add(new Conversion(resultStack.getItem(), slots, source));
 			}
 			catch (Exception e)
 			{
@@ -138,9 +150,11 @@ public final class DerivedItemTags
 
 		// in-world conversions with no recipe: copper weathers and is scraped back, waxing and unwaxing (the wax is never metal)
 		BuiltInRegistries.BLOCK.getDataMap(NeoForgeDataMaps.OXIDIZABLES).forEach((key, oxidizable) ->
-				addTwoWay(conversions, BuiltInRegistries.BLOCK.get(key), oxidizable.nextOxidationStage()));
+				addTwoWay(conversions, BuiltInRegistries.BLOCK.get(key), oxidizable.nextOxidationStage(),
+						"data map " + NeoForgeDataMaps.OXIDIZABLES.id()));
 		BuiltInRegistries.BLOCK.getDataMap(NeoForgeDataMaps.WAXABLES).forEach((key, waxable) ->
-				addTwoWay(conversions, BuiltInRegistries.BLOCK.get(key), waxable.waxed()));
+				addTwoWay(conversions, BuiltInRegistries.BLOCK.get(key), waxable.waxed(),
+						"data map " + NeoForgeDataMaps.WAXABLES.id()));
 
 		if (!unreadable.isEmpty())
 		{
@@ -174,8 +188,11 @@ public final class DerivedItemTags
 				{
 					found.add(conversion.result());
 					grew = true;
-					CosmereAPI.logger.info("[DerivedTags] {}: {} added, thanks to {} in recipe",
-							tag.location(), BuiltInRegistries.ITEM.getKey(conversion.result()), BuiltInRegistries.ITEM.getKey(via.get()));
+					CosmereAPI.logger.info("[DerivedTags] {}: {} added, thanks to {} in {}",
+							tag.location(),
+							BuiltInRegistries.ITEM.getKey(conversion.result()),
+							BuiltInRegistries.ITEM.getKey(via.get()),
+							conversion.source());
 				}
 			}
 		}
@@ -215,13 +232,13 @@ public final class DerivedItemTags
 		registry.bindTags(tags);
 	}
 
-	private static void addTwoWay(List<Conversion> conversions, Block a, Block b)
+	private static void addTwoWay(List<Conversion> conversions, Block a, Block b, String source)
 	{
 		if (a.asItem() == Items.AIR || b.asItem() == Items.AIR)
 		{
 			return;
 		}
-		conversions.add(new Conversion(b.asItem(), List.of(Set.of(a.asItem()))));
-		conversions.add(new Conversion(a.asItem(), List.of(Set.of(b.asItem()))));
+		conversions.add(new Conversion(b.asItem(), List.of(Set.of(a.asItem())), source));
+		conversions.add(new Conversion(a.asItem(), List.of(Set.of(b.asItem())), source));
 	}
 }
