@@ -207,7 +207,7 @@ public class ClientNeoForgeEvents
 	public static void onRenderGuiOverlayPost(RenderGuiLayerEvent.Post event)
 	{
 		Minecraft mc = Minecraft.getInstance();
-		if (!mc.options.hideGui)
+		if (!mc.options.hideGui && !mc.getDebugOverlay().showDebugScreen()) // don't render in F1 and F3
 		{
 			ProfilerFiller profiler = mc.getProfiler();
 			LocalPlayer playerEntity = mc.player;
