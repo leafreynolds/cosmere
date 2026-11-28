@@ -12,6 +12,10 @@ import leaf.cosmere.common.network.ICosmerePacket;
 import leaf.cosmere.common.util.CosmereAttributeUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,7 +47,8 @@ public record StoreTapPowerMessage(
 						ByteBufCodecs.BOOL.encode(buf, msg.isCurio);
 					},
 					buf -> new StoreTapPowerMessage(
-							CosmereAttributeUtils.getAttributeByDescriptionId(ByteBufCodecs.STRING_UTF8.decode(buf)),
+							//read back the registry name it was written as
+							BuiltInRegistries.ATTRIBUTE.getHolderOrThrow(ResourceKey.create(Registries.ATTRIBUTE, ResourceLocation.parse(ByteBufCodecs.STRING_UTF8.decode(buf)))),
 							ByteBufCodecs.VAR_INT.decode(buf),
 							ByteBufCodecs.VAR_INT.decode(buf),
 							ByteBufCodecs.VAR_INT.decode(buf),
