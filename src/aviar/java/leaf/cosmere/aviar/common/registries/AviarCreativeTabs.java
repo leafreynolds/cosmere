@@ -27,6 +27,7 @@ public class AviarCreativeTabs
 									.displayItems((displayParameters, output) ->
 									{
 										CreativeTabDeferredRegister.addToDisplay(AviarItems.ITEMS, output);
+										CreativeTabDeferredRegister.addToDisplay(AviarBlocks.BLOCKS, output);
 										//AviarItems.METAL_VIAL.get().addFilled(output);
 										//CreativeTabDeferredRegister.addToDisplay(AllomancyBlocks.BLOCKS, output);
 									})

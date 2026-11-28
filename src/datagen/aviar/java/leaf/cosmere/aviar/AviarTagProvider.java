@@ -10,6 +10,7 @@ import leaf.cosmere.aviar.common.registries.AviarBlocks;
 import leaf.cosmere.tag.BaseTagProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import javax.annotation.Nullable;
@@ -55,6 +56,7 @@ public class AviarTagProvider extends BaseTagProvider
 	{
 		//addToTag(BlockTags.NEEDS_STONE_TOOL, BlocksRegistry.METALWORKING_TABLE);
 		//addToHarvestTag(BlockTags.MINEABLE_WITH_AXE, BlocksRegistry.METALWORKING_TABLE);
+		addToHarvestTag(BlockTags.MINEABLE_WITH_AXE, AviarBlocks.PERCHES);
 
 	}
 

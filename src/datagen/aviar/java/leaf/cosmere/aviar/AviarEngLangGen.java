@@ -1,5 +1,5 @@
 /*
- * File updated ~ 10 - 10 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.aviar;
@@ -40,8 +40,6 @@ public class AviarEngLangGen extends LanguageProvider
 		addCurioIdentifiers();
 		addConfigs();
 		addCommands();
-		addKeybindings();
-		addStats();
 
 	}
 
@@ -95,6 +93,9 @@ public class AviarEngLangGen extends LanguageProvider
 
 	private void addTooltips()
 	{
+		add("aviar.shoulders_full", "Both shoulders are taken");
+		add("aviar.perch_taken", "This perch already has a bird");
+		add("aviar.perch_not_yours", "The bird pecks at your hand. It doesn't want to go with you.");
 
 	}
 
@@ -124,11 +125,4 @@ public class AviarEngLangGen extends LanguageProvider
 	{
 	}
 
-	private void addKeybindings()
-	{
-	}
-
-	private void addStats()
-	{
-	}
 }

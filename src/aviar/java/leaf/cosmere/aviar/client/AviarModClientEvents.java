@@ -5,8 +5,10 @@
 package leaf.cosmere.aviar.client;
 
 import leaf.cosmere.api.CosmereAPI;
+import leaf.cosmere.aviar.client.render.AviarPerchRenderer;
 import leaf.cosmere.aviar.client.render.layers.AviarOnShoulderLayer;
 import leaf.cosmere.aviar.common.Aviar;
+import leaf.cosmere.aviar.common.registries.AviarBlockEntityTypes;
 import leaf.cosmere.aviar.common.registries.AviarEntityTypes;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -29,6 +31,12 @@ public class AviarModClientEvents
 		//register the parrot as a normal rendering mob entity
 		EntityRenderers.register(AviarEntityTypes.AVIAR_ENTITY.get(), ParrotRenderer::new);
 		CosmereAPI.logger.info("Cosmere Aviar mod client setup complete!");
+	}
+
+	@SubscribeEvent
+	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
+	{
+		event.registerBlockEntityRenderer(AviarBlockEntityTypes.PERCH.get(), AviarPerchRenderer::new);
 	}
 
 	@SubscribeEvent

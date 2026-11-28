@@ -363,7 +363,7 @@ neoForge {
 		datagenMod.modSourceSets.add(sourceSet.flatMap(s -> getExtraSourceSet(s, 'datagen')))
 	}
 
-	def gameTestNamespaces = 'cosmere,allomancy,feruchemy,hemalurgy,surgebinding,sandmastery,cosmeretools'
+	def gameTestNamespaces = 'cosmere,allomancy,feruchemy,hemalurgy,surgebinding,sandmastery,cosmeretools,aviar'
 
 	runs {
 		configureEach {

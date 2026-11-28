@@ -4,6 +4,7 @@
 
 package leaf.cosmere.aviar;
 
+import leaf.cosmere.aviar.blocks.AviarBlockModelsGen;
 import leaf.cosmere.aviar.common.Aviar;
 import leaf.cosmere.aviar.items.AviarItemModelsGen;
 import leaf.cosmere.aviar.loottables.AviarLootTableGen;
@@ -34,6 +35,7 @@ public class AviarDataGenerator
 		generator.addProvider(true, new AviarTagProvider(packOutput, lookupProvider, existingFileHelper));
 		generator.addProvider(true, new AviarLootTableGen(packOutput, lookupProvider));
 		generator.addProvider(true, new AviarItemModelsGen(packOutput, existingFileHelper));
+		generator.addProvider(true, new AviarBlockModelsGen(packOutput, existingFileHelper));
 		generator.addProvider(true, new AviarRecipeGen(packOutput, lookupProvider));
 		generator.addProvider(true, new AviarPatchouliGen(packOutput));
 	}
