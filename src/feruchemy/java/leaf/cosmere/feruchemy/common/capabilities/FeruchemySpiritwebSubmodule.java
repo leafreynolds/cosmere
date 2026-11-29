@@ -13,6 +13,7 @@ import leaf.cosmere.api.math.MathHelper;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import leaf.cosmere.common.registration.impl.AttributeRegistryObject;
 import leaf.cosmere.feruchemy.client.gui.FeruchemySpiritwebMenu;
 import leaf.cosmere.feruchemy.common.config.FeruchemyConfigs;
@@ -30,6 +31,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class FeruchemySpiritwebSubmodule implements ISpiritwebSubmodule
@@ -99,7 +101,9 @@ public class FeruchemySpiritwebSubmodule implements ISpiritwebSubmodule
 		{
 			final RingMetalmindItem metalmindItem = (RingMetalmindItem) FeruchemyItems.METAL_RINGS.get(metalType).get();
 			itemStack = new ItemStack(metalmindItem);
-			metalmindItem.setCharge(itemStack, (int) (metalmindItem.getMaxCharge(itemStack) * fillAmount));
+			//a starting metalmind is the player's own, so it's keyed to them
+			long amount = (long) (metalmindItem.getInvestitureCapacity(itemStack) * fillAmount);
+			metalmindItem.getStore(itemStack).insert(FeruchemyCharge.key(metalType, Optional.of(player.getUUID())), amount, false);
 		}
 		PlayerHelper.addItem(player, itemStack);
 	}

@@ -3,14 +3,14 @@
   "category": "equipment",
   "group": "ring",
   "key": {
-    "X": {
-      "tag": "c:ingots/cadmium"
+    "N": {
+      "tag": "c:nuggets/cadmium"
     }
   },
   "pattern": [
-    " X ",
-    "X X",
-    " X "
+    "NNN",
+    "N N",
+    "NNN"
   ],
   "result": {
     "count": 1,

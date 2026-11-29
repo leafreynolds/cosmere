@@ -16,8 +16,6 @@ import leaf.cosmere.feruchemy.common.effects.tap.*;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class FeruchemyEffects
 {
@@ -27,8 +25,8 @@ public class FeruchemyEffects
 	public static final Map<Metals.MetalType, CosmereEffectRegistryObject<CosmereEffect>> TAPPING_EFFECTS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasFeruchemicalEffect)
-					.collect(Collectors.toMap(
-									Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+									Metals.MetalType.class,
 									type -> EFFECTS.register(
 											"tapping_" + type.getName(),
 											() -> makeTappingEffect(type))
@@ -38,8 +36,8 @@ public class FeruchemyEffects
 	public static final Map<Metals.MetalType, CosmereEffectRegistryObject<CosmereEffect>> STORING_EFFECTS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasFeruchemicalEffect)
-					.collect(Collectors.toMap(
-									Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+									Metals.MetalType.class,
 									type -> EFFECTS.register(
 											"storing_" + type.getName(),
 											() -> makeStoringEffect(type))

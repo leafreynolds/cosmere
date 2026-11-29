@@ -4,6 +4,7 @@
 
 package leaf.cosmere.sandmastery.common.registries;
 
+import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.common.compat.dynamickeybinds.PowerKeybinds;
 import leaf.cosmere.common.registration.impl.ManifestationDeferredRegister;
@@ -14,8 +15,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static leaf.cosmere.api.Constants.Strings.KEYS_CATEGORY;
 import static leaf.cosmere.sandmastery.common.utils.SandmasteryConstants.*;
@@ -26,8 +25,8 @@ public class SandmasteryManifestations
 
 	public static final Map<Taldain.Mastery, ManifestationRegistryObject<SandmasteryManifestation>> SANDMASTERY_POWERS =
 			Arrays.stream(Taldain.Mastery.values())
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Taldain.Mastery.class,
 							investiture ->
 									MANIFESTATIONS.register(
 											investiture.getName(),

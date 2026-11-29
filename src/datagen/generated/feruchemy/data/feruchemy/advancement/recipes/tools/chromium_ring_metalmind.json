@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/chromium"
+            "items": "#c:nuggets/chromium"
           }
         ]
       },

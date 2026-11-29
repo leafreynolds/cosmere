@@ -4,6 +4,7 @@
 
 package leaf.cosmere.allomancy.common.eventHandlers;
 
+import leaf.cosmere.allomancy.common.datamaps.AllomancyDataMaps;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.coinpouch.CoinPouchItemHandler;
 import leaf.cosmere.allomancy.common.registries.AllomancyAttributes;
@@ -17,6 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 
 @EventBusSubscriber(modid = Allomancy.MODID)
@@ -37,6 +39,12 @@ public class AllomancyModBusEventHandler
 		}
 
 		event.add(EntityType.WARDEN, AllomancyAttributes.ALLOMANCY_ATTRIBUTES.get(Metals.MetalType.BRONZE).getHolder());
+	}
+
+	@SubscribeEvent
+	public static void registerDataMaps(RegisterDataMapTypesEvent event)
+	{
+		event.register(AllomancyDataMaps.BURN_TIME);
 	}
 
 	@SubscribeEvent

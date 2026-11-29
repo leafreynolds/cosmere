@@ -1,5 +1,5 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding;
@@ -11,10 +11,7 @@ import leaf.cosmere.api.providers.IEntityTypeProvider;
 import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.common.registration.impl.ManifestationRegistryObject;
 import leaf.cosmere.surgebinding.common.Surgebinding;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingBannerPatterns;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingEntityTypes;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingItems;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
+import leaf.cosmere.surgebinding.common.registries.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
@@ -163,6 +160,11 @@ public class SurgebindingEngLangGen extends LanguageProvider
 	{
 		//ItemGroups/Tabs
 		add("tabs.surgebinding.items", "Surgebinding");
+		add("tabs.surgebinding.gems", "Gems");
+		add("tooltip.surgebinding.gem_cut.flawed", "Flawed cut");
+		add("tooltip.surgebinding.gem_cut.fine", "Fine cut");
+		add("tooltip.surgebinding.gem_cut.perfect", "Perfect cut");
+		add("tooltip.surgebinding.gem_stormlight", "Stormlight: %s/%s BEU");
 
 	}
 

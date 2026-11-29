@@ -1,27 +1,26 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.feruchemy.common.eventHandlers;
 
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
+import leaf.cosmere.api.investiture.IInvestitureItem;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
-import leaf.cosmere.common.charge.IChargeable;
+import leaf.cosmere.common.cap.item.DataMapItemCapabilities;
 import leaf.cosmere.common.datamaps.CosmereDataMaps;
 import leaf.cosmere.common.datamaps.MetalmindProperties;
 import leaf.cosmere.common.eventHandlers.ModBusEventHandler;
+import leaf.cosmere.common.investiture.ItemInvestitureStore;
 import leaf.cosmere.feruchemy.common.Feruchemy;
 import leaf.cosmere.feruchemy.common.items.DataMapMetalmindBehavior;
 import leaf.cosmere.feruchemy.common.items.MetalmindCurio;
 import leaf.cosmere.feruchemy.common.registries.FeruchemyAttributes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import top.theillusivec4.curios.api.CuriosCapability;
@@ -55,39 +54,29 @@ public class FeruchemyModBusEventHandler
 		event.register(CosmereDataMaps.METALMIND);
 	}
 
-	@SubscribeEvent
-	public static void registerCapabilities(RegisterCapabilitiesEvent event)
+	//data map metalminds get a store and a curio slot, our own items handle both themselves
+	public static void addDataMapCapabilities()
 	{
-		//the data map is empty until datapacks load, so register every item and check for an
-		//entry at query time. item caps aren't cached, so /reload is picked up straight away
-		for (Item item : BuiltInRegistries.ITEM)
-		{
-			if (!(item instanceof IChargeable))
-			{
-				event.registerItem(
-						CosmereItemCapabilities.CHARGEABLE,
-						(stack, context) ->
-						{
-							MetalmindProperties properties = CosmereDataMaps.getMetalmindProperties(stack.getItem());
-							return properties != null ? new DataMapMetalmindBehavior(properties) : null;
-						},
-						item);
-			}
+		DataMapItemCapabilities.add(
+				CosmereItemCapabilities.INVESTITURE_STORE,
+				item -> !(item instanceof IInvestitureItem),
+				stack ->
+				{
+					MetalmindProperties properties = CosmereDataMaps.getMetalmindProperties(stack.getItem());
+					return properties != null
+					       ? new ItemInvestitureStore(stack, new DataMapMetalmindBehavior(properties))
+					       : null;
+				});
 
-			//curios wrapper for data-map metalminds
-			//curios mod will sort ICurioItem items itself
-			if (!(item instanceof ICurioItem))
-			{
-				event.registerItem(
-						CuriosCapability.ITEM,
-						(stack, context) ->
-						{
-							MetalmindProperties properties = CosmereDataMaps.getMetalmindProperties(stack.getItem());
-							return properties != null
-							       ? new MetalmindCurio(stack, new DataMapMetalmindBehavior(properties)) : null;
-						},
-						item);
-			}
-		}
+		DataMapItemCapabilities.add(
+				CuriosCapability.ITEM,
+				item -> !(item instanceof ICurioItem),
+				stack ->
+				{
+					MetalmindProperties properties = CosmereDataMaps.getMetalmindProperties(stack.getItem());
+					return properties != null
+					       ? new MetalmindCurio(stack, new DataMapMetalmindBehavior(properties))
+					       : null;
+				});
 	}
 }

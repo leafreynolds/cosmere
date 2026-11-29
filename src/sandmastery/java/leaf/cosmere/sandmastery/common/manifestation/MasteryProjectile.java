@@ -28,9 +28,9 @@ public class MasteryProjectile extends SandmasteryManifestation
 	}
 
 	@Override
-	protected int getBaseCost()
+	protected double getBaseCostBeu()
 	{
-		return 100;
+		return 0.25;
 	}
 
 	@Override

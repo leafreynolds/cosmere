@@ -153,7 +153,7 @@ public class Cryptic extends TamableAnimal
 
 	static
 	{
-		TAMING_INGREDIENTS = SurgebindingItems.GEMSTONE_LARGE.values().stream()
+		TAMING_INGREDIENTS = SurgebindingItems.SPHERE_BROAM.values().stream()
 				.map(ItemRegistryObject::asItem).collect(Collectors.toSet());
 	}
 }

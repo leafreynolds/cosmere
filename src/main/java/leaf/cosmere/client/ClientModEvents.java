@@ -1,5 +1,5 @@
 /*
- * File updated ~ 8 - 10 - 2022 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.client;
@@ -7,6 +7,8 @@ package leaf.cosmere.client;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.client.render.CosmereRenderers;
 import leaf.cosmere.common.Cosmere;
+import leaf.cosmere.common.investiture.InvestitureClock;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +30,10 @@ public class ClientModEvents
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
+		InvestitureClock.setClientClock(
+				() -> Minecraft.getInstance().level == null
+				      ? 0L
+				      : Minecraft.getInstance().level.getGameTime());
 		CosmereAPI.logger.info("Cosmere client setup complete!");
 	}
 

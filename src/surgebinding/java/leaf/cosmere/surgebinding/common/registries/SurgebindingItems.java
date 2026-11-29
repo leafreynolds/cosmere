@@ -1,28 +1,30 @@
 
 /*
- * File updated ~ 6 - 2 - 2025 ~ Leaf
+ * File updated ~ 28 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.registries;
 
-import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Roshar;
 import leaf.cosmere.common.properties.PropTypes;
 import leaf.cosmere.common.registration.impl.ItemDeferredRegister;
 import leaf.cosmere.common.registration.impl.ItemRegistryObject;
 import leaf.cosmere.surgebinding.common.Surgebinding;
+import leaf.cosmere.surgebinding.common.gems.GemData;
+import leaf.cosmere.surgebinding.common.gems.GemForm;
+import leaf.cosmere.surgebinding.common.gems.Gems;
+import leaf.cosmere.surgebinding.common.gems.Sphere;
 import leaf.cosmere.surgebinding.common.items.*;
 import leaf.cosmere.surgebinding.common.items.tiers.ShardbladeItemTier;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class SurgebindingItems
 {
@@ -42,85 +44,175 @@ public class SurgebindingItems
 
 	public static final ItemRegistryObject<ShardplateCurioItem> SHARDPLATE = ITEMS.register("shardplate", () -> new ShardplateCurioItem(PropTypes.Items.SHARDPLATE.get()));
 
+	public static final ItemRegistryObject<HeatrialItem> HEATRIAL = ITEMS.register("heatrial", HeatrialItem::new);
+
 	public static final ItemRegistryObject<BannerPatternItem> SURGE_BANNER_PATTERN = ITEMS.register("surge_banner_pattern", () -> new BannerPatternItem(SurgebindingTags.BannerPatterns.PATTERN_ITEM_SURGE, new Item.Properties().stacksTo(1)));
 	public static final ItemRegistryObject<BannerPatternItem> RADIANT_ORDER_BANNER_PATTER = ITEMS.register("radiant_order_banner_pattern", () -> new BannerPatternItem(SurgebindingTags.BannerPatterns.PATTERN_ITEM_RADIANT_ORDER, new Item.Properties().stacksTo(1)));
 
 	public static final Map<Roshar.RadiantOrder, ItemRegistryObject<HonorbladeItem>> HONORBLADES =
 			Arrays.stream(EnumUtils.RADIANT_ORDERS)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.RadiantOrder.class,
 							type -> ITEMS.register(
 									type.getName() + "_honorblade",
 									() -> new HonorbladeItem(type, SHARDBLADE_ITEM_TIER, 24, -2.4F, PropTypes.Items.SHARDBLADE.get())
 							)));
 
-	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> GEMSTONE_SMALL =
+	//spheres, a chip, mark or broam of gem in a glass marble
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> SPHERE_CHIP =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
+							type -> ITEMS.register(type.getName() + "_chip",
+									() -> gem(type, GemForm.SPHERE, Sphere.CHIP.volume(), 16))
+					));
+
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> SPHERE_MARK =
+			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
+							type -> ITEMS.register(type.getName() + "_mark",
+									() -> gem(type, GemForm.SPHERE, Sphere.MARK.volume(), 16))
+					));
+
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> SPHERE_BROAM =
+			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
+							type -> ITEMS.register(type.getName() + "_broam",
+									() -> gem(type, GemForm.SPHERE, Sphere.BROAM.volume(), 16))
+					));
+
+	//whole stones from ores and gemhearts
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> UNCUT_SMALL =
+			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
+							type -> ITEMS.register(smallUncutName(type),
+									() -> gem(type, GemForm.UNCUT, Gems.SMALL_VOLUME, 64))
+					));
+
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> UNCUT_MEDIUM =
+			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
+							type -> ITEMS.register("uncut_" + type.getName() + "_medium",
+									() -> gem(type, GemForm.UNCUT, Gems.MEDIUM_VOLUME, 16))
+					));
+
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> UNCUT_LARGE =
+			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
+							type -> ITEMS.register("uncut_" + type.getName() + "_large",
+									() -> gem(type, GemForm.UNCUT, Gems.LARGE_VOLUME, 4))
+					));
+
+	//whole stones cut at the gem cutting station, these are not spheres
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> CUT_SMALL =
+			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							type -> ITEMS.register("cut_" + type.getName() + "_small",
-									() -> new GemstoneItem(type, Roshar.GemSize.SMALL))
+									() -> gem(type, GemForm.CUT, Gems.SMALL_VOLUME, 16))
 					));
 
-	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> GEMSTONE_MEDIUM =
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> CUT_MEDIUM =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							type -> ITEMS.register("cut_" + type.getName() + "_medium",
-									() -> new GemstoneItem(type, Roshar.GemSize.MEDIUM))
+									() -> gem(type, GemForm.CUT, Gems.MEDIUM_VOLUME, 8))
 					));
 
-	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> GEMSTONE_LARGE =
+	public static final Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> CUT_LARGE =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							type -> ITEMS.register("cut_" + type.getName() + "_large",
-									() -> new GemstoneItem(type, Roshar.GemSize.LARGE))
+									() -> gem(type, GemForm.CUT, Gems.LARGE_VOLUME, 1))
 					));
 
-	static Roshar.Gemstone[] gemstone = {Roshar.Gemstone.SAPPHIRE, Roshar.Gemstone.SMOKESTONE, Roshar.Gemstone.RUBY, Roshar.Gemstone.DIAMOND, Roshar.Gemstone.GARNET, Roshar.Gemstone.ZIRCON, Roshar.Gemstone.TOPAZ, Roshar.Gemstone.HELIODOR};
-	public static final Map<Roshar.Gemstone, ItemRegistryObject<Item>> GEMSTONE =
-			Arrays.stream(gemstone)
-					.collect(Collectors.toMap(
-							Function.identity(),
-							type -> ITEMS.register(
-									type == Roshar.Gemstone.DIAMOND ? "rosharan_diamond" : type.getName(),
-									() -> new Item(new Item.Properties()))
-					));
+	public static ItemRegistryObject<GemstoneItem> sphere(Sphere sphere, Roshar.Gemstone gem)
+	{
+		return spheres(sphere).get(gem);
+	}
 
-	public static final Map<Roshar.Gemstone, ItemRegistryObject<Item>> GEMSTONE_MARKS =
-			Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-					.collect(Collectors.toMap(
-							Function.identity(),
-							type -> ITEMS.register(
-									type.getName() + Constants.RegNameStubs.MARK,
-									() -> new Item(new Item.Properties())
-							)));
+	public static Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> spheres(Sphere sphere)
+	{
+		return switch (sphere)
+		{
+			case CHIP -> SPHERE_CHIP;
+			case MARK -> SPHERE_MARK;
+			case BROAM -> SPHERE_BROAM;
+		};
+	}
+
+	public static ItemRegistryObject<GemstoneItem> cut(Roshar.GemSize size, Roshar.Gemstone gem)
+	{
+		return cuts(size).get(gem);
+	}
+
+	public static Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> cuts(Roshar.GemSize size)
+	{
+		return switch (size)
+		{
+			case SMALL -> CUT_SMALL;
+			case MEDIUM -> CUT_MEDIUM;
+			case LARGE -> CUT_LARGE;
+		};
+	}
+
+	public static Map<Roshar.Gemstone, ItemRegistryObject<GemstoneItem>> uncuts(Roshar.GemSize size)
+	{
+		return switch (size)
+		{
+			case SMALL -> UNCUT_SMALL;
+			case MEDIUM -> UNCUT_MEDIUM;
+			case LARGE -> UNCUT_LARGE;
+		};
+	}
+
+	public static ItemRegistryObject<GemstoneItem> uncut(Roshar.GemSize size, Roshar.Gemstone gem)
+	{
+		return uncuts(size).get(gem);
+	}
+
+	//vanilla already has diamond, emerald and amethyst items, so ours say rosharan
+	private static String smallUncutName(Roshar.Gemstone type)
+	{
+		return switch (type)
+		{
+			case DIAMOND, EMERALD, AMETHYST -> "rosharan_" + type.getName();
+			default -> type.getName();
+		};
+	}
+
+	private static GemstoneItem gem(Roshar.Gemstone type, GemForm form, int volume, int stackSize)
+	{
+		Item.Properties properties = new Item.Properties().stacksTo(stackSize).rarity(Rarity.UNCOMMON);
+		return new GemstoneItem(new GemData(type, form, volume), properties);
+	}
 
 	public static final ItemRegistryObject<Item> RAW_CHULL_LEG = ITEMS.register("raw_chull_leg", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(5)
-					
 					.build())));
 
 	public static final ItemRegistryObject<Item> COOKED_CHULL_LEG = ITEMS.register("cooked_chull_leg", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(10)
-					
 					.build())));
 
 	public static final ItemRegistryObject<Item> RAW_CHULL_MEAT = ITEMS.register("raw_chull_meat", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(4)
-					
 					.build())));
 
 	public static final ItemRegistryObject<Item> COOKED_CHULL_MEAT = ITEMS.register("cooked_chull_meat", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(8)
-					
 					.build())));
-
 
 	public static final ItemRegistryObject<DeferredSpawnEggItem> CHULL_EGG = ITEMS.registerSpawnEgg(SurgebindingEntityTypes.CHULL, 0x6c482f, 0x8a1a08);
 	public static final ItemRegistryObject<DeferredSpawnEggItem> CRYPTIC_EGG = ITEMS.registerSpawnEgg(SurgebindingEntityTypes.CRYPTIC, 0x272727, 0x4d4d4d);

@@ -4,6 +4,7 @@
 
 package leaf.cosmere.surgebinding.common.config;
 
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.common.config.ICosmereConfig;
 import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -17,14 +18,40 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	private final ModConfigSpec configSpec;
 
 	public final ModConfigSpec.IntValue MAX_SHARDBLADES;
-	public final ModConfigSpec.IntValue PLAYER_MAX_STORMLIGHT;
-	public final ModConfigSpec.IntValue PLAYER_DRAW_SPEED;
-	public final ModConfigSpec.IntValue STORMLIGHT_DRAIN_RATE;
-	public final ModConfigSpec.IntValue PROGRESSION_BONEMEAL_COST;
-	public final ModConfigSpec.IntValue PROGRESSION_HEAL_COST;
-	public final ModConfigSpec.IntValue PROGRESSION_AGE_UP_COST;
+	public final ModConfigSpec.ConfigValue<List<? extends Number>> MAX_STORMLIGHT_BEU_BY_IDEAL;
+	public final ModConfigSpec.ConfigValue<List<? extends Number>> LEAK_BEU_PER_SECOND_BY_IDEAL;
+	public final ModConfigSpec.ConfigValue<List<? extends Number>> EFFICIENCY_BY_IDEAL;
+	public final ModConfigSpec.DoubleValue HEAL_BEU_PER_HALF_HEART;
+	public final ModConfigSpec.DoubleValue LOW_LIGHT_FRACTION;
+	public final ModConfigSpec.DoubleValue LOW_LIGHT_HEAL_COST_MULTIPLIER;
+	public final ModConfigSpec.ConfigValue<List<? extends Number>> REGEN_TIERS_BEU;
+	public final ModConfigSpec.ConfigValue<List<? extends Number>> TOUGHNESS_TIERS_BEU;
+	public final ModConfigSpec.ConfigValue<List<? extends Number>> HEAL_LEVEL_BY_TIER;
+	public final ModConfigSpec.DoubleValue DAMAGE_RESISTANCE_PER_TIER;
+	public final ModConfigSpec.DoubleValue COMBAT_BUFF_BEU_PER_SECOND;
+	public final ModConfigSpec.DoubleValue IDLE_BUFF_BEU_PER_SECOND;
+	public final ModConfigSpec.DoubleValue WATER_BREATHING_BEU_PER_SECOND;
+	public final ModConfigSpec.DoubleValue PLATE_LEECH_BEU_PER_SECOND;
+
+	public final ModConfigSpec.DoubleValue ABRASION_BEU_PER_TICK_PER_LEVEL;
+	public final ModConfigSpec.DoubleValue TENSION_BEU_PER_TICK_PER_LEVEL;
+	public final ModConfigSpec.DoubleValue ILLUMINATION_BEU_PER_TICK;
+	public final ModConfigSpec.DoubleValue TRANSPORTATION_GLOW_BEU_PER_ENTITY;
+	public final ModConfigSpec.DoubleValue GRAVITATION_FLIGHT_BEU_PER_TICK;
+	public final ModConfigSpec.DoubleValue GRAVITATION_LASH_BEU;
+	public final ModConfigSpec.DoubleValue ADHESION_LASH_BEU;
+	public final ModConfigSpec.DoubleValue ADHESION_REFUND_BEU_PER_SECOND;
+	public final ModConfigSpec.DoubleValue COHESION_BREAK_BEU;
+	public final ModConfigSpec.DoubleValue DIVISION_IGNITE_BEU;
+	public final ModConfigSpec.DoubleValue DIVISION_DESTROY_BEU;
+	public final ModConfigSpec.DoubleValue DIVISION_WITHER_BEU;
+	public final ModConfigSpec.DoubleValue SOULCAST_BEU;
+	public final ModConfigSpec.DoubleValue SOULCAST_METAL_BEU;
+	public final ModConfigSpec.DoubleValue PROGRESSION_BONEMEAL_COST;
+	public final ModConfigSpec.DoubleValue PROGRESSION_HEAL_COST;
+	public final ModConfigSpec.DoubleValue PROGRESSION_AGE_UP_COST;
 	public final ModConfigSpec.BooleanValue NIGHTBLOOD_SPOILERS;
-	public final ModConfigSpec.IntValue SHARDPLATE_PROTECTION_INVESTITURE_COST;
+	public final ModConfigSpec.DoubleValue SHARDPLATE_PROTECTION_INVESTITURE_COST;
 
 
 	//public final ModConfigSpec.ConfigValue<List<? extends String>> FIRST_IDEALS;
@@ -41,16 +68,48 @@ public class SurgebindingServerConfig implements ICosmereConfig
 		builder.comment("Surgebinding Config. This config is synced between server and client.").push("surgebinding");
 
 		MAX_SHARDBLADES = builder.comment("How many shardblades total that the user can bond").defineInRange("shardbladeBondAmount", 10, 0, 20);
-		PLAYER_MAX_STORMLIGHT = builder.comment("How much stormlight can a player hold at once").defineInRange("playerMaxStormlight", 5000, 100, 20000);
-		PLAYER_DRAW_SPEED = builder.comment("How fast a player draws in or breathes out stormlight using keybinds.").defineInRange("playerDrawSpeed", 150, 5, 20000);
-		STORMLIGHT_DRAIN_RATE = builder.comment("How many points of stormlight drain per second").defineInRange("stormlightDrainRate", 5, 1, 100);
-		PROGRESSION_BONEMEAL_COST = builder.comment("How many points of stormlight to trigger the bonemeal effect").defineInRange("progressionBonemealStormlightCost", 20, 1, 1000);
-		PROGRESSION_HEAL_COST = builder.comment("How many points of stormlight per half a heart healed").defineInRange("progressionHealStormlightCost", 20, 1, 1000);
-		PROGRESSION_AGE_UP_COST = builder.comment("How many points of stormlight per age up on a baby mob").defineInRange("progressionAgeUpCost", 50, 1, 1000);
+		final Predicate<Object> beuValidator = o -> o instanceof Number n && n.doubleValue() >= 0;
+
+		builder.push("radiant");
+		MAX_STORMLIGHT_BEU_BY_IDEAL = builder.comment("Most stormlight in BEU a radiant can hold, one entry per ideal from first to fifth").defineList("maxStormlightBeuByIdeal", List.<Number>of(1000.0, 1250.0, 1500.0, 1750.0, 2000.0), beuValidator);
+		LEAK_BEU_PER_SECOND_BY_IDEAL = builder.comment("BEU of held stormlight that leaks from the body each second, one entry per ideal from first to fifth").defineList("leakBeuPerSecondByIdeal", List.<Number>of(0.3, 0.2, 0.1, 0.05, 0.02), beuValidator);
+		EFFICIENCY_BY_IDEAL = builder.comment("How well a radiant uses stormlight, one entry per ideal from first to fifth. A cost of 10 at 0.5 takes 20").defineList("efficiencyByIdeal", List.<Number>of(0.5, 0.6, 0.7, 0.8, 0.9), o -> o instanceof Number n && n.doubleValue() > 0);
+		HEAL_BEU_PER_HALF_HEART = builder.comment("BEU spent per half heart of passive healing").defineInRange("healBeuPerHalfHeart", 2.0, 0.0, 1000.0);
+		LOW_LIGHT_FRACTION = builder.comment("Below this share of their own maximum held, passive healing costs more").defineInRange("lowLightFraction", 0.1, 0.0, 1.0);
+		LOW_LIGHT_HEAL_COST_MULTIPLIER = builder.comment("Passive healing costs this many times the BEU while below lowLightFraction").defineInRange("lowLightHealCostMultiplier", 2.0, 1.0, 100.0);
+		REGEN_TIERS_BEU = builder.comment("BEU held to reach each healing speed tier, lowest first").defineList("regenTiersBeu", List.<Number>of(1000.0, 1500.0, 2000.0), beuValidator);
+		TOUGHNESS_TIERS_BEU = builder.comment("BEU held to reach each damage resistance tier, lowest first. Nothing below the first").defineList("toughnessTiersBeu", List.<Number>of(1000.0, 1500.0, 2000.0), beuValidator);
+		HEAL_LEVEL_BY_TIER = builder.comment("Healing speed level, same curve as tapping gold, so a half heart every 200 / level^1.5 ticks. The first entry is below the first tier, then one per tier reached. Capped at 10").defineList("healLevelByTier", List.<Number>of(3, 5, 8, 10), o -> o instanceof Number n && n.intValue() >= 1 && n.intValue() <= 10);
+		DAMAGE_RESISTANCE_PER_TIER = builder.comment("Share of incoming damage resisted per toughness tier reached").defineInRange("damageResistancePerTier", 0.05, 0.0, 0.2);
+		COMBAT_BUFF_BEU_PER_SECOND = builder.comment("BEU per second for the strength and speed boost after being hurt by a mob").defineInRange("combatBuffBeuPerSecond", 0.5, 0.0, 1000.0);
+		IDLE_BUFF_BEU_PER_SECOND = builder.comment("BEU per second for the haste and speed boost out of combat").defineInRange("idleBuffBeuPerSecond", 0.1, 0.0, 1000.0);
+		WATER_BREATHING_BEU_PER_SECOND = builder.comment("BEU per second to breathe underwater").defineInRange("waterBreathingBeuPerSecond", 0.1, 0.0, 1000.0);
+		PLATE_LEECH_BEU_PER_SECOND = builder.comment("BEU each second a radiant's own worn shardplate draws from them while it isn't full").defineInRange("plateLeechBeuPerSecond", 10.0, 0.0, 10000.0);
+		builder.pop();
+
+		builder.push("surges");
+		ABRASION_BEU_PER_TICK_PER_LEVEL = builder.comment("BEU per tick per mode level for abrasion").defineInRange("abrasionBeuPerTickPerLevel", 0.01, 0.0, 100.0);
+		TENSION_BEU_PER_TICK_PER_LEVEL = builder.comment("BEU per tick per mode level for tension").defineInRange("tensionBeuPerTickPerLevel", 0.005, 0.0, 100.0);
+		ILLUMINATION_BEU_PER_TICK = builder.comment("BEU per tick for illumination").defineInRange("illuminationBeuPerTick", 0.004, 0.0, 100.0);
+		TRANSPORTATION_GLOW_BEU_PER_ENTITY = builder.comment("BEU per entity transportation marks with glowing").defineInRange("transportationGlowBeuPerEntity", 0.1, 0.0, 1000.0);
+		GRAVITATION_FLIGHT_BEU_PER_TICK = builder.comment("BEU per tick spent flying with gravitation").defineInRange("gravitationFlightBeuPerTick", 0.025, 0.0, 100.0);
+		GRAVITATION_LASH_BEU = builder.comment("BEU per hit to lash a target into the sky").defineInRange("gravitationLashBeu", 2.0, 0.0, 1000.0);
+		ADHESION_LASH_BEU = builder.comment("BEU per hit for a full lashing").defineInRange("adhesionLashBeu", 3.0, 0.0, 1000.0);
+		ADHESION_REFUND_BEU_PER_SECOND = builder.comment("BEU refunded per second left when a full lashing is released").defineInRange("adhesionRefundBeuPerSecond", 0.05, 0.0, 1000.0);
+		COHESION_BREAK_BEU = builder.comment("BEU per stone block broken with cohesion").defineInRange("cohesionBreakBeu", 1.0, 0.0, 1000.0);
+		DIVISION_IGNITE_BEU = builder.comment("BEU per block set alight with division").defineInRange("divisionIgniteBeu", 1.0, 0.0, 1000.0);
+		DIVISION_DESTROY_BEU = builder.comment("BEU per block destroyed with division").defineInRange("divisionDestroyBeu", 1.0, 0.0, 1000.0);
+		DIVISION_WITHER_BEU = builder.comment("BEU per hit to wither a target with division").defineInRange("divisionWitherBeu", 3.0, 0.0, 1000.0);
+		SOULCAST_BEU = builder.comment("BEU per block soulcast").defineInRange("soulcastBeu", 10.0, 0.0, 10000.0);
+		SOULCAST_METAL_BEU = builder.comment("BEU per block soulcast into metal").defineInRange("soulcastMetalBeu", 40.0, 0.0, 10000.0);
+		PROGRESSION_BONEMEAL_COST = builder.comment("BEU to trigger the bonemeal effect").defineInRange("progressionBonemealBeu", 1.0, 0.0, 1000.0);
+		PROGRESSION_HEAL_COST = builder.comment("BEU per half a heart healed on another").defineInRange("progressionHealBeuPerHalfHeart", 2.0, 0.0, 1000.0);
+		PROGRESSION_AGE_UP_COST = builder.comment("BEU per age up on a baby mob").defineInRange("progressionAgeUpBeu", 5.0, 0.0, 1000.0);
+		builder.pop();
 
 		NIGHTBLOOD_SPOILERS = builder.comment("Enable this to allow Nightblood to have certain feature, which is spoilers for WindAndTruth").define("nightbloodSpoilers", true);
 
-		SHARDPLATE_PROTECTION_INVESTITURE_COST = builder.comment("How many points of stormlight does it take for shardplate to absorb damage").defineInRange("shardplateProtectionCost", 100, 1, 84000);
+		SHARDPLATE_PROTECTION_INVESTITURE_COST = builder.comment("BEU the plate spends per point of damage it absorbs").defineInRange("shardplateProtectionBeuPerDamage", 10.0, 0.0, 10000.0);
 		final Predicate<Object> elementValidator = o -> o instanceof String;
 
 		SECOND_IDEALS = builder.defineList(
@@ -143,12 +202,42 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	@Override
 	public void clearCache()
 	{
-		MAX_SHARDBLADES.clearCache();
-		PLAYER_MAX_STORMLIGHT.clearCache();
-		STORMLIGHT_DRAIN_RATE.clearCache();
-		PROGRESSION_BONEMEAL_COST.clearCache();
-		PROGRESSION_HEAL_COST.clearCache();
-		PROGRESSION_AGE_UP_COST.clearCache();
+		for (ModConfigSpec.ConfigValue<?> value : List.of(
+				MAX_SHARDBLADES, MAX_STORMLIGHT_BEU_BY_IDEAL, LEAK_BEU_PER_SECOND_BY_IDEAL, EFFICIENCY_BY_IDEAL,
+				HEAL_BEU_PER_HALF_HEART, LOW_LIGHT_FRACTION, LOW_LIGHT_HEAL_COST_MULTIPLIER, REGEN_TIERS_BEU, TOUGHNESS_TIERS_BEU,
+				HEAL_LEVEL_BY_TIER, DAMAGE_RESISTANCE_PER_TIER,
+				COMBAT_BUFF_BEU_PER_SECOND, IDLE_BUFF_BEU_PER_SECOND, WATER_BREATHING_BEU_PER_SECOND, PLATE_LEECH_BEU_PER_SECOND,
+				ABRASION_BEU_PER_TICK_PER_LEVEL, TENSION_BEU_PER_TICK_PER_LEVEL, ILLUMINATION_BEU_PER_TICK,
+				TRANSPORTATION_GLOW_BEU_PER_ENTITY, GRAVITATION_FLIGHT_BEU_PER_TICK, GRAVITATION_LASH_BEU,
+				ADHESION_LASH_BEU, ADHESION_REFUND_BEU_PER_SECOND, COHESION_BREAK_BEU, DIVISION_IGNITE_BEU,
+				DIVISION_DESTROY_BEU, DIVISION_WITHER_BEU, SOULCAST_BEU, SOULCAST_METAL_BEU,
+				PROGRESSION_BONEMEAL_COST, PROGRESSION_HEAL_COST, PROGRESSION_AGE_UP_COST,
+				SHARDPLATE_PROTECTION_INVESTITURE_COST))
+		{
+			value.clearCache();
+		}
+	}
+
+	//ideals count from 1, anything below uses the first entry and anything past the list uses the last
+	public static double byIdeal(ModConfigSpec.ConfigValue<List<? extends Number>> value, int ideal)
+	{
+		return at(value, ideal - 1);
+	}
+
+	public static double at(ModConfigSpec.ConfigValue<List<? extends Number>> value, int index)
+	{
+		List<? extends Number> values = value.get();
+		if (values.isEmpty())
+		{
+			return 0;
+		}
+		return values.get(Math.clamp(index, 0, values.size() - 1)).doubleValue();
+	}
+
+	//BEU straight from a config value, as investiture units
+	public static long units(ModConfigSpec.DoubleValue beu)
+	{
+		return InvestitureUnits.fromBeu(beu.get());
 	}
 
 	public String getIdeal(int ideal, int order)

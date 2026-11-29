@@ -19,8 +19,6 @@ import top.theillusivec4.curios.api.CuriosApi;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class CosmereTags
 {
@@ -59,69 +57,69 @@ public class CosmereTags
 
 		public static final Map<Metals.MetalType, TagKey<Item>> METAL_RAW_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonItemTag("raw_materials/" + type.getName())));
 
 		public static final Map<Metals.MetalType, TagKey<Item>> METAL_ORE_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonItemTag("ores/" + type.getName())));
 
 		public static final Map<Metals.MetalType, TagKey<Item>> METAL_DUST_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonItemTag("dusts/" + type.getName())));
 
 		public static final Map<Metals.MetalType, TagKey<Item>> METAL_NUGGET_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonItemTag("nuggets/" + type.getName())));
 
 		public static final Map<Metals.MetalType, Map<Metals.MetalType, TagKey<Item>>> GOD_METAL_ALLOY_NUGGET_TAGS =
 				Arrays.stream(new Metals.MetalType[]{Metals.MetalType.LERASIUM, Metals.MetalType.LERASATIUM})
-						.collect(Collectors.toMap(
-								Function.identity(), // key: god metal
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class, // key: god metal
 								god -> Arrays.stream(EnumUtils.METAL_TYPES)
 										.filter(base -> !base.isGodMetal())
-										.collect(Collectors.toMap(
-												Function.identity(), // key: base metal
+										.collect(EnumUtils.toEnumMap(
+												Metals.MetalType.class, // key: base metal
 												base -> commonItemTag("nuggets/" + god.getName() + "_" + base.getName() + "_alloy")
 										))
 						));
 
 		public static final Map<Metals.MetalType, TagKey<Item>> METAL_INGOT_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonItemTag("ingots/" + type.getName())));
 
 		public static final Map<Metals.MetalType, TagKey<Item>> METAL_BLOCK_ITEM_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonItemTag("storage_blocks/" + type.getName())));
 
 		public static final Map<Roshar.Gemstone, TagKey<Item>> GEM_BLOCK_ITEM_TAGS =
 				Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Roshar.Gemstone.class,
 								type -> commonItemTag("storage_blocks/" + type.getName())));
 
 		public static final Map<Roshar.Gemstone, TagKey<Item>> GEM_ORE_ITEM_TAGS =
 				Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Roshar.Gemstone.class,
 								type -> commonItemTag("ores/" + type.getName())));
 
 
 		public static final Map<Roshar.Gemstone, TagKey<Item>> GEM_TAGS =
 				Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Roshar.Gemstone.class,
 								type -> commonItemTag("gems/" + type.getName())));
 
 
@@ -154,26 +152,26 @@ public class CosmereTags
 		public static final Map<Metals.MetalType, TagKey<Block>> METAL_ORE_BLOCK_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
 						//.filter(Metals.MetalType::hasOre)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonTag("ores/" + type.getName())));
 
 		public static final Map<Metals.MetalType, TagKey<Block>> METAL_BLOCK_TAGS =
 				Arrays.stream(EnumUtils.METAL_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Metals.MetalType.class,
 								type -> commonTag("storage_blocks/" + type.getName())));
 
 		public static final Map<Roshar.Gemstone, TagKey<Block>> GEM_ORE_BLOCK_TAGS =
 				Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Roshar.Gemstone.class,
 								type -> commonTag("ores/" + type.getName())));
 
 		public static final Map<Roshar.Gemstone, TagKey<Block>> GEM_BLOCK_TAGS =
 				Arrays.stream(EnumUtils.GEMSTONE_TYPES)
-						.collect(Collectors.toMap(
-								Function.identity(),
+						.collect(EnumUtils.toEnumMap(
+								Roshar.Gemstone.class,
 								type -> commonTag("storage_blocks/" + type.getName())));
 
 		public static TagKey<Block> makeBlock(String domain, String path)

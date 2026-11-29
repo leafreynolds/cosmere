@@ -1,229 +1,244 @@
 {
   "values": {
     "cosmeretools:aluminum_boots": {
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 36
     },
     "cosmeretools:aluminum_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 72
     },
     "cosmeretools:aluminum_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 45
     },
     "cosmeretools:aluminum_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 63
     },
     "cosmeretools:atium_boots": {
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 36
     },
     "cosmeretools:atium_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 72
     },
     "cosmeretools:atium_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 45
     },
     "cosmeretools:atium_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 63
     },
     "cosmeretools:bendalloy_boots": {
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 36
     },
     "cosmeretools:bendalloy_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 72
     },
     "cosmeretools:bendalloy_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 45
     },
     "cosmeretools:bendalloy_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 63
     },
     "cosmeretools:brass_boots": {
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 36
     },
     "cosmeretools:brass_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 72
     },
     "cosmeretools:brass_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 45
     },
     "cosmeretools:brass_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 63
     },
     "cosmeretools:bronze_boots": {
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 36
     },
     "cosmeretools:bronze_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 72
     },
     "cosmeretools:bronze_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 45
     },
     "cosmeretools:bronze_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 63
     },
     "cosmeretools:cadmium_boots": {
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 36
     },
     "cosmeretools:cadmium_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 72
     },
     "cosmeretools:cadmium_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 45
     },
     "cosmeretools:cadmium_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 63
     },
     "cosmeretools:chromium_boots": {
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 36
     },
     "cosmeretools:chromium_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 72
     },
     "cosmeretools:chromium_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 45
     },
     "cosmeretools:chromium_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 63
     },
     "cosmeretools:copper_boots": {
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 36
     },
     "cosmeretools:copper_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 72
     },
     "cosmeretools:copper_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 45
     },
     "cosmeretools:copper_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 63
     },
     "cosmeretools:duralumin_boots": {
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 36
     },
     "cosmeretools:duralumin_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 72
     },
     "cosmeretools:duralumin_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 45
     },
     "cosmeretools:duralumin_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 63
     },
     "cosmeretools:electrum_boots": {
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 36
     },
     "cosmeretools:electrum_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 72
     },
     "cosmeretools:electrum_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 45
     },
     "cosmeretools:electrum_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 63
     },
     "cosmeretools:nicrosil_boots": {
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 36
     },
     "cosmeretools:nicrosil_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 72
     },
     "cosmeretools:nicrosil_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 45
     },
     "cosmeretools:nicrosil_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 63
     },
     "cosmeretools:pewter_boots": {
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 36
     },
     "cosmeretools:pewter_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 72
     },
     "cosmeretools:pewter_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 45
     },
     "cosmeretools:pewter_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 63
     },
     "cosmeretools:steel_boots": {
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 36
     },
     "cosmeretools:steel_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 72
     },
     "cosmeretools:steel_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 45
     },
     "cosmeretools:steel_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 63
     },
     "cosmeretools:tin_boots": {
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 36
     },
     "cosmeretools:tin_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 72
     },
     "cosmeretools:tin_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 45
     },
     "cosmeretools:tin_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 63
     },
     "cosmeretools:zinc_boots": {
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 36
     },
     "cosmeretools:zinc_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 72
     },
     "cosmeretools:zinc_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 45
     },
     "cosmeretools:zinc_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 63
     }
   }
 }

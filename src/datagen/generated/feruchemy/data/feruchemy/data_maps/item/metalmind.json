@@ -1,161 +1,164 @@
 {
   "values": {
     "feruchemy:aluminum_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 54
     },
     "feruchemy:aluminum_ring_metalmind": {
       "metal": "aluminum"
     },
     "feruchemy:atium_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 54
     },
     "feruchemy:atium_ring_metalmind": {
       "metal": "atium"
     },
     "feruchemy:bendalloy_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 54
     },
     "feruchemy:bendalloy_ring_metalmind": {
       "metal": "bendalloy"
     },
     "feruchemy:brass_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 54
     },
     "feruchemy:brass_ring_metalmind": {
       "metal": "brass"
     },
     "feruchemy:bronze_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 54
     },
     "feruchemy:bronze_ring_metalmind": {
       "metal": "bronze"
     },
     "feruchemy:cadmium_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 54
     },
     "feruchemy:cadmium_ring_metalmind": {
       "metal": "cadmium"
     },
     "feruchemy:chromium_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 54
     },
     "feruchemy:chromium_ring_metalmind": {
       "metal": "chromium"
     },
     "feruchemy:copper_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 54
     },
     "feruchemy:copper_ring_metalmind": {
       "metal": "copper"
     },
     "feruchemy:duralumin_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 54
     },
     "feruchemy:duralumin_ring_metalmind": {
       "metal": "duralumin"
     },
     "feruchemy:electrum_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 54
     },
     "feruchemy:electrum_ring_metalmind": {
       "metal": "electrum"
     },
     "feruchemy:gold_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "gold"
+      "metal": "gold",
+      "nuggets": 54
     },
     "feruchemy:gold_ring_metalmind": {
       "metal": "gold"
     },
     "feruchemy:iron_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 54
     },
     "feruchemy:iron_ring_metalmind": {
       "metal": "iron"
     },
     "feruchemy:pewter_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 54
     },
     "feruchemy:pewter_ring_metalmind": {
       "metal": "pewter"
     },
     "feruchemy:steel_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 54
     },
     "feruchemy:steel_ring_metalmind": {
       "metal": "steel"
     },
     "feruchemy:tin_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 54
     },
     "feruchemy:tin_ring_metalmind": {
       "metal": "tin"
     },
     "feruchemy:zinc_bracelet_metalmind": {
-      "charge_modifier": 0.5555556,
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 54
     },
     "feruchemy:zinc_ring_metalmind": {
       "metal": "zinc"
     },
     "minecraft:chainmail_boots": {
-      "charge_modifier": 0.22222222,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 16
     },
     "minecraft:chainmail_chestplate": {
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 32
     },
     "minecraft:chainmail_helmet": {
-      "charge_modifier": 0.2777778,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 20
     },
     "minecraft:chainmail_leggings": {
-      "charge_modifier": 0.3888889,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 28
     },
     "minecraft:golden_boots": {
-      "metal": "gold"
+      "metal": "gold",
+      "nuggets": 36
     },
     "minecraft:golden_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "gold"
+      "metal": "gold",
+      "nuggets": 72
     },
     "minecraft:golden_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "gold"
+      "metal": "gold",
+      "nuggets": 45
     },
     "minecraft:golden_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "gold"
+      "metal": "gold",
+      "nuggets": 63
     },
     "minecraft:iron_boots": {
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 36
     },
     "minecraft:iron_chestplate": {
-      "charge_modifier": 0.8888889,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 72
     },
     "minecraft:iron_helmet": {
-      "charge_modifier": 0.5555556,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 45
     },
     "minecraft:iron_leggings": {
-      "charge_modifier": 0.7777778,
-      "metal": "iron"
+      "metal": "iron",
+      "nuggets": 63
     }
   }
 }

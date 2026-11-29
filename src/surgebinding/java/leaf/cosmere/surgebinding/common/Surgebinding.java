@@ -5,6 +5,7 @@
 
 package leaf.cosmere.surgebinding.common;
 
+import leaf.cosmere.surgebinding.common.eventHandlers.SurgebindingModEventHandler;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.IModModule;
 import leaf.cosmere.api.ISpiritwebSubmodule;
@@ -64,6 +65,8 @@ public class Surgebinding implements IModModule
 		SurgebindingCreativeTabs.CREATIVE_TABS.register(modBus);
 
 		SurgebindingArgumentTypes.ARGUMENT_TYPE_INFOS.register(modBus);
+
+		SurgebindingModEventHandler.addDataMapCapabilities();
 
 		SurgebindingDimensions.register();
 

@@ -1,5 +1,5 @@
 /*
- * File updated ~ 14 - 1 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.network.packets;
@@ -33,8 +33,10 @@ public class SummonShardblade implements ICosmerePacket
 	public static final CustomPacketPayload.Type<SummonShardblade> TYPE =
 			new CustomPacketPayload.Type<>(Surgebinding.rl("summon_shardblade"));
 
+	public static final SummonShardblade INSTANCE = new SummonShardblade();
+
 	public static final StreamCodec<ByteBuf, SummonShardblade> STREAM_CODEC =
-			StreamCodec.unit(new SummonShardblade());
+			StreamCodec.unit(INSTANCE);
 
 	@Override
 	public CustomPacketPayload.Type<? extends CustomPacketPayload> type()
@@ -42,7 +44,7 @@ public class SummonShardblade implements ICosmerePacket
 		return TYPE;
 	}
 
-	public SummonShardblade()
+	private SummonShardblade()
 	{
 	}
 

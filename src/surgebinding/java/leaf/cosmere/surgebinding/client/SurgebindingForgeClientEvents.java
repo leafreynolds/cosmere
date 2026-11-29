@@ -36,16 +36,16 @@ public class SurgebindingForgeClientEvents
 
 			if (isKeyPressed(event, SurgebindingKeybindings.SHARDBLADE))
 			{
-				Surgebinding.packetHandler().sendToServer(new SummonShardblade());
+				Surgebinding.packetHandler().sendToServer(SummonShardblade.INSTANCE);
 			}
 
 			if (isKeyPressed(event, SurgebindingKeybindings.DISPATCH_STORMLIGHT))
 			{
-				Surgebinding.packetHandler().sendToServer(new DispatchStormlight());
+				Surgebinding.packetHandler().sendToServer(DispatchStormlight.INSTANCE);
 			}
 			if (isKeyPressed(event, SurgebindingKeybindings.REQUEST_STORMLIGHT))
 			{
-				Surgebinding.packetHandler().sendToServer(new RequestStormlight());
+				Surgebinding.packetHandler().sendToServer(RequestStormlight.INSTANCE);
 			}
 		});
 	}

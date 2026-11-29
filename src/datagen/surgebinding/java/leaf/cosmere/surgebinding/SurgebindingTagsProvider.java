@@ -64,21 +64,17 @@ public class SurgebindingTagsProvider extends BaseTagProvider
 
 	private void addItems()
 	{
-		Roshar.Gemstone[] gemstoneList = {Roshar.Gemstone.SAPPHIRE, Roshar.Gemstone.SMOKESTONE, Roshar.Gemstone.RUBY, Roshar.Gemstone.DIAMOND, Roshar.Gemstone.GARNET, Roshar.Gemstone.ZIRCON, Roshar.Gemstone.TOPAZ, Roshar.Gemstone.HELIODOR};
-
-		for (Roshar.Gemstone gemstone : EnumUtils.GEMSTONE_TYPES)
+		for (var gems : List.of(SurgebindingItems.SPHERE_CHIP, SurgebindingItems.SPHERE_MARK, SurgebindingItems.SPHERE_BROAM,
+				SurgebindingItems.UNCUT_SMALL, SurgebindingItems.UNCUT_MEDIUM, SurgebindingItems.UNCUT_LARGE,
+				SurgebindingItems.CUT_SMALL, SurgebindingItems.CUT_MEDIUM, SurgebindingItems.CUT_LARGE))
 		{
-			addToTag(Tags.Items.GEMS, SurgebindingItems.GEMSTONE_MARKS.get(gemstone));
-			addToTag(Tags.Items.GEMS, SurgebindingItems.GEMSTONE_SMALL.get(gemstone));
-			addToTag(Tags.Items.GEMS, SurgebindingItems.GEMSTONE_MEDIUM.get(gemstone));
-			addToTag(Tags.Items.GEMS, SurgebindingItems.GEMSTONE_LARGE.get(gemstone));
+			gems.values().forEach(item -> addToTag(Tags.Items.GEMS, item));
 		}
 		addToTag(Tags.Items.GEMS, Items.AMETHYST_SHARD);
 		addToTag(Tags.Items.GEMS, Items.EMERALD);
-		for (Roshar.Gemstone gemstone : gemstoneList)
+		for (Roshar.Gemstone gemstone : EnumUtils.GEMSTONE_TYPES)
 		{
-			addToTag(Tags.Items.GEMS, SurgebindingItems.GEMSTONE.get(gemstone));
-			addToTag(CosmereTags.Items.GEM_TAGS.get(gemstone), SurgebindingItems.GEMSTONE.get(gemstone));
+			addToTag(CosmereTags.Items.GEM_TAGS.get(gemstone), SurgebindingItems.UNCUT_SMALL.get(gemstone));
 		}
 
 		final ItemRegistryObject<ShardplateCurioItem> shardplateItem = SurgebindingItems.SHARDPLATE;
@@ -101,6 +97,7 @@ public class SurgebindingTagsProvider extends BaseTagProvider
 		addToHarvestTag(BlockTags.MINEABLE_WITH_PICKAXE, SurgebindingBlocks.SMALL_SAPPHIRE_BUD);
 		addToHarvestTag(BlockTags.MINEABLE_WITH_PICKAXE, SurgebindingBlocks.SAPPHIRE_CLUSTER);
 		addToHarvestTag(BlockTags.MINEABLE_WITH_PICKAXE, SurgebindingBlocks.BUDDING_SAPPHIRE);
+		addToHarvestTag(BlockTags.MINEABLE_WITH_PICKAXE, SurgebindingBlocks.GEM_CUTTING_STATION);
 
 		for (Roshar.Gemstone gemstone : gemstoneList)
 		{

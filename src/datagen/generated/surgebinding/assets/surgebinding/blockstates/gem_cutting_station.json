@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,part=bench": {
+      "model": "surgebinding:block/gem_cutting_station_bench",
+      "y": 90
+    },
+    "facing=east,part=saw": {
+      "model": "surgebinding:block/gem_cutting_station_saw",
+      "y": 90
+    },
+    "facing=north,part=bench": {
+      "model": "surgebinding:block/gem_cutting_station_bench"
+    },
+    "facing=north,part=saw": {
+      "model": "surgebinding:block/gem_cutting_station_saw"
+    },
+    "facing=south,part=bench": {
+      "model": "surgebinding:block/gem_cutting_station_bench",
+      "y": 180
+    },
+    "facing=south,part=saw": {
+      "model": "surgebinding:block/gem_cutting_station_saw",
+      "y": 180
+    },
+    "facing=west,part=bench": {
+      "model": "surgebinding:block/gem_cutting_station_bench",
+      "y": 270
+    },
+    "facing=west,part=saw": {
+      "model": "surgebinding:block/gem_cutting_station_saw",
+      "y": 270
+    }
+  }
+}

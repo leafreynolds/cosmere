@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "mixins.cosmere.refmap.json",
   "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
     "VillagerMixin"
   ],
   "client": [

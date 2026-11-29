@@ -1,24 +1,24 @@
 /*
- * File updated ~ 10 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.common.utils;
 
-import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
-import leaf.cosmere.api.helpers.StackNBTHelper;
+import leaf.cosmere.api.investiture.IInvestitureStore;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.Keybindings;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.registry.AttributesRegistry;
 import leaf.cosmere.sandmastery.common.Sandmastery;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
+import leaf.cosmere.sandmastery.common.items.SandJarItem;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryDimensions;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -105,16 +105,16 @@ public class MiscHelper
 		return foundSomething.get();
 	}
 
-	public static void chargeItemFromInvestiture(ItemStack stack, Level level, Entity pEntity, int maxCharge)
+	public static void chargeFromNearbyInvestiture(IInvestitureStore store, Level level, Entity pEntity, long amount)
 	{
-		if (level.isClientSide())
+		//a full store skips the entity scan
+		if (level.isClientSide() || store == null || store.totalAmount() >= store.capacity())
 		{
 			return;
 		}
-		int currCharge = StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0);
 		if (checkIfNearbyInvestiture((ServerLevel) level, pEntity.blockPosition(), false))
 		{
-			StackNBTHelper.setInt(stack, Constants.NBT.CHARGE_LEVEL, Mth.clamp(currCharge + Math.max(1, maxCharge / 10), 0, maxCharge));
+			store.insert(SandCharge.KEY, amount, false);
 		}
 	}
 
@@ -188,9 +188,9 @@ public class MiscHelper
 		{
 			return stack.getCount() * SandmasteryConstants.CHARGE_PER_SAND_LAYER * 8;
 		}
-		if (stack.getItem() == SandmasteryItems.SAND_JAR_ITEM.asItem())
+		if (stack.getItem() instanceof SandJarItem jar)
 		{
-			return StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0);
+			return SandCharge.toLayerTenths(jar.getStored(stack));
 		}
 		else
 		{

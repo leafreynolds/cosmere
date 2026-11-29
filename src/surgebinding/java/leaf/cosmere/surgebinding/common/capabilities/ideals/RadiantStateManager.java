@@ -273,6 +273,7 @@ public class RadiantStateManager
 				{
 					plate = new ItemStack(SurgebindingItems.SHARDPLATE.asItem());
 					StackNBTHelper.setUuid(plate, Constants.NBT.ATTUNED_PLAYER, spiritweb.getLiving().getUUID());
+					StackNBTHelper.setString(plate, Constants.NBT.ATTUNED_PLAYER_NAME, spiritweb.getLiving().getDisplayName().getString());
 					if (plate.getItem() instanceof IRadiantShardItem shardItem)
 					{
 						shardItem.buildData(plate, order, true);
@@ -337,6 +338,7 @@ public class RadiantStateManager
 		{
 			plate = new ItemStack(SurgebindingItems.SHARDPLATE.asItem());
 			StackNBTHelper.setUuid(plate, Constants.NBT.ATTUNED_PLAYER, spiritweb.getLiving().getUUID());
+			StackNBTHelper.setString(plate, Constants.NBT.ATTUNED_PLAYER_NAME, spiritweb.getLiving().getDisplayName().getString());
 			if (plate.getItem() instanceof IRadiantShardItem shardItem)
 			{
 				shardItem.buildData(plate, order, true);

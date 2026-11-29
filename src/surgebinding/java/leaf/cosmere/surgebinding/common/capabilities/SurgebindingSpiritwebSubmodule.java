@@ -1,5 +1,5 @@
 /*
- * File updated ~ 5 - 3 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.capabilities;
@@ -7,6 +7,7 @@ package leaf.cosmere.surgebinding.common.capabilities;
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.helpers.EffectsHelper;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
@@ -14,15 +15,19 @@ import leaf.cosmere.common.items.CapWrapper;
 import leaf.cosmere.surgebinding.client.gui.SurgebindingSpiritwebMenu;
 import leaf.cosmere.surgebinding.common.capabilities.ideals.RadiantStateManager;
 import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
-import leaf.cosmere.surgebinding.common.items.GemstoneItem;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
+import leaf.cosmere.surgebinding.common.gems.Gems;
+import leaf.cosmere.surgebinding.common.investiture.Stormlight;
+import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
 import leaf.cosmere.surgebinding.common.manifestation.SurgeProgression;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDimensions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +35,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotResult;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,8 +45,8 @@ import java.util.List;
 public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 {
 
-	//stormlight stored
-	private int stormlightStored = 0;
+	//stormlight held, in investiture units
+	private long stormlightStored = 0L;
 
 	private boolean herald = false;
 
@@ -73,7 +80,7 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	{
 		this.spiritweb = spiritweb;
 		final CompoundTag compoundTag = spiritweb.getCompoundTag();
-		stormlightStored = compoundTag.getInt("stored_stormlight");
+		stormlightStored = compoundTag.getLong("stored_stormlight");
 		idealsManager.deserialize(spiritweb);
 
 		this.herald = compoundTag.contains("herald") && compoundTag.getBoolean("herald");
@@ -84,7 +91,7 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	{
 		final CompoundTag compoundTag = spiritweb.getCompoundTag();
 
-		compoundTag.putInt("stored_stormlight", stormlightStored);
+		compoundTag.putLong("stored_stormlight", stormlightStored);
 		idealsManager.serialize(spiritweb);
 
 		//don't store extra data if we don't need to
@@ -102,66 +109,76 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	@Override
 	public void tickServer(ISpiritweb spiritweb)
 	{
+		//a brand new player has nothing saved to load, so this is the first place they get it
+		this.spiritweb = spiritweb;
 		final LivingEntity livingEntity = spiritweb.getLiving();
 		final boolean surgebindingActiveTick = (livingEntity.tickCount + Manifestations.ManifestationTypes.SURGEBINDING.getID()) % 20 == 0;
+
+		//healing has its own pace, can't wait for the once a second tick
+		final boolean hurt = livingEntity.getHealth() < livingEntity.getMaxHealth();
+		if (hurt && isOathed() && stormlightStored > 0 && livingEntity.tickCount % healInterval() == 0)
+		{
+			passiveHeal(livingEntity);
+		}
+
+		if (!surgebindingActiveTick)
+		{
+			return;
+		}
+		syncToOwner();
+		if (stormlightStored <= 0)
+		{
+			return;
+		}
+
+		if (livingEntity instanceof Player player)
+		{
+			refillOwnPlate(player, Math.min(stormlightStored, SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.PLATE_LEECH_BEU_PER_SECOND)));
+		}
 
 		//tick stormlight
 		if (isOathed())
 		{
-
 			//Moved the highstorm check into it's own method that's called by draw stormlight, so the player can choose to draw in stormlight from a highstorm.
 
-			if (stormlightStored > 0 && surgebindingActiveTick)
+			//being hurt takes priority, healing happens above
+			if (livingEntity.getHealth() >= livingEntity.getMaxHealth())
 			{
-				//being hurt takes priority
-				if (livingEntity.getHealth() < livingEntity.getMaxHealth())
+				if (livingEntity.getLastHurtByMob() != null)
 				{
-					//todo healing stormlight config
-					final int stormlightHealingCostMultiplier = 20;
-
-					if (adjustStormlight(-stormlightHealingCostMultiplier, true))
+					//todo replace with non-vanilla effects
+					if (spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.COMBAT_BUFF_BEU_PER_SECOND), true))
 					{
-						//todo stormlight healing better
-						SurgeProgression.heal(livingEntity, livingEntity.getHealth() + 1);
-					}
-				}
-				//otherwise conditional effects
-				else
-				{
-					if (livingEntity.getLastHurtByMob() != null)
-					{
-						//todo combat effect cost
-						//todo replace with non-vanilla effects
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.DAMAGE_BOOST, 0));
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.MOVEMENT_SPEED, 0));
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.JUMP, 0));
-						adjustStormlight(-30, true);
 					}
-					else if (livingEntity.isUnderWater())
+				}
+				else if (livingEntity.isUnderWater())
+				{
+					//todo replace with non-vanilla effects
+					if (spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.WATER_BREATHING_BEU_PER_SECOND), true))
 					{
-						//todo replace with non-vanilla effects
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.WATER_BREATHING, 0));
-						//todo waterbreathing stormlight cost
-						adjustStormlight(-10, true);
 					}
-					else
+				}
+				else
+				{
+					//todo detect better based on what the player is doing? mining means haste,
+					//travelling means movement etc. Not sure if that's really feasible though
+					//todo replace with non-vanilla effects
+					if (spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.IDLE_BUFF_BEU_PER_SECOND), true))
 					{
-						//todo detect better based on what the player is doing? mining means haste,
-						//travelling means movement etc. Not sure if that's really feasible though
-						//todo replace with non-vanilla effects
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.DIG_SPEED, 0));
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.MOVEMENT_SPEED, 0));
 						livingEntity.addEffect(EffectsHelper.getNewEffect(MobEffects.JUMP, 0));
-						adjustStormlight(-30, true);
 					}
 				}
-
-				int drainRate = SurgebindingConfigs.SERVER.STORMLIGHT_DRAIN_RATE.get();
-				//todo maybe reducing cost based on how many ideals they have sworn?
-				//int idealsSworn = idealsManager.getIdeal();
-
-				adjustStormlight(-(drainRate), true);
 			}
+
+			//leak from the body
+			final double leakBeu = SurgebindingServerConfig.byIdeal(SurgebindingConfigs.SERVER.LEAK_BEU_PER_SECOND_BY_IDEAL, getIdeal());
+			adjustStormlight(-Math.min(stormlightStored, InvestitureUnits.fromBeu(leakBeu)), true);
 		}
 
 		//special effects for wearing shardplate.
@@ -169,12 +186,80 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 
 	}
 
+	//heals a half heart, or what's left of one, each time healInterval comes round
+	private void passiveHeal(LivingEntity livingEntity)
+	{
+		final float hp = Math.min(1, livingEntity.getMaxHealth() - livingEntity.getHealth());
+		if (spendStormlight(InvestitureUnits.fromBeu(hp * healBeuPerHalfHeart()), true))
+		{
+			SurgeProgression.heal(livingEntity, livingEntity.getHealth() + hp);
+		}
+	}
+
+	//healing speed level from how much light is held, never past 10
+	public int healLevel()
+	{
+		final double level = SurgebindingServerConfig.at(SurgebindingConfigs.SERVER.HEAL_LEVEL_BY_TIER, regenTier());
+		return Math.clamp((int) level, 1, 10);
+	}
+
+	//ticks between half hearts, the same curve gold tapping uses
+	public int healInterval()
+	{
+		return Math.max(1, (int) Math.floor(200 * Math.pow(healLevel(), -1.5D)));
+	}
+
+	//running low makes healing cost more
+	public double healBeuPerHalfHeart()
+	{
+		final double cost = SurgebindingConfigs.SERVER.HEAL_BEU_PER_HALF_HEART.get();
+		final double lowLine = maxStormlight() * SurgebindingConfigs.SERVER.LOW_LIGHT_FRACTION.get();
+		return stormlightStored < lowLine
+		       ? cost * SurgebindingConfigs.SERVER.LOW_LIGHT_HEAL_COST_MULTIPLIER.get()
+		       : cost;
+	}
+
+	//how many healing speed tiers the stored amount reaches, 0 below the first
+	public int regenTier()
+	{
+		return tiersReached(SurgebindingConfigs.SERVER.REGEN_TIERS_BEU.get());
+	}
+
+	//how many damage resistance tiers the stored amount reaches, 0 below the first
+	public int toughnessTier()
+	{
+		return tiersReached(SurgebindingConfigs.SERVER.TOUGHNESS_TIERS_BEU.get());
+	}
+
+	private int tiersReached(List<? extends Number> thresholds)
+	{
+		int tier = 0;
+		for (Number threshold : thresholds)
+		{
+			if (stormlightStored >= InvestitureUnits.fromBeu(threshold.doubleValue()))
+			{
+				tier++;
+			}
+		}
+		return tier;
+	}
+
+	//share of incoming damage that held light shrugs off
+	public double damageResistance()
+	{
+		if (stormlightStored <= 0)
+		{
+			return 0;
+		}
+		return Math.min(1.0, toughnessTier() * SurgebindingConfigs.SERVER.DAMAGE_RESISTANCE_PER_TIER.get());
+	}
+
 
 	@Override
 	public void drainInvestiture(ISpiritweb data, double strength)
 	{
 		//todo drain based on strength
-		stormlightStored = (int) (stormlightStored * 0.1f);
+		stormlightStored = (long) (stormlightStored * 0.1);
 	}
 
 	@Override
@@ -190,161 +275,110 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		}));
 	}
 
-	private void requestGemStormlight(ItemStack item, int amountDrawn)
+	//the most this radiant can hold, set by their ideal
+	public long maxStormlight()
 	{
-		GemstoneItem gemstoneItem = (GemstoneItem) item.getItem();
-
-		int availableSpace = SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get() - stormlightStored;
-
-		if (availableSpace < amountDrawn)
-		{
-			amountDrawn = availableSpace;
-		}
-
-		if (gemstoneItem.getCharge(item) >= amountDrawn)
-		{
-			gemstoneItem.adjustCharge(item, -amountDrawn);
-			stormlightStored += amountDrawn;
-		}
-		else
-		{
-			stormlightStored += gemstoneItem.getCharge(item);
-			gemstoneItem.setCharge(item, 0);
-		}
+		return InvestitureUnits.fromBeu(SurgebindingServerConfig.byIdeal(SurgebindingConfigs.SERVER.MAX_STORMLIGHT_BEU_BY_IDEAL, getIdeal()));
 	}
 
+	public long space()
+	{
+		return Math.max(0L, maxStormlight() - stormlightStored);
+	}
+
+	//one press draws in all the light that fits, from the held gem first and then the rest
 	//Called by RequestStormlight packet.
 	public void requestStormlight()
 	{
-
 		final LivingEntity entity = spiritweb.getLiving();
-
 
 		if (isInHighstorm(entity))
 		{
-			if (SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get() - stormlightStored >= SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get())
-			{
-				stormlightStored += SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get();
-			}
-			else
-			{
-				stormlightStored += SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get() - stormlightStored;
-			}
+			stormlightStored = maxStormlight();
 		}
 		else if (entity instanceof Player player)
 		{
-
-			ItemStack item = entity.getItemInHand(InteractionHand.MAIN_HAND);
-
-			if (item.getItem() instanceof GemstoneItem gemstoneItem && gemstoneItem.getCharge(item) != 0)
+			ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+			if (Gems.isGem(held))
 			{
-				requestGemStormlight(item, SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get());
+				drawFrom(held);
 			}
-			else
+			for (ItemStack gem : getGemItems(player))
 			{
-				List<ItemStack> invItems = getGemItems(player);
-
-				List<ItemStack> chargedGems = invItems.stream()
-						.filter(gem -> ((GemstoneItem) gem.getItem()).getCharge(gem) > 0)
-						.toList();
-
-				int gemAmount = chargedGems.size();
-
-				if (!chargedGems.isEmpty())
+				if (space() <= 0)
 				{
-
-					int requestAmount = SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get() / gemAmount;
-
-					for (ItemStack gem : chargedGems)
-					{
-
-						requestGemStormlight(gem, requestAmount);
-
-					}
+					break;
 				}
-
+				drawFrom(gem);
 			}
-
 		}
-
+		syncToOwner();
 	}
 
-
-	private void dispatchGemStormlight(ItemStack item, int amountDrawn)
+	private void drawFrom(ItemStack gem)
 	{
-		GemstoneItem gemstoneItem = (GemstoneItem) item.getItem();
-
-		int availableSpace = gemstoneItem.getMaxCharge(item) - gemstoneItem.getCharge(item);
-
-		if (availableSpace < amountDrawn)
-		{
-			amountDrawn = availableSpace;
-		}
-
-		if (stormlightStored >= amountDrawn)
-		{
-			gemstoneItem.adjustCharge(item, amountDrawn);
-			adjustStormlight(-amountDrawn, true);
-		}
-		else
-		{
-			gemstoneItem.adjustCharge(item, stormlightStored);
-			stormlightStored = 0;
-		}
+		stormlightStored += Stormlight.extract(gem, space(), false);
 	}
 
+	//one press breathes everything held back out, into the held gem or fabrial, then your own plate, then other gems
 	//Called by DispatchStormlight packet.
 	public void dispatchStormlight()
 	{
-
-		final LivingEntity entity = spiritweb.getLiving();
-
-		if (entity instanceof Player player)
+		if (spiritweb.getLiving() instanceof Player player)
 		{
-
-			ItemStack handItem = player.getItemInHand(InteractionHand.MAIN_HAND);
-
-			//If the hand item is a gemstone focus on that one.
-			if (handItem.getItem() instanceof GemstoneItem)
+			ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+			if (Stormlight.chargesInHighstorm(held))
 			{
-				dispatchGemStormlight(handItem, SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get());
+				infuse(held);
 			}
-			//Otherwise affect all gemstoneItems in inventory.
-			else
+			refillOwnPlate(player, stormlightStored);
+			for (ItemStack gem : getGemItems(player))
 			{
-				List<ItemStack> invItems = getGemItems(player);
-
-				//Get gems that are not fully charged.
-				List<ItemStack> unchargedGems = invItems.stream()
-						.filter(gem ->
-						{
-							GemstoneItem gemstoneItem = (GemstoneItem) gem.getItem();
-							return (gemstoneItem.getMaxCharge(gem) - gemstoneItem.getCharge(gem)) > 0;
-						}).toList();
-
-				//If there are none, just breathe out into air.
-				if (unchargedGems.isEmpty())
+				if (stormlightStored <= 0)
 				{
-					adjustStormlight(-SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get(), true);
+					break;
 				}
-				else
-				{
-					int dispatchAmount = SurgebindingConfigs.SERVER.PLAYER_DRAW_SPEED.get() / unchargedGems.size();
-
-					//For every gem that is not fully charged.
-					for (ItemStack gem : unchargedGems)
-					{
-						dispatchGemStormlight(gem, dispatchAmount);
-					}
-				}
-
+				infuse(gem);
 			}
+			//nothing left to hold it, so it goes into the air
+			adjustStormlight(-stormlightStored, true);
+		}
+		syncToOwner();
+	}
 
+	private void infuse(ItemStack item)
+	{
+		adjustStormlight(-Stormlight.insert(item, stormlightStored, false), true);
+	}
+
+	//the owner's client decides when they can take off, so it needs to know what they hold
+	private long lastSynced = -1;
+
+	private void syncToOwner()
+	{
+		if (spiritweb.getLiving() instanceof ServerPlayer player && stormlightStored != lastSynced)
+		{
+			lastSynced = stormlightStored;
+			spiritweb.syncToClients(player);
 		}
 	}
 
+	//returns true if a worn plate this radiant owns took light
+	private boolean refillOwnPlate(Player player, long breath)
+	{
+		final ItemStack plate = CuriosApi.getCuriosInventory(player)
+				.flatMap(curios -> curios.findFirstCurio(stack -> stack.getItem() instanceof ShardplateCurioItem))
+				.map(SlotResult::stack)
+				.orElse(ItemStack.EMPTY);
+		if (!(plate.getItem() instanceof ShardplateCurioItem plateItem) || plateItem.isFullCharged(plate) || !ShardplateCurioItem.canRechargeFrom(plate, player))
+		{
+			return false;
+		}
+		return plateItem.chargeWithRadiant(spiritweb, plate, breath) > 0;
+	}
+
 	//TODO Replace with proper method once highstorms have been added.
-	public static boolean isInHighstorm(LivingEntity entity)
+	public static boolean isInHighstorm(Entity entity)
 	{
 		return entity.level().isThundering()
 				&& entity.level().dimension().equals(SurgebindingDimensions.ROSHAR_DIM_KEY)
@@ -366,7 +400,7 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		{
 			ItemStack stackInSlot = acc.getItem(slot);
 
-			if (!stackInSlot.isEmpty() && stackInSlot.getItem() instanceof GemstoneItem)
+			if (Gems.isGem(stackInSlot))
 			{
 				toReturn.add(stackInSlot);
 			}
@@ -375,21 +409,48 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	}
 
 
-	public int getStormlight()
+	//in investiture units
+	public long getStormlight()
 	{
 		return stormlightStored;
 	}
 
-	public boolean adjustStormlight(int amountToAdjust, boolean doAdjust)
+	//using stormlight on an effect, a radiant of a low ideal wastes some of it
+	public boolean spendStormlight(long cost, boolean doAdjust)
 	{
-		int stormlight = getStormlight();
+		return cost <= 0 || adjustStormlight(-stormlightNeededFor(cost), doAdjust);
+	}
 
-		final int newSLValue = stormlight + amountToAdjust;
-		if (newSLValue >= 0)
+	public long stormlightNeededFor(long cost)
+	{
+		return (long) Math.ceil(cost / stormlightEfficiency());
+	}
+
+	//what the stored stormlight can pay for once efficiency is counted
+	public long effectiveStormlight()
+	{
+		return (long) Math.floor(getStormlight() * stormlightEfficiency());
+	}
+
+	//how many of something costing this much the stored stormlight can pay for
+	public long affordable(long cost)
+	{
+		return cost <= 0 ? Long.MAX_VALUE : effectiveStormlight() / cost;
+	}
+
+	public double stormlightEfficiency()
+	{
+		return SurgebindingServerConfig.byIdeal(SurgebindingConfigs.SERVER.EFFICIENCY_BY_IDEAL, getIdeal());
+	}
+
+	public boolean adjustStormlight(long amountToAdjust, boolean doAdjust)
+	{
+		final long newValue = getStormlight() + amountToAdjust;
+		if (newValue >= 0)
 		{
 			if (doAdjust)
 			{
-				stormlightStored = Mth.clamp(newSLValue, 0, SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get());
+				setStormlight(newValue);
 			}
 
 			return true;
@@ -398,9 +459,9 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		return false;
 	}
 
-	public void setStormlight(int amount)
+	public void setStormlight(long amount)
 	{
-		stormlightStored = Mth.clamp(amount, 0, SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get());
+		stormlightStored = Math.clamp(amount, 0L, maxStormlight());
 	}
 
 	public void onChatMessageReceived(ServerChatEvent event)

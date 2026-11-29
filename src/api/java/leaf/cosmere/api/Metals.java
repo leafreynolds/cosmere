@@ -1,10 +1,9 @@
 /*
- * File updated ~ 24 - 6 - 2026 ~ Leaf
+ * File updated ~ 28 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.api;
 
-import leaf.cosmere.api.helpers.TimeHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -639,30 +638,6 @@ public class Metals
 			}
 
 			return null;
-		}
-
-		@SuppressWarnings("DuplicateBranchesInSwitch")
-		public int getAllomancyBurnTimeSeconds()
-		{
-			//todo convert to config item
-			double burnTimeInSeconds = switch (this)
-			{
-				case IRON, STEEL -> TimeHelper.MinutesToSeconds(5);
-				case TIN -> TimeHelper.MinutesToSeconds(15);
-				case PEWTER -> TimeHelper.MinutesToSeconds(2.5);
-				case ZINC, BRASS -> TimeHelper.MinutesToSeconds(5);
-				case COPPER -> TimeHelper.MinutesToSeconds(10);
-				case BRONZE -> TimeHelper.MinutesToSeconds(7.5);
-				case ALUMINUM, DURALUMIN, CHROMIUM, NICROSIL ->
-						TimeHelper.MinutesToSeconds(0.5);//these have special rules that make it burn out fast
-				case CADMIUM -> TimeHelper.MinutesToSeconds(7.5);
-				case BENDALLOY -> TimeHelper.MinutesToSeconds(2.5);
-				case GOLD, ELECTRUM -> TimeHelper.MinutesToSeconds(2.5);
-				case ATIUM -> TimeHelper.MinutesToSeconds(0.5f);
-				case MALATIUM -> TimeHelper.MinutesToSeconds(1);
-				default -> 99;
-			};
-			return Mth.floor(burnTimeInSeconds);
 		}
 
 		public double getEntityAbilityStrength(LivingEntity killedEntity, Player playerEntity)

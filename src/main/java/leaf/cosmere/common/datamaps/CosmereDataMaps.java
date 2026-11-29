@@ -8,9 +8,14 @@
 
 package leaf.cosmere.common.datamaps;
 
+import com.mojang.serialization.Codec;
+import leaf.cosmere.api.investiture.Planet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 import javax.annotation.Nullable;
@@ -28,6 +33,18 @@ public final class CosmereDataMaps
 					.synced(MetalmindProperties.CODEC, false)
 					.build();
 
+	//which planet a dimension belongs to, so devices know what investiture is native there
+	public static final DataMapType<DimensionType, Planet> DIMENSION_PLANET =
+			DataMapType.builder(ResourceLocation.fromNamespaceAndPath("cosmere", "planet"), Registries.DIMENSION_TYPE, Planet.CODEC)
+					.synced(Planet.CODEC, false)
+					.build();
+
+	//how well a device block uses investiture, missing means 1
+	public static final DataMapType<Block, Double> DEVICE_EFFICIENCY =
+			DataMapType.builder(ResourceLocation.fromNamespaceAndPath("cosmere", "device_efficiency"), Registries.BLOCK, Codec.doubleRange(0.01, 100))
+					.synced(Codec.doubleRange(0.01, 100), false)
+					.build();
+
 	private CosmereDataMaps()
 	{
 	}
@@ -42,5 +59,18 @@ public final class CosmereDataMaps
 	public static MetalmindProperties getMetalmindProperties(Item item)
 	{
 		return item.builtInRegistryHolder().getData(METALMIND);
+	}
+
+	public static double getDeviceEfficiency(Block block)
+	{
+		Double efficiency = block.builtInRegistryHolder().getData(DEVICE_EFFICIENCY);
+		return efficiency != null ? efficiency : 1;
+	}
+
+	//null when no datapack names the planet
+	@Nullable
+	public static Planet getPlanet(Level level)
+	{
+		return level.dimensionTypeRegistration().getData(DIMENSION_PLANET);
 	}
 }

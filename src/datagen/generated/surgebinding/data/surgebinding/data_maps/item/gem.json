@@ -1,0 +1,19 @@
+{
+  "values": {
+    "minecraft:amethyst_shard": {
+      "form": "uncut",
+      "gem": "amethyst",
+      "volume": 180
+    },
+    "minecraft:diamond": {
+      "form": "uncut",
+      "gem": "diamond",
+      "volume": 180
+    },
+    "minecraft:emerald": {
+      "form": "uncut",
+      "gem": "emerald",
+      "volume": 180
+    }
+  }
+}

@@ -10,6 +10,8 @@ import leaf.cosmere.api.helpers.EffectsHelper;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -58,7 +60,7 @@ public class SurgeTransportation extends SurgebindingManifestation
 
 				for (LivingEntity entity : entityList)
 				{
-					if (!entity.hasEffect(MobEffects.GLOWING) && submodule.adjustStormlight(-5, true))
+					if (!entity.hasEffect(MobEffects.GLOWING) && submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.TRANSPORTATION_GLOW_BEU_PER_ENTITY), true))
 					{
 						entity.addEffect(EffectsHelper.getNewEffect(MobEffects.GLOWING, 9, 10));
 					}

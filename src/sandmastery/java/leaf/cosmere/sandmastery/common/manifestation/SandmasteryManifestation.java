@@ -1,5 +1,5 @@
 /*
- * File updated ~ 18 - 11 - 2023 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.common.manifestation;
@@ -7,26 +7,31 @@ package leaf.cosmere.sandmastery.common.manifestation;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Taldain;
+import leaf.cosmere.api.investiture.AccessList;
+import leaf.cosmere.api.investiture.IInvestitureStore;
+import leaf.cosmere.api.investiture.ISpender;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.charge.ItemChargeHelper;
+import leaf.cosmere.common.investiture.InvestiturePayments;
+import leaf.cosmere.common.investiture.PlayerSpender;
 import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
 import leaf.cosmere.sandmastery.common.config.SandmasteryConfigs;
 import leaf.cosmere.sandmastery.common.diem.DiemProgression;
 import leaf.cosmere.sandmastery.common.diem.trial.DiemTrials;
-import leaf.cosmere.sandmastery.common.items.SandPouchItem;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
+import leaf.cosmere.sandmastery.common.investiture.SandPouchInvestitureStore;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryAttributes;
 import leaf.cosmere.sandmastery.common.utils.MiscHelper;
-import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-import java.util.function.Predicate;
 
 public class SandmasteryManifestation extends Manifestation
 {
@@ -109,24 +114,14 @@ public class SandmasteryManifestation extends Manifestation
 	{
 		if (data.getLiving() instanceof Player player)
 		{
-			List<ItemStack> allPouches = getSandPouches(player);
-			if (allPouches.isEmpty())
+			ISpender spender = pouchSpender(player);
+			if (spender.reachableStores().isEmpty())
 			{
 				return true;
 			}
 
 			// only whole layers are paid for, the remainder carries over as debt
-			long required = chargeOwedNow(data);
-
-			long count = 0;
-			for (ItemStack stack : allPouches)
-			{
-				count += ((SandPouchItem) stack.getItem()).getCharge(stack);
-				if (count >= required)
-				{
-					return false;
-				}
-			}
+			return !InvestiturePayments.canPay(spender, chargeOwedNow(data), SandCharge::isSandCharge);
 		}
 		return true;
 	}
@@ -136,22 +131,13 @@ public class SandmasteryManifestation extends Manifestation
 		if (data.getLiving() instanceof Player player)
 		{
 			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(data);
-			long debt = submodule.getChargeDebt() + (long) getSandCost(data);
-			long changeLeft = debt - debt % SandmasteryConstants.CHARGE_PER_SAND_LAYER;
-			submodule.setChargeDebt((int) (debt - changeLeft));
+			long owed = chargeOwedNow(data);
+			submodule.setChargeDebt(submodule.getChargeDebt() + getSandCost(data) - owed);
 
 			int spent = 0;
-			for (ItemStack stack : getSandPouches(player))
+			if (owed > 0 && InvestiturePayments.pay(pouchSpender(player), owed, SandCharge::isSandCharge))
 			{
-				if (changeLeft <= 0)
-				{
-					break;
-				}
-				SandPouchItem pouch = (SandPouchItem) stack.getItem();
-				int taken = (int) Math.min(pouch.getCharge(stack), changeLeft);
-				pouch.setCharge(stack, pouch.getCharge(stack) - taken);
-				changeLeft -= taken;
-				spent += taken;
+				spent = SandCharge.toLayerTenths(owed);
 			}
 			DiemProgression.addPracticeXp(data, spent);
 			if (player instanceof ServerPlayer serverPlayer)
@@ -164,54 +150,66 @@ public class SandmasteryManifestation extends Manifestation
 	// charge to take from the pouches this tick: the cost plus any debt, rounded down to whole layers
 	private long chargeOwedNow(ISpiritweb data)
 	{
-		long debt = SandmasterySpiritwebSubmodule.get(data).getChargeDebt() + (long) getSandCost(data);
-		return debt - debt % SandmasteryConstants.CHARGE_PER_SAND_LAYER;
+		long debt = SandmasterySpiritwebSubmodule.get(data).getChargeDebt() + getSandCost(data);
+		return debt - debt % SandCharge.UNITS_PER_LAYER;
 	}
 
-	protected List<ItemStack> getSandPouches(Player player)
+	private static ISpender pouchSpender(Player player)
 	{
-		List<ItemStack> curios = ItemChargeHelper.getChargeCurios(player);
-		List<ItemStack> items = ItemChargeHelper.getChargeItems(player);
-
-		curios.removeIf(getIsItemInvalid());
-		items.removeIf(getIsItemInvalid());
-
-		curios.addAll(items);
-
-		return curios;
-	}
-
-	protected int getBaseCost()
-	{
-		return 10;
-	}
-
-	public int getSandCost(ISpiritweb data)
-	{
-		int preModifiedCost = MiscHelper.distanceFromGround(data.getLiving()) * getBaseCost();
-		if (preModifiedCost < 0)
+		final PlayerSpender carried = new PlayerSpender(player);
+		final List<IInvestitureStore> pouches = carried.reachableStores().stream()
+				.filter(store -> store instanceof SandPouchInvestitureStore)
+				.toList();
+		return new ISpender()
 		{
-			preModifiedCost = 1000000000; // If the cost is less than 0, I am over the void. Cost should be high enough cost that you can't reasonably use the power
-		}
-		// the void cost times the multiplier would overflow an int, so cap it
-		return (int) Math.min((long) preModifiedCost * SandmasteryConfigs.SERVER.CHARGE_COST_MULTIPLIER.get(), Integer.MAX_VALUE);
+			@Override
+			public AccessList access()
+			{
+				return carried.access();
+			}
+
+			@Override
+			public List<IInvestitureStore> reachableStores()
+			{
+				return pouches;
+			}
+
+			@Override
+			public Level level()
+			{
+				return carried.level();
+			}
+
+			@Override
+			public Vec3 position()
+			{
+				return carried.position();
+			}
+		};
 	}
 
+	//BEU per block of height above the ground
+	protected double getBaseCostBeu()
+	{
+		return 0.01;
+	}
+
+	//in InvestitureUnits
+	public long getSandCost(ISpiritweb data)
+	{
+		final int height = MiscHelper.distanceFromGround(data.getLiving());
+		if (height < 0)
+		{
+			//over the void, too costly to use at all
+			return Long.MAX_VALUE / 4;
+		}
+		return InvestitureUnits.fromBeu(height * getBaseCostBeu() * SandmasteryConfigs.SERVER.CHARGE_COST_MULTIPLIER.get());
+	}
+
+	//water follows how much sand was used
 	public int getHydrationCost(ISpiritweb data)
 	{
-		return (int) Math.round(getSandCost(data) * SandmasteryConfigs.SERVER.HYDRATION_COST_MULTIPLIER.get());
-	}
-
-	private static Predicate<ItemStack> getIsItemInvalid()
-	{
-		return obj ->
-		{
-			if (obj.getItem() instanceof SandPouchItem)
-			{
-				return false;
-			}
-			return true;
-		};
+		return (int) Math.round(SandCharge.toLayerTenths(getSandCost(data)) * SandmasteryConfigs.SERVER.HYDRATION_COST_MULTIPLIER.get());
 	}
 
 	@Override

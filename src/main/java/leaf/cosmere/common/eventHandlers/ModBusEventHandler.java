@@ -4,9 +4,12 @@
 
 package leaf.cosmere.common.eventHandlers;
 
+import leaf.cosmere.api.investiture.IInvestitureItem;
 import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
-import leaf.cosmere.common.charge.IChargeable;
+import leaf.cosmere.common.cap.item.DataMapItemCapabilities;
+import leaf.cosmere.common.datamaps.CosmereDataMaps;
+import leaf.cosmere.common.investiture.ItemInvestitureStore;
 import leaf.cosmere.common.registry.AttributesRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
@@ -16,6 +19,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 
 @EventBusSubscriber(modid = Cosmere.MODID)
@@ -45,18 +49,26 @@ public class ModBusEventHandler
 
 
 	@SubscribeEvent
+	public static void registerDataMaps(RegisterDataMapTypesEvent event)
+	{
+		event.register(CosmereDataMaps.DIMENSION_PLANET);
+		event.register(CosmereDataMaps.DEVICE_EFFICIENCY);
+	}
+
+	@SubscribeEvent
 	public static void registerCapabilities(RegisterCapabilitiesEvent event)
 	{
 		for (Item item : BuiltInRegistries.ITEM)
 		{
-			if (item instanceof IChargeable)
+			if (item instanceof IInvestitureItem investitureItem)
 			{
 				event.registerItem(
-						CosmereItemCapabilities.CHARGEABLE,
-						(stack, context) -> (IChargeable) stack.getItem(),
+						CosmereItemCapabilities.INVESTITURE_STORE,
+						(stack, context) -> new ItemInvestitureStore(stack, investitureItem),
 						item);
 			}
 		}
+		DataMapItemCapabilities.register(event);
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)

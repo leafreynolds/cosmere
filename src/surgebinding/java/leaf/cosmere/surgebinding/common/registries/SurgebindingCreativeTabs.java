@@ -1,23 +1,28 @@
 /*
- * File updated ~ 8 - 11 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.registries;
 
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Roshar;
+import leaf.cosmere.api.providers.IItemProvider;
 import leaf.cosmere.common.registration.impl.BlockRegistryObject;
 import leaf.cosmere.common.registration.impl.CreativeTabDeferredRegister;
 import leaf.cosmere.common.registration.impl.CreativeTabRegistryObject;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.blocks.GemBlock;
+import leaf.cosmere.surgebinding.common.gems.GemCut;
+import leaf.cosmere.surgebinding.common.gems.Sphere;
+import leaf.cosmere.surgebinding.common.items.GemstoneItem;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SurgebindingCreativeTabs
 {
@@ -32,24 +37,73 @@ public class SurgebindingCreativeTabs
 							builder.withSearchBar()//Allow our tabs to be searchable for convenience purposes
 									.displayItems((displayParameters, output) ->
 									{
-										CreativeTabDeferredRegister.addToDisplay(SurgebindingItems.ITEMS, output);
+										//gems have a tab of their own because there's so many of them
+										for (IItemProvider item : SurgebindingItems.ITEMS.getAllItems())
+										{
+											if (!(item.asItem() instanceof GemstoneItem))
+											{
+												CreativeTabDeferredRegister.addToDisplay(output, item);
+											}
+										}
 										CreativeTabDeferredRegister.addToDisplay(SurgebindingBlocks.BLOCKS, output);
-										addFilled(output);
+										SurgebindingItems.SHARDPLATE.get().addFilled(output);
+										SurgebindingItems.HEATRIAL.get().addFilled(output);
 									})
 			);
 
-	private static void addFilled(CreativeModeTab.Output output)
+	private static final ResourceKey<CreativeModeTab> MAIN_TAB =
+			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Surgebinding.rl(Surgebinding.MODID));
+
+	public static final CreativeTabRegistryObject GEMS =
+			CREATIVE_TABS.register(
+					"gems",
+					Component.translatable("tabs." + Surgebinding.MODID + ".gems"),
+					SurgebindingItems.cut(Roshar.GemSize.LARGE, Roshar.Gemstone.SAPPHIRE),
+					builder ->
+							builder.withSearchBar()
+									.withTabsBefore(MAIN_TAB)
+									.displayItems((displayParameters, output) ->
+									{
+										for (Roshar.Gemstone gem : EnumUtils.GEMSTONE_TYPES)
+										{
+											addGems(output, gem);
+										}
+									})
+			);
+
+	//a gem's line runs uncut, cut, spheres, then the same again full of light
+	private static void addGems(CreativeModeTab.Output output, Roshar.Gemstone gem)
 	{
-		for (var gemstone : EnumUtils.GEMSTONE_TYPES)
+		List<GemstoneItem> charged = new ArrayList<>();
+		for (Roshar.GemSize size : SIZES)
 		{
-			SurgebindingItems.GEMSTONE_SMALL.get(gemstone).get().addFilled(output);
-			SurgebindingItems.GEMSTONE_MEDIUM.get(gemstone).get().addFilled(output);
-			SurgebindingItems.GEMSTONE_LARGE.get(gemstone).get().addFilled(output);
+			GemstoneItem uncut = SurgebindingItems.uncut(size, gem).get();
+			output.accept(uncut);
+			charged.add(uncut);
 		}
-
-
-		SurgebindingItems.SHARDPLATE.get().addFilled(output);
+		for (Roshar.GemSize size : SIZES)
+		{
+			GemstoneItem cut = SurgebindingItems.cut(size, gem).get();
+			output.accept(cut);
+			charged.add(cut);
+		}
+		for (Sphere sphere : Sphere.values())
+		{
+			GemstoneItem item = SurgebindingItems.sphere(sphere, gem).get();
+			output.accept(item);
+			charged.add(item);
+		}
+		for (GemstoneItem item : charged)
+		{
+			item.addFilled(output);
+		}
+		//a perfect cut never goes dun
+		ItemStack perfect = new ItemStack(SurgebindingItems.cut(Roshar.GemSize.LARGE, gem).get());
+		perfect.set(SurgebindingDataComponents.GEM_CUT.get(), GemCut.PERFECT);
+		output.accept(perfect);
 	}
+
+	private static final Roshar.GemSize[] SIZES = {Roshar.GemSize.SMALL, Roshar.GemSize.MEDIUM, Roshar.GemSize.LARGE};
 
 	private static void addToExistingTabs(BuildCreativeModeTabContentsEvent event)
 	{
@@ -111,10 +165,14 @@ public class SurgebindingCreativeTabs
 		{
 			for (var gemstone : EnumUtils.GEMSTONE_TYPES)
 			{
-				CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.GEMSTONE_SMALL.get(gemstone));
-				CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.GEMSTONE_MEDIUM.get(gemstone));
-				CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.GEMSTONE_LARGE.get(gemstone));
-				CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.GEMSTONE_MARKS.get(gemstone));
+				for (Roshar.GemSize size : SIZES)
+				{
+					CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.uncut(size, gemstone));
+				}
+				for (Sphere sphere : Sphere.values())
+				{
+					CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.sphere(sphere, gemstone));
+				}
 			}
 		}
 	}
