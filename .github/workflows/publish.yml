@@ -31,6 +31,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # push the build_number bump and the release tag
 
@@ -82,6 +83,7 @@ jobs:
 
       # Regenerate data so a release can never ship stale or hand-edited generated files
       - name: Run data generators
+        timeout-minutes: 10
         run: ./gradlew runData --stacktrace
 
       - name: Check generated data is committed
@@ -97,6 +99,7 @@ jobs:
       # the game test server exits non zero when any required test fails
       # runs from compiled classes, so it fails fast before any jars are built
       - name: Run game tests
+        timeout-minutes: 10
         run: ./gradlew runGameTestServer --stacktrace
 
       - name: Upload game test logs
