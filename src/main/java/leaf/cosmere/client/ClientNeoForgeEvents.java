@@ -142,15 +142,15 @@ public class ClientNeoForgeEvents
 						//else level one
 						modifier += activator.getCategory().equals("feruchemy") ? -5 : 1;
 						Cosmere.packetHandler().sendToServer(new ChangeManifestationModeMessage(selected, modifier));
-						spiritweb.getLiving().sendSystemMessage(Component.literal("Activated " +
-								Component.translatable(selected.getTranslationKey())));
+						spiritweb.getLiving().sendSystemMessage(Component.literal("Activated ")
+								.append(Component.translatable(selected.getTranslationKey())));
 
 					}
 					else
 					{
 						Cosmere.packetHandler().sendToServer(new ChangeManifestationModeMessage(selected, modifier));
-						spiritweb.getLiving().sendSystemMessage(Component.literal("Deactivated " +
-								Component.translatable(selected.getTranslationKey())));
+						spiritweb.getLiving().sendSystemMessage(Component.literal("Deactivated ")
+								.append(Component.translatable(selected.getTranslationKey())));
 					}
 				}
 			}
