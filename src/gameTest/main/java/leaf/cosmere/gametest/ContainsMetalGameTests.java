@@ -1,5 +1,5 @@
 /*
- * File updated ~ 26 - 11 - 2026 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 /*
@@ -55,7 +55,9 @@ public class ContainsMetalGameTests
 				Items.WATER_BUCKET,
 				Items.COD_BUCKET,
 				Items.IRON_ORE,
-				Items.NETHERITE_INGOT);
+				Items.NETHERITE_INGOT,
+				Items.OAK_HANGING_SIGN,
+				Items.FURNACE_MINECART);
 
 		//things that should contain metal
 		for (Item item : items)
@@ -64,7 +66,14 @@ public class ContainsMetalGameTests
 		}
 
 		//things that don't contain metal
-		for (Item item : List.of(Items.ANCIENT_DEBRIS, Items.NETHERITE_SCRAP, Items.HEAVY_CORE, Items.MACE))
+		for (Item item : List.of(
+				Items.ANCIENT_DEBRIS,
+				Items.NETHERITE_SCRAP,
+				Items.HEAVY_CORE,
+				Items.MACE,
+				Items.OAK_PLANKS,
+				Items.CRAFTING_TABLE,
+				Items.MAP))
 		{
 			helper.assertFalse(new ItemStack(item).is(CosmereTags.Items.CONTAINS_METAL), BuiltInRegistries.ITEM.getKey(item) + " item should not contain metal");
 		}

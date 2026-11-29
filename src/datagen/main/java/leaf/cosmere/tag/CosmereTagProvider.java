@@ -1,5 +1,5 @@
 /*
- * File updated ~ 26 - 11 - 2026 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.tag;
@@ -37,9 +37,29 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 public class CosmereTagProvider extends BaseTagProvider
 {
+	//modern foundry cast shapes, each comes as a reusable gold cast plus single use sand and red sand casts
+	private static final List<String> FOUNDRY_CAST_SHAPES = List.of(
+			"adze_head", "arrow", "blank", "boots_plating", "bow_grip", "bow_limb",
+			"broad_axe_head", "broad_blade", "chestplate_plating", "gem", "hammer_head",
+			"helmet_plating", "ingot", "large_plate", "leggings_plating", "maille",
+			"nugget", "pick_head", "plate", "repair_kit", "rod", "small_axe_head",
+			"small_blade", "tool_binding", "tool_handle", "tough_binding", "tough_handle");
+
+	//sand holds no metal at all
+	private static final List<ResourceLocation> FOUNDRY_SAND_CASTS = FOUNDRY_CAST_SHAPES.stream()
+			.flatMap(shape -> Stream.of(shape + "_sand_cast", shape + "_red_sand_cast"))
+			.map(path -> ResourceLocation.fromNamespaceAndPath("modernfoundry", path))
+			.toList();
+
+	//gold casts are gold, but never aluminum
+	private static final List<ResourceLocation> FOUNDRY_GOLD_CASTS = FOUNDRY_CAST_SHAPES.stream()
+			.map(shape -> ResourceLocation.fromNamespaceAndPath("modernfoundry", shape + "_cast"))
+			.toList();
+
 
 	public CosmereTagProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper)
 	{
@@ -329,6 +349,9 @@ public class CosmereTagProvider extends BaseTagProvider
 						Items.TADPOLE_BUCKET,
 						Items.TROPICAL_FISH_BUCKET);
 
+		//create can make one from a contraption cart with no metal in the recipe
+		metalItemTagBuilder.add(Items.FURNACE_MINECART);
+
 		metalBlockTagBuilder
 				.add(Blocks.BELL,
 						Blocks.CHIPPED_ANVIL,
@@ -341,9 +364,17 @@ public class CosmereTagProvider extends BaseTagProvider
 		//never derived from recipes, even when crafted from metal
 		getItemBuilder(CosmereTags.Items.CONTAINS_METAL_EXCLUSIONS)
 				.add(Items.GRASS_BLOCK, Items.FARMLAND, Items.GLASS, Items.GLASS_PANE, Items.TORCH, Items.SHULKER_BOX,
-						Items.ICE, Items.BLUE_ICE, Items.PACKED_ICE, Items.DIAMOND, Items.EMERALD)
+						Items.ICE, Items.BLUE_ICE, Items.PACKED_ICE, Items.DIAMOND, Items.EMERALD, Items.MAP)
 				.add(ItemTags.BEDS)
-				.addOptional(ResourceLocation.fromNamespaceAndPath("projecte", "philosophers_stone"));//problem child
+				.addOptional(ResourceLocation.fromNamespaceAndPath("projecte", "philosophers_stone"))//problem child
+				.addOptional(FOUNDRY_SAND_CASTS.toArray(ResourceLocation[]::new));
+
+		//casts are molded around any ingot or nugget,
+		//so one aluminum option tagged them and everything poured into them
+		//we can exclude them without a dependency here
+		getItemBuilder(CosmereTags.Items.CONTAINS_ALUMINUM_EXCLUSIONS)
+				.addOptional(FOUNDRY_SAND_CASTS.toArray(ResourceLocation[]::new))
+				.addOptional(FOUNDRY_GOLD_CASTS.toArray(ResourceLocation[]::new));
 
 		// TODO: Decide if duralumin can be pushed/pulled on or not. For now, I assume the answer is that it contains aluminum so it acts like aluminum outside of burning/storing/tapping
 		// getItemBuilder(CosmereTags.Items.CONTAINS_ALUMINUM_EXCLUSIONS)

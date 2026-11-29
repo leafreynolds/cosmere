@@ -1,5 +1,5 @@
 /*
- * File updated ~ 29 - 11 - 2026 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.api.helpers;
@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -170,8 +171,9 @@ public final class DerivedItemTags
 		Set<Item> excluded = new HashSet<>();
 		BuiltInRegistries.ITEM.getTagOrEmpty(tracked.excluded()).forEach(holder -> excluded.add(holder.value()));
 
-		Set<Item> found = new HashSet<>();
-		BuiltInRegistries.ITEM.getTagOrEmpty(tag).forEach(holder -> found.add(holder.value()));
+		Set<Item> base = new HashSet<>();
+		BuiltInRegistries.ITEM.getTagOrEmpty(tag).forEach(holder -> base.add(holder.value()));
+		Set<Item> found = new HashSet<>(base);
 
 		boolean grew;
 		do
@@ -198,17 +200,112 @@ public final class DerivedItemTags
 		}
 		while (grew);
 
+		prune(tag, base, found, conversions);
 		return found;
+	}
+
+	//ignore silly recipes trying to taint non-metal things with metal
+	private static void prune(TagKey<Item> tag, Set<Item> base, Set<Item> found, List<Conversion> conversions)
+	{
+		//a recipe straight from tagged metal is never silly, like a minecart from iron ingots
+		//only metal picked up second hand from other derived items gets pruned
+		Set<Item> direct = new HashSet<>();
+		for (Conversion conversion : conversions)
+		{
+			if (conversion.slots().stream().flatMap(Set::stream).anyMatch(base::contains))
+			{
+				direct.add(conversion.result());
+			}
+		}
+
+		boolean shrank;
+		do
+		{
+			shrank = false;
+			for (Conversion conversion : conversions)
+			{
+				final Item result = conversion.result();
+				if (base.contains(result)
+						|| direct.contains(result)
+						|| !found.contains(result)
+						|| !madeWithout(found, conversion))
+				{
+					continue;
+				}
+				found.remove(result);
+				shrank = true;
+				CosmereAPI.logger.info("[DerivedTags] {}: {} removed, {} makes it without any",
+						tag.location(),
+						BuiltInRegistries.ITEM.getKey(result),
+						conversion.source());
+			}
+		}
+		while (shrank);
+	}
+
+	// true when the recipe has inputs we can see and none of them can be in the tag
+	private static boolean madeWithout(Set<Item> found, Conversion conversion)
+	{
+		boolean anyInput = false;
+		for (Set<Item> slot : conversion.slots())
+		{
+			for (Item option : slot)
+			{
+				anyInput = true;
+				if (found.contains(option))
+				{
+					return false;
+				}
+			}
+		}
+		return anyInput;
 	}
 
 	private static List<Ingredient> ingredientsOf(Recipe<?> recipe)
 	{
-		return READERS.entrySet().stream()
+		final List<Ingredient> ingredients = READERS.entrySet().stream()
 				.filter(entry -> entry.getKey().isInstance(recipe))
 				.map(Map.Entry::getValue)
 				.findFirst()
 				.orElse(Recipe::getIngredients)
 				.apply(recipe);
+
+		// create item application can hand the held item back, so it never goes into the result
+		// held item is slot 1, see create's ItemApplicationRecipe.getRequiredHeldItem
+		if (ingredients.size() >= 2 && keepsHeldItem(recipe))
+		{
+			List<Ingredient> consumed = new ArrayList<>(ingredients);
+			consumed.remove(1);
+			return consumed;
+		}
+		return ingredients;
+	}
+
+	private static final Map<Class<?>, Optional<Method>> KEEP_HELD_ITEM = new HashMap<>();
+
+	// looked up by name so we don't need create at compile time
+	private static boolean keepsHeldItem(Recipe<?> recipe)
+	{
+		final Optional<Method> method = KEEP_HELD_ITEM.computeIfAbsent(recipe.getClass(), type ->
+		{
+			try
+			{
+				final Method found = type.getMethod("shouldKeepHeldItem");
+				return found.getReturnType() == boolean.class ? Optional.of(found) : Optional.empty();
+			}
+			catch (NoSuchMethodException e)
+			{
+				return Optional.empty();
+			}
+		});
+		try
+		{
+			return method.isPresent() && (boolean) method.get().invoke(recipe);
+		}
+		catch (ReflectiveOperationException e)
+		{
+			return false;
+		}
 	}
 
 	private static Ingredient ingredientMatching(Predicate<ItemStack> predicate)

@@ -124,6 +124,7 @@
     "minecraft:pufferfish_bucket",
     "minecraft:salmon_bucket",
     "minecraft:tadpole_bucket",
-    "minecraft:tropical_fish_bucket"
+    "minecraft:tropical_fish_bucket",
+    "minecraft:furnace_minecart"
   ]
 }
