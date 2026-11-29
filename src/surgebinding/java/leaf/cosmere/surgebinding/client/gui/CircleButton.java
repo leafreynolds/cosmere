@@ -1,3 +1,7 @@
+/*
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
+ */
+
 package leaf.cosmere.surgebinding.client.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -5,6 +9,8 @@ import com.mojang.blaze3d.vertex.*;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.GuiUtils;
+import leaf.cosmere.common.Cosmere;
+import leaf.cosmere.common.network.packets.ChangeManifestationModeMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,12 +22,14 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 public class CircleButton extends Button
 {
+	private static final Color STORMLIGHT_GLOW = new Color(190, 225, 255);
 	private final ResourceLocation iconLocation;
 	private final List<GuiUtils.CachedQuad> cachedQuads = new ArrayList<>();
 	private final Consumer<Manifestation> manifestationConsumer;
@@ -73,10 +81,18 @@ public class CircleButton extends Button
 		return false;
 	}
 
+	//left click turns the surge up, right click turns it down, same as the allomancy wheel
 	@Override
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton)
 	{
-		return false;
+		boolean isMouseOver = isMouseOver(pMouseX, pMouseY);
+		if (isMouseOver)
+		{
+			Cosmere.packetHandler().sendToServer(new ChangeManifestationModeMessage(manifestation,
+					pButton == 0 ? 1 : -1));
+			playDownSound(Minecraft.getInstance().getSoundManager());
+		}
+		return isMouseOver;
 	}
 
 	@Override
@@ -93,7 +109,16 @@ public class CircleButton extends Button
 
 	private void renderCircle(GuiGraphics pGuiGraphics, boolean isHovered)
 	{
-		float r = GuiUtils.BACKGROUND_COLOR.getRed() / 255.f, g = GuiUtils.BACKGROUND_COLOR.getGreen() / 255.f, b = GuiUtils.BACKGROUND_COLOR.getBlue() / 255.f;
+		Color color = GuiUtils.BACKGROUND_COLOR;
+		if (manifestation.isActive(spiritweb))
+		{
+			color = GuiUtils.shiftColor(color, 0.6f, STORMLIGHT_GLOW);
+		}
+		else if (manifestation.getMode(spiritweb) > 0)
+		{
+			color = GuiUtils.shiftColor(color, 0.2f, STORMLIGHT_GLOW);
+		}
+		float r = color.getRed() / 255.f, g = color.getGreen() / 255.f, b = color.getBlue() / 255.f;
 		float a = 1f;
 
 		if (isHovered)
