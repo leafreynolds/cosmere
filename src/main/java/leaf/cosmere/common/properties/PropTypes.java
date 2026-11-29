@@ -1,11 +1,13 @@
 /*
- * File updated ~ 10 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.common.properties;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -38,6 +40,7 @@ public class PropTypes
 		// todo: remove commented out tabs
 		public static final Supplier<Item.Properties> SHARDBLADE = () -> new Item.Properties()
 				//.tab(CosmereItemGroups.ITEMS)
+				.component(DataComponents.UNBREAKABLE, new Unbreakable(false))
 				.stacksTo(1)
 				.fireResistant()
 				.rarity(Rarity.EPIC);
