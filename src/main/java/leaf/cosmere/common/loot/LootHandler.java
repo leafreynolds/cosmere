@@ -41,13 +41,10 @@ public final class LootHandler
 				case "end_city_treasure":
 				case "jungle_temple":
 				case "simple_dungeon":
-				case "spawn_bonus_chest":
-				case "stronghold_corridor":
-				case "stronghold_crossing":
-				case "stronghold_library":
 				case "village_blacksmith":
 				case "woodland_mansion":
-					evt.getTable().addPool(getInjectPool(file));
+					evt.getTable().addPool(
+							getInjectPool(Cosmere.rl("inject/" + file), "cosmere_inject"));
 					break;
 				default:
 					break;
@@ -55,19 +52,22 @@ public final class LootHandler
 		}
 	}
 
-	public static LootPool getInjectPool(String entryName)
+	//pool names must be unique per table, so each module passes its own
+	public static LootPool getInjectPool(ResourceLocation tableId, String poolName)
 	{
 		return LootPool.lootPool()
-				.add(getInjectEntry(entryName, 1))
+				.add(getInjectEntry(tableId, 1))
 				.setBonusRolls(UniformGenerator.between(0, 1))
-				.name("cosmere_inject")
+				.name(poolName)
 				.build();
 	}
 
-	private static LootPoolEntryContainer.Builder<?> getInjectEntry(String name, int weight)
+	private static LootPoolEntryContainer.Builder<?> getInjectEntry(
+			ResourceLocation tableId,
+			int weight)
 	{
-		ResourceLocation rl = Cosmere.rl("inject/" + name);
-		ResourceKey<LootTable> table = ResourceKey.create(Registries.LOOT_TABLE, rl);
+		ResourceKey<LootTable> table =
+				ResourceKey.create(Registries.LOOT_TABLE, tableId);
 		return NestedLootTable.lootTableReference(table)
 				.setWeight(weight);
 	}

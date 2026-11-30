@@ -1,5 +1,5 @@
 {
-  "__comment": "This table is injected as its own pool into minecraft:chests/spawn_bonus_chest",
+  "__comment": "This table is injected as its own pool into minecraft:chests/simple_dungeon",
   "pools": [
     {
       "name": "main",
@@ -7,23 +7,20 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "hemalurgy:steel_spike",
-          "weight": 50,
+          "name": "feruchemy:tin_ring_metalmind",
           "functions": [
             {
               "function": "cosmere:randomise_metaltype"
             },
             {
-              "function": "hemalurgy:invest_spike"
-            },
-            {
               "function": "feruchemy:invest_metalmind"
             }
-          ]
+          ],
+          "weight": 1
         },
         {
           "type": "minecraft:empty",
-          "weight": 50
+          "weight": 35
         }
       ]
     }
