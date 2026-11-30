@@ -21,6 +21,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	public final ModConfigSpec.ConfigValue<List<? extends Number>> MAX_STORMLIGHT_BEU_BY_IDEAL;
 	public final ModConfigSpec.ConfigValue<List<? extends Number>> LEAK_BEU_PER_SECOND_BY_IDEAL;
 	public final ModConfigSpec.ConfigValue<List<? extends Number>> EFFICIENCY_BY_IDEAL;
+	public final ModConfigSpec.DoubleValue HONORBLADE_EFFICIENCY;
 	public final ModConfigSpec.DoubleValue HEAL_BEU_PER_HALF_HEART;
 	public final ModConfigSpec.DoubleValue LOW_LIGHT_FRACTION;
 	public final ModConfigSpec.DoubleValue LOW_LIGHT_HEAL_COST_MULTIPLIER;
@@ -74,6 +75,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 		MAX_STORMLIGHT_BEU_BY_IDEAL = builder.comment("Most stormlight in BEU a radiant can hold, one entry per ideal from first to fifth").defineList("maxStormlightBeuByIdeal", List.<Number>of(1000.0, 1250.0, 1500.0, 1750.0, 2000.0), beuValidator);
 		LEAK_BEU_PER_SECOND_BY_IDEAL = builder.comment("BEU of held stormlight that leaks from the body each second, one entry per ideal from first to fifth").defineList("leakBeuPerSecondByIdeal", List.<Number>of(0.3, 0.2, 0.1, 0.05, 0.02), beuValidator);
 		EFFICIENCY_BY_IDEAL = builder.comment("How well a radiant uses stormlight, one entry per ideal from first to fifth. A cost of 10 at 0.5 takes 20").defineList("efficiencyByIdeal", List.<Number>of(0.5, 0.6, 0.7, 0.8, 0.9), o -> o instanceof Number n && n.doubleValue() > 0);
+		HONORBLADE_EFFICIENCY = builder.comment("How well someone uses stormlight when their surges come from an honorblade and not a bond. Worse than any radiant").defineInRange("honorbladeEfficiency", 0.3, 0.01, 1.0);
 		HEAL_BEU_PER_HALF_HEART = builder.comment("BEU spent per half heart of passive healing").defineInRange("healBeuPerHalfHeart", 2.0, 0.0, 1000.0);
 		LOW_LIGHT_FRACTION = builder.comment("Below this share of their own maximum held, passive healing costs more").defineInRange("lowLightFraction", 0.1, 0.0, 1.0);
 		LOW_LIGHT_HEAL_COST_MULTIPLIER = builder.comment("Passive healing costs this many times the BEU while below lowLightFraction").defineInRange("lowLightHealCostMultiplier", 2.0, 1.0, 100.0);
@@ -203,7 +205,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	public void clearCache()
 	{
 		for (ModConfigSpec.ConfigValue<?> value : List.of(
-				MAX_SHARDBLADES, MAX_STORMLIGHT_BEU_BY_IDEAL, LEAK_BEU_PER_SECOND_BY_IDEAL, EFFICIENCY_BY_IDEAL,
+				MAX_SHARDBLADES, MAX_STORMLIGHT_BEU_BY_IDEAL, LEAK_BEU_PER_SECOND_BY_IDEAL, EFFICIENCY_BY_IDEAL, HONORBLADE_EFFICIENCY,
 				HEAL_BEU_PER_HALF_HEART, LOW_LIGHT_FRACTION, LOW_LIGHT_HEAL_COST_MULTIPLIER, REGEN_TIERS_BEU, TOUGHNESS_TIERS_BEU,
 				HEAL_LEVEL_BY_TIER, DAMAGE_RESISTANCE_PER_TIER,
 				COMBAT_BUFF_BEU_PER_SECOND, IDLE_BUFF_BEU_PER_SECOND, WATER_BREATHING_BEU_PER_SECOND, PLATE_LEECH_BEU_PER_SECOND,

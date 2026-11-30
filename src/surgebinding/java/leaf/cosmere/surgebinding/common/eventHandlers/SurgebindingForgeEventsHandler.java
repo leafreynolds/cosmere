@@ -79,7 +79,7 @@ public class SurgebindingForgeEventsHandler
 		SpiritwebCapability.get(event.getEntity()).ifPresent(spiritweb ->
 		{
 			SurgebindingSpiritwebSubmodule submodule = SurgebindingSpiritwebSubmodule.getSubmodule(spiritweb);
-			if (submodule != null && submodule.isOathed())
+			if (submodule != null && (submodule.isOathed() || submodule.surgesFromHonorblade()))
 			{
 				event.scale(submodule.stormlightEfficiency());
 			}

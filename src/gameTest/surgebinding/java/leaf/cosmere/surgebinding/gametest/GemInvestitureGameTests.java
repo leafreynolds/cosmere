@@ -243,12 +243,17 @@ public class GemInvestitureGameTests
 
 		//no connection to roshar yet, so the gem can't be reached
 		PlayerSpender spender = new PlayerSpender(player);
-		long cost = InvestitureUnits.fromBeu(20);
+		long cost = InvestitureUnits.fromBeu(6);
 		helper.assertFalse(InvestiturePayments.pay(spender, cost, Stormlight.KEY::equals), "paid stormlight with no connection to roshar");
 
-		SpiritwebCapability.get(player).ifPresent(spiritweb -> spiritweb.giveManifestation(SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.ADHESION).getManifestation(), 1));
+		SpiritwebCapability.get(player).ifPresent(spiritweb ->
+		{
+			spiritweb.giveManifestation(SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.ADHESION).getManifestation(), 1);
+			SurgebindingSpiritwebSubmodule.getSubmodule(spiritweb).tickServer(spiritweb);
+		});
 		helper.assertTrue(InvestiturePayments.pay(spender, cost, Stormlight.KEY::equals), "surgebinder couldn't pay stormlight from a gem");
-		helper.assertTrue(Stormlight.stored(gem) == InvestitureUnits.fromBeu(30), "expected 30 BEU left in the gem, got " + InvestitureUnits.format(Stormlight.stored(gem)));
+		long left = InvestitureUnits.fromBeu(50) - (long) Math.ceil(cost / SurgebindingConfigs.SERVER.HONORBLADE_EFFICIENCY.get());
+		helper.assertTrue(Stormlight.stored(gem) == left, "an honorblade bearer should pay at the honorblade rate, gem has " + InvestitureUnits.format(Stormlight.stored(gem)));
 		helper.succeed();
 	}
 

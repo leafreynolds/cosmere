@@ -21,6 +21,7 @@ import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
 import leaf.cosmere.surgebinding.common.manifestation.SurgeProgression;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDimensions;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,6 +71,22 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		return idealsManager.getOrder() != null;
 	}
 
+	public boolean canSurgebind()
+	{
+		return herald || hasAnySurge();
+	}
+
+	public boolean surgesFromHonorblade()
+	{
+		return !herald && !isOathed() && hasAnySurge();
+	}
+
+	private boolean hasAnySurge()
+	{
+		return spiritweb != null && SurgebindingManifestations.SURGEBINDING_POWERS.values().stream()
+				.anyMatch(power -> spiritweb.hasManifestation(power.getManifestation()));
+	}
+
 	public int getIdeal()
 	{
 		return idealsManager.getIdeal();
@@ -116,7 +133,7 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 
 		//healing has its own pace, can't wait for the once a second tick
 		final boolean hurt = livingEntity.getHealth() < livingEntity.getMaxHealth();
-		if (hurt && isOathed() && stormlightStored > 0 && livingEntity.tickCount % healInterval() == 0)
+		if (hurt && stormlightStored > 0 && livingEntity.tickCount % healInterval() == 0 && canSurgebind())
 		{
 			passiveHeal(livingEntity);
 		}
@@ -440,6 +457,10 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 
 	public double stormlightEfficiency()
 	{
+		if (surgesFromHonorblade())
+		{
+			return SurgebindingConfigs.SERVER.HONORBLADE_EFFICIENCY.get();
+		}
 		return SurgebindingServerConfig.byIdeal(SurgebindingConfigs.SERVER.EFFICIENCY_BY_IDEAL, getIdeal());
 	}
 

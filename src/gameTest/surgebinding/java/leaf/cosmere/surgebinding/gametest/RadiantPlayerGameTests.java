@@ -18,6 +18,7 @@ import leaf.cosmere.gametest.PacketTestHelper;
 import leaf.cosmere.gametest.TestPlayers;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import leaf.cosmere.surgebinding.common.manifestation.SurgeGravitation;
 import leaf.cosmere.surgebinding.common.network.packets.DispatchStormlight;
@@ -131,6 +132,42 @@ public class RadiantPlayerGameTests
 	}
 
 	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void onlySurgebindersHealFromHeldLight(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = SpiritwebCapability.get(player).orElseThrow();
+		player.setHealth(player.getMaxHealth() - 5);
+		radiant.setStormlight(beu(1000));
+
+		int tick = radiant.healInterval();
+		while ((tick + Manifestations.ManifestationTypes.SURGEBINDING.getID()) % 20 == 0)
+		{
+			tick += radiant.healInterval();
+		}
+		player.tickCount = tick;
+
+		radiant.tickServer(spiritweb);
+		helper.assertTrue(player.getHealth() == player.getMaxHealth() - 5, "an unsworn player healed");
+
+		spiritweb.serializeNBT(helper.getLevel().registryAccess()).putInt("ideal", 1);
+		radiant.deserialize(spiritweb);
+		radiant.setStormlight(beu(1000));
+		radiant.tickServer(spiritweb);
+		helper.assertTrue(player.getHealth() == player.getMaxHealth() - 5, "a first ideal radiant with no surges healed");
+
+		spiritweb.serializeNBT(helper.getLevel().registryAccess()).putInt("ideal", 0);
+		radiant.deserialize(spiritweb);
+		radiant.setStormlight(beu(1000));
+		spiritweb.giveManifestation(SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).getManifestation(), 1);
+		radiant.tickServer(spiritweb);
+		helper.assertTrue(player.getHealth() == player.getMaxHealth() - 4, "an honorblade bearer should heal a half heart, health is " + player.getHealth());
+		long healCost = (long) Math.ceil(beu(2) / SurgebindingConfigs.SERVER.HONORBLADE_EFFICIENCY.get());
+		helper.assertTrue(radiant.getStormlight() == beu(1000) - healCost, "healing should cost 2 BEU at the honorblade rate, left " + InvestitureUnits.format(radiant.getStormlight()));
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
 	public static void activeGravitationLetsYouTakeOff(GameTestHelper helper)
 	{
 		FakePlayer player = TestPlayers.standingAt(helper, STAND);
@@ -166,9 +203,9 @@ public class RadiantPlayerGameTests
 		player.startFallFlying();
 		radiant.setStormlight(beu(1000));
 
-		//0.025 BEU a tick at the first ideal's half efficiency takes 0.05
 		gravitation.tick(spiritweb);
-		helper.assertTrue(radiant.getStormlight() == beu(1000) - beu(0.05), "lashed flight should cost 0.05 BEU a tick here, left " + InvestitureUnits.format(radiant.getStormlight()));
+		long flightCost = (long) Math.ceil(beu(0.025) / SurgebindingConfigs.SERVER.HONORBLADE_EFFICIENCY.get());
+		helper.assertTrue(radiant.getStormlight() == beu(1000) - flightCost, "lashed flight cost the wrong amount, left " + InvestitureUnits.format(radiant.getStormlight()));
 
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
 		long before = radiant.getStormlight();
