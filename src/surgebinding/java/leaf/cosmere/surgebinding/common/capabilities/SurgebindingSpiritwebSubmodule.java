@@ -6,6 +6,7 @@ package leaf.cosmere.surgebinding.common.capabilities;
 
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
+import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.helpers.EffectsHelper;
 import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
@@ -69,6 +70,12 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	{
 		//boolean anySurges = SurgebindingManifestations.SURGEBINDING_POWERS.values().stream().anyMatch((manifestation -> spiritweb.hasManifestation(manifestation.getManifestation())));
 		return idealsManager.getOrder() != null;
+	}
+
+	//null until an ideal is sworn
+	public Roshar.RadiantOrder getOrder()
+	{
+		return idealsManager.getOrder();
 	}
 
 	public boolean canSurgebind()
