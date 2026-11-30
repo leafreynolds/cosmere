@@ -265,18 +265,22 @@ public class OuterRadialButton extends Button
 		int posX = centerX + (int)(Math.cos(midAngle) * currentRadius) - iconSize/2;
 		int posY = centerY + (int)(Math.sin(midAngle) * currentRadius) - iconSize/2;
 
-		RenderSystem.setShaderColor(0f, 0f, 0f, alpha);
-		pGuiGraphics.blit(iconLocation,
-				posX+1,
-				posY+1,
-				iconSize,
-				iconSize,
-				0,
-				0,
-				width,
-				height,
-				width,
-				height);
+		//no shadow on dimmed icons
+		if (hasManifestation)
+		{
+			RenderSystem.setShaderColor(0f, 0f, 0f, alpha);
+			pGuiGraphics.blit(iconLocation,
+					posX+1,
+					posY+1,
+					iconSize,
+					iconSize,
+					0,
+					0,
+					width,
+					height,
+					width,
+					height);
+		}
 
 		RenderSystem.setShaderColor(r, g, b, alpha);
 		pGuiGraphics.blit(iconLocation,
