@@ -16,6 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -86,8 +87,16 @@ public class SurgebindingEngLangGen extends LanguageProvider
 		for (ResourceKey<BannerPattern> key : SurgebindingBannerPatterns.ALL)
 		{
 			final String name = key.location().getPath();
-			add("block.minecraft.banner." + name + "." + Surgebinding.MODID,
-					StringHelper.fixCapitalisation(name));
+			final String patternKey = "block.minecraft.banner." + name + "." + Surgebinding.MODID;
+			final String patternName = StringHelper.fixCapitalisation(name);
+			add(patternKey, patternName);
+
+			//1.21 tooltips add the dye colour
+			for (DyeColor color : DyeColor.values())
+			{
+				add(patternKey + "." + color.getName(),
+						StringHelper.fixCapitalisation(color.getName()) + " " + patternName);
+			}
 		}
 	}
 
