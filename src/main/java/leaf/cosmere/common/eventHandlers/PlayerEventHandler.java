@@ -8,7 +8,9 @@ import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.registration.impl.AttributeRegistryObject;
 import leaf.cosmere.common.registry.AttributesRegistry;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -38,10 +40,16 @@ public class PlayerEventHandler
 	@SubscribeEvent
 	public static void onTrackPlayer(PlayerEvent.StartTracking startTracking)
 	{
-		SpiritwebCapability.get(startTracking.getEntity()).ifPresent(cap ->
+		if (startTracking.getTarget() instanceof Player target && startTracking.getEntity() instanceof ServerPlayer tracker)
 		{
-			cap.syncToClients(null);
-		});
+			SpiritwebCapability.get(target).ifPresent(cap -> cap.syncToClients(tracker));
+		}
+	}
+
+	@SubscribeEvent
+	public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event)
+	{
+		SpiritwebCapability.get(event.getEntity()).ifPresent(cap -> cap.syncToClients(null));
 	}
 
 	@SubscribeEvent
