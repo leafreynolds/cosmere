@@ -53,55 +53,66 @@ public class InvestSpikeLootFunction extends LootItemConditionalFunction
 			return stack;
 		}
 
+		final float strengthLevel = Mth.clamp(5 + lootContext.getLuck(), 1, 10);
+		final float hemalurgicDecay = 0.7f;
+
+		// Non-power spikes store direct attribute bonuses rather than manifestations
+		switch (spikeMetalType)
+		{
+			case IRON:
+				// Physical strength (attack damage), scaled with 70% hemalurgic efficiency
+				item.Invest(stack, spikeMetalType, strengthLevel * hemalurgicDecay, UUID.randomUUID());
+				return stack;
+			case TIN:
+			case COPPER:
+			case CHROMIUM:
+				// Senses (night vision), mental fortitude (xp rate), and fortune (luck)
+				item.Invest(stack, spikeMetalType, (strengthLevel / 10f) * hemalurgicDecay, UUID.randomUUID());
+				return stack;
+			case ALUMINUM:
+			case ZINC:
+			case DURALUMIN:
+			case NICROSIL:
+				// Aluminum works without investment; others do not yet have implemented hemalurgic attributes
+				return stack;
+		}
+
 		Collection<Metals.MetalType> hemalurgyStealWhitelist = spikeMetalType.getHemalurgyStealWhitelist();
 
-		Optional<Metals.MetalType> stealType =
-				hemalurgyStealWhitelist == null
-				? Optional.empty()
-				: hemalurgyStealWhitelist
-						.stream()
-						.filter(Metals.MetalType::hasAssociatedManifestation)
-						.skip(lootContext.getRandom().nextInt(hemalurgyStealWhitelist.size()))
-						.findFirst();
+		Optional<Metals.MetalType> stealType = Optional.empty();
+		if (hemalurgyStealWhitelist != null)
+		{
+			var validStealTypes = hemalurgyStealWhitelist
+					.stream()
+					.filter(Metals.MetalType::hasAssociatedManifestation)
+					.toList();
+			if (!validStealTypes.isEmpty())
+			{
+				stealType = Optional.of(validStealTypes.get(lootContext.getRandom().nextInt(validStealTypes.size())));
+			}
+		}
 
-		//todo metal types that aren't able to store powers.
 		if (stealType.isEmpty())
 		{
 			CosmereAPI.logger.error(spikeMetalType + " has empty Stealtype on trying to invest spike loot");
 			return stack;
 		}
 
-		final float strengthLevel = Mth.clamp(5 + lootContext.getLuck(), 1, 10);
 		Manifestation allomancyMani = CosmereAPI.manifestationRegistry().getValue(new ResourceLocation("allomancy", stealType.get().getName()));
 		Manifestation feruchemyMani = CosmereAPI.manifestationRegistry().getValue(new ResourceLocation("feruchemy", stealType.get().getName()));
 
 		switch (spikeMetalType)
 		{
-			//todo metal types that aren't able to store powers.
-			/*
-			case IRON:
-				// add strength
-				item.Invest(stack, spikeMetalType, strengthLevel, UUID.randomUUID());
-
-				break;
-			case TIN:
-			case COPPER:
-			case CHROMIUM:
-			{
-				item.Invest(stack, spikeMetalType, strengthLevel / 10, UUID.randomUUID());
-			}
-			break;*/
 			//steals allomantic abilities
 			case STEEL:
 			case BRONZE:
 			case CADMIUM:
 			case ELECTRUM:
 			{
-				if (!stealType.isPresent())
+				if (allomancyMani != null)
 				{
-					return stack;
+					item.Invest(stack, allomancyMani, strengthLevel, UUID.randomUUID());
 				}
-				item.Invest(stack, allomancyMani, strengthLevel, UUID.randomUUID());
 			}
 			break;
 			//steals feruchemical abilities
@@ -110,38 +121,23 @@ public class InvestSpikeLootFunction extends LootItemConditionalFunction
 			case BENDALLOY:
 			case GOLD:
 			{
-				if (!stealType.isPresent())
+				if (feruchemyMani != null)
 				{
-					return stack;
+					item.Invest(stack, feruchemyMani, strengthLevel, UUID.randomUUID());
 				}
-
-				item.Invest(stack, feruchemyMani, strengthLevel, UUID.randomUUID());
 			}
 			break;
 			case ATIUM:
-
-				if (!stealType.isPresent())
-				{
-					return stack;
-				}
-
+			{
 				boolean isAllomancy = lootContext.getRandom().nextBoolean();
-				Manifestation manifestation;
-				if (isAllomancy)
-				{
-					manifestation = allomancyMani;
-				}
-				else
-				{
-					manifestation = feruchemyMani;
-				}
+				Manifestation manifestation = isAllomancy ? allomancyMani : feruchemyMani;
 
 				if (manifestation != null)
 				{
 					item.Invest(stack, manifestation, strengthLevel, UUID.randomUUID());
 				}
-
-				break;
+			}
+			break;
 		}
 
 		return stack;
