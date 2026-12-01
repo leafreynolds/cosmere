@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A trial being built in game with /cosmere diem trial draft. One per player, kept in memory only:
+ * A trial being built in game with /cosmere debug sandmastery diem trial draft. One per player, kept in memory only:
  * export it to Java to keep it.
  */
 public class TrialDraft

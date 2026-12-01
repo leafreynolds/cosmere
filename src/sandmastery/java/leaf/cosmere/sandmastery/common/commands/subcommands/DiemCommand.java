@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
-// /cosmere diem info|rank|xp, for testing Diem progression without the stone or trials
+// /cosmere debug sandmastery diem info|rank|xp, for testing Diem progression without the stone or trials
 public class DiemCommand extends ModCommand
 {
 	private static final String UNTESTED = "untested";
