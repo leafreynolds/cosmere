@@ -11,7 +11,8 @@
   "client": [
     "GameRendererMixin",
     "LevelRendererMixin",
-    "LightTextureMixin"
+    "LightTextureMixin",
+    "RenderSectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
