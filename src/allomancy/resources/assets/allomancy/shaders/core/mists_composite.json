@@ -1,0 +1,10 @@
+{
+    "vertex": "allomancy:mists_composite",
+    "fragment": "allomancy:mists_composite",
+    "samplers": [
+        { "name": "MistSampler" },
+        { "name": "DepthSampler" }
+    ],
+    "uniforms": [
+    ]
+}

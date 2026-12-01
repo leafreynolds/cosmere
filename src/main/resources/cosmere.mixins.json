@@ -10,7 +10,6 @@
   ],
   "client": [
     "GameRendererMixin",
-    "LevelRendererMixin",
     "LightTextureMixin",
     "RenderSectionMixin"
   ],

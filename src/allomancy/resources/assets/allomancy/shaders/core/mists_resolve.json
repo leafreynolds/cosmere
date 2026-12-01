@@ -1,0 +1,13 @@
+{
+    "vertex": "allomancy:mists_resolve",
+    "fragment": "allomancy:mists_resolve",
+    "samplers": [
+        { "name": "RawSampler" },
+        { "name": "DistSampler" },
+        { "name": "HistorySampler" },
+        { "name": "DepthSampler" },
+        { "name": "PrevDepthSampler" }
+    ],
+    "uniforms": [
+    ]
+}
