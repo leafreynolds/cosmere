@@ -203,6 +203,7 @@ public class SurgebindingEngLangGen extends LanguageProvider
 
 	private void addCommands()
 	{
+		add("command.surgebinding.test.kit", "Gave the %s kit to %s");
 
 	}
 
