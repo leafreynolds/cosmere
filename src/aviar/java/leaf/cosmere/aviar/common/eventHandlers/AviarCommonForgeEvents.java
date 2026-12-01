@@ -5,7 +5,6 @@
 package leaf.cosmere.aviar.common.eventHandlers;
 
 import leaf.cosmere.aviar.common.Aviar;
-import leaf.cosmere.aviar.common.commands.AviarCommands;
 import leaf.cosmere.aviar.common.entity.AviarBird;
 import leaf.cosmere.aviar.common.entity.AviarRescue;
 import leaf.cosmere.aviar.common.registries.AviarItems;
@@ -16,7 +15,6 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.BasicItemListing;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
@@ -24,12 +22,6 @@ import net.neoforged.neoforge.event.village.WandererTradesEvent;
 @EventBusSubscriber(modid = Aviar.MODID)
 public class AviarCommonForgeEvents
 {
-	@SubscribeEvent
-	public static void registerCommands(RegisterCommandsEvent event)
-	{
-		AviarCommands.register(event.getDispatcher());
-	}
-
 	@SubscribeEvent
 	public static void onLivingDeath(LivingDeathEvent event)
 	{

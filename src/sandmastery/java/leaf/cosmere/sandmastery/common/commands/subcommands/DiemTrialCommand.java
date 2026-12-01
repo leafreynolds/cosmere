@@ -44,7 +44,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /cosmere diem trial ... : testing and building trials in game.
+ * /cosmere debug sandmastery diem trial ... : testing and building trials in game.
  * <ul>
  *     <li>stop / clearcooldown / start &lt;id&gt; [target]</li>
  *     <li>draft new / add / set / remove / show / run / export / load: build a trial from pieces, run it, then export it as Java</li>
@@ -330,7 +330,7 @@ public class DiemTrialCommand
 		}
 		if (index >= draft.pieces.size())
 		{
-			context.getSource().sendFailure(Component.literal("The draft has no piece " + index + ", see /cosmere diem trial draft show"));
+			context.getSource().sendFailure(Component.literal("The draft has no piece " + index + ", see /cosmere debug sandmastery diem trial draft show"));
 			return 0;
 		}
 		TrialPiece removed = draft.pieces.remove(index);
@@ -431,7 +431,7 @@ public class DiemTrialCommand
 		TrialDraft draft = TrialDraft.get(context.getSource().getPlayerOrException().getUUID());
 		if (draft == null)
 		{
-			context.getSource().sendFailure(Component.literal("You have no draft trial, start one with /cosmere diem trial draft new <rank> <seconds>"));
+			context.getSource().sendFailure(Component.literal("You have no draft trial, start one with /cosmere debug sandmastery diem trial draft new <rank> <seconds>"));
 		}
 		return draft;
 	}

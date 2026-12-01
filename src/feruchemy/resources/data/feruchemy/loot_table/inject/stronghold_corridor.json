@@ -7,9 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "__comment": "with randomise metal type function, only tin doesn't matter here.",
           "name": "feruchemy:tin_ring_metalmind",
-          "weight": 50,
           "functions": [
             {
               "function": "cosmere:randomise_metaltype"
@@ -17,23 +15,12 @@
             {
               "function": "feruchemy:invest_metalmind"
             }
-          ]
-        },
-        {
-
-          "type": "minecraft:item",
-          "_comment": "Shardblade is randomized.",
-          "name": "surgebinding:shardblade",
-          "functions": [
-            {
-              "function": "surgebinding:setup_shard"
-            }
           ],
-          "weight": 1
+          "weight": 50
         },
         {
           "type": "minecraft:empty",
-          "weight": 50
+          "weight": 51
         }
       ]
     }

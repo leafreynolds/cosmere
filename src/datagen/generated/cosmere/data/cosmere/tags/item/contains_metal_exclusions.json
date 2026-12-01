@@ -232,6 +232,10 @@
     {
       "id": "modernfoundry:tough_handle_red_sand_cast",
       "required": false
+    },
+    {
+      "id": "createdieselgenerators:wood_chip",
+      "required": false
     }
   ]
 }

@@ -367,7 +367,9 @@ public class CosmereTagProvider extends BaseTagProvider
 						Items.ICE, Items.BLUE_ICE, Items.PACKED_ICE, Items.DIAMOND, Items.EMERALD, Items.MAP)
 				.add(ItemTags.BEDS)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("projecte", "philosophers_stone"))//problem child
-				.addOptional(FOUNDRY_SAND_CASTS.toArray(ResourceLocation[]::new));
+				.addOptional(FOUNDRY_SAND_CASTS.toArray(ResourceLocation[]::new))
+				//crushing a casing gives wood chips, which then become chip wood planks
+				.addOptional(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "wood_chip"));
 
 		//casts are molded around any ingot or nugget,
 		//so one aluminum option tagged them and everything poured into them

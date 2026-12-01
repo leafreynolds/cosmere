@@ -16,7 +16,7 @@ public record DiemTrial(DiemRank rank, int timeLimitSeconds, List<TrialPiece> pi
 		pieces = List.copyOf(pieces);
 	}
 
-	// Java source for this trial, used by /cosmere diem trial draft export
+	// Java source for this trial, used by /cosmere debug sandmastery diem trial draft export
 	public String toJava()
 	{
 		return "new DiemTrial(DiemRank." + rank.name() + ", " + timeLimitSeconds + ", List.of(\n\t\t"
