@@ -54,6 +54,8 @@ public class CosmereTags
 		// items never derived into the matching tag from recipes, see DerivedItemTags
 		public static final TagKey<Item> CONTAINS_METAL_EXCLUSIONS = makeItem("cosmere", "contains_metal_exclusions");
 		public static final TagKey<Item> CONTAINS_ALUMINUM_EXCLUSIONS = makeItem("cosmere", "contains_aluminum_exclusions");
+		// molds and other inputs a machine recipe keeps or burns away, never part of what it makes
+		public static final TagKey<Item> RECIPE_CATALYSTS = makeItem("cosmere", "recipe_catalysts");
 
 		public static final TagKey<Item> METAL_SPIKE = makeItem("cosmere", "spike");
 

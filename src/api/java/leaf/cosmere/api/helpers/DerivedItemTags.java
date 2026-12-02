@@ -102,6 +102,9 @@ public final class DerivedItemTags
 	{
 		List<Conversion> conversions = new ArrayList<>();
 		Map<String, Integer> unreadable = new TreeMap<>();
+		Set<Item> catalysts = new HashSet<>();
+		BuiltInRegistries.ITEM.getTagOrEmpty(CosmereTags.Items.RECIPE_CATALYSTS)
+				.forEach(holder -> catalysts.add(holder.value()));
 
 		for (RecipeHolder<?> holder : recipeManager.getRecipes())
 		{
@@ -127,6 +130,8 @@ public final class DerivedItemTags
 				// a tool only goes into a result that is itself a tool, like a netherite upgrade
 				// otherwise it's held and kept, like create scraping copper with any axe
 				final boolean resultIsTool = resultStack.isDamageableItem();
+				//crafting uses up every input, machines keep or burn their molds
+				final boolean keepsCatalysts = !(recipe instanceof CraftingRecipe);
 				List<Set<Item>> slots = new ArrayList<>();
 				for (Ingredient ingredient : ingredients)
 				{
@@ -134,7 +139,9 @@ public final class DerivedItemTags
 					for (ItemStack option : ingredient.getItems())
 					{
 						// a returned container or crafting tool isn't consumed into the result
-						if (!option.hasCraftingRemainingItem() && (resultIsTool || !option.isDamageableItem()))
+						if (!option.hasCraftingRemainingItem()
+							&& (resultIsTool || !option.isDamageableItem())
+							&& !(keepsCatalysts && catalysts.contains(option.getItem())))
 						{
 							options.add(option.getItem());
 						}

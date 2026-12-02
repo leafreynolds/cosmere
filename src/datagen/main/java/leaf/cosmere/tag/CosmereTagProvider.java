@@ -41,25 +41,22 @@ import java.util.stream.Stream;
 
 public class CosmereTagProvider extends BaseTagProvider
 {
-	//modern foundry cast shapes, each comes as a reusable gold cast plus single use sand and red sand casts
-	private static final List<String> FOUNDRY_CAST_SHAPES = List.of(
-			"adze_head", "arrow", "blank", "boots_plating", "bow_grip", "bow_limb",
-			"broad_axe_head", "broad_blade", "chestplate_plating", "gem", "hammer_head",
-			"helmet_plating", "ingot", "large_plate", "leggings_plating", "maille",
-			"nugget", "pick_head", "plate", "repair_kit", "rod", "small_axe_head",
-			"small_blade", "tool_binding", "tool_handle", "tough_binding", "tough_handle");
-
-	//sand holds no metal at all
-	private static final List<ResourceLocation> FOUNDRY_SAND_CASTS = FOUNDRY_CAST_SHAPES.stream()
-			.flatMap(shape -> Stream.of(shape + "_sand_cast", shape + "_red_sand_cast"))
-			.map(path -> ResourceLocation.fromNamespaceAndPath("modernfoundry", path))
-			.toList();
+	//tinkers and modern foundry share cast tag names
+	private static final List<String> CAST_MODS = List.of("tconstruct", "modernfoundry");
 
 	//gold casts are gold, but never aluminum
-	private static final List<ResourceLocation> FOUNDRY_GOLD_CASTS = FOUNDRY_CAST_SHAPES.stream()
-			.map(shape -> ResourceLocation.fromNamespaceAndPath("modernfoundry", shape + "_cast"))
-			.toList();
+	private static final ResourceLocation[] GOLD_CASTS = castTags("gold");
 
+	//sand holds no metal at all
+	private static final ResourceLocation[] SAND_CASTS = castTags("sand", "red_sand");
+
+	private static ResourceLocation[] castTags(String... kinds)
+	{
+		return CAST_MODS.stream()
+				.flatMap(mod -> Stream.of(kinds)
+						.map(kind -> ResourceLocation.fromNamespaceAndPath(mod, "casts/" + kind)))
+				.toArray(ResourceLocation[]::new);
+	}
 
 	public CosmereTagProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper)
 	{
@@ -273,6 +270,7 @@ public class CosmereTagProvider extends BaseTagProvider
 		final IntrinsicCosmereTagBuilder<Block> aluminumBlockTagBuilder = getBlockBuilder(CosmereTags.Blocks.CONTAINS_ALUMINUM);
 
 		metalItemTagBuilder.addOptionalTag(CosmereTags.Items.METAL_SPIKE);
+		metalItemTagBuilder.addOptionalTag(GOLD_CASTS);
 
 		//Our metals
 		for (Metals.MetalType metalType : EnumUtils.METAL_TYPES)
@@ -367,16 +365,20 @@ public class CosmereTagProvider extends BaseTagProvider
 						Items.ICE, Items.BLUE_ICE, Items.PACKED_ICE, Items.DIAMOND, Items.EMERALD, Items.MAP)
 				.add(ItemTags.BEDS)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("projecte", "philosophers_stone"))//problem child
-				.addOptional(FOUNDRY_SAND_CASTS.toArray(ResourceLocation[]::new))
+				.addOptionalTag(SAND_CASTS)
 				//crushing a casing gives wood chips, which then become chip wood planks
 				.addOptional(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "wood_chip"));
 
 		//casts are molded around any ingot or nugget,
-		//so one aluminum option tagged them and everything poured into them
-		//we can exclude them without a dependency here
+		//so one aluminum option would tag them
 		getItemBuilder(CosmereTags.Items.CONTAINS_ALUMINUM_EXCLUSIONS)
-				.addOptional(FOUNDRY_SAND_CASTS.toArray(ResourceLocation[]::new))
-				.addOptional(FOUNDRY_GOLD_CASTS.toArray(ResourceLocation[]::new));
+				.addOptionalTag(SAND_CASTS)
+				.addOptionalTag(GOLD_CASTS);
+
+		//a cast shapes what is poured into it but never ends up inside it
+		getItemBuilder(CosmereTags.Items.RECIPE_CATALYSTS)
+				.addOptionalTag(GOLD_CASTS)
+				.addOptionalTag(SAND_CASTS);
 
 		// TODO: Decide if duralumin can be pushed/pulled on or not. For now, I assume the answer is that it contains aluminum so it acts like aluminum outside of burning/storing/tapping
 		// getItemBuilder(CosmereTags.Items.CONTAINS_ALUMINUM_EXCLUSIONS)
