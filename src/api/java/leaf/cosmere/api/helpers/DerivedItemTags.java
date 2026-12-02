@@ -11,12 +11,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 import java.lang.reflect.Method;
@@ -53,6 +53,9 @@ public final class DerivedItemTags
 
 	private static final Map<Class<?>, Function<Recipe<?>, List<Ingredient>>> READERS = new LinkedHashMap<>();
 
+	private static final Method BIND_HOLDER_TAGS = ObfuscationReflectionHelper.findMethod(
+			Holder.Reference.class, "bindTags", Collection.class);
+
 	static
 	{
 		// smithing recipes report no ingredients and keep them in package-private fields, so rebuild them from the public predicates
@@ -85,9 +88,9 @@ public final class DerivedItemTags
 		{
 			final Set<Item> found = propagate(tracked, conversions);
 			itemAdditions.put(tracked.items(), found.stream().map(BuiltInRegistries.ITEM::wrapAsHolder).toList());
-			blockAdditions.put(tracked.blocks(), found.stream()
-					.filter(item -> item instanceof BlockItem)
-					.map(item -> BuiltInRegistries.BLOCK.wrapAsHolder(((BlockItem) item).getBlock()))
+			//by item, not BlockItem.getBlock
+			blockAdditions.put(tracked.blocks(), BuiltInRegistries.BLOCK.holders()
+					.filter(holder -> found.contains(holder.value().asItem()))
 					.toList());
 		}
 
@@ -319,14 +322,64 @@ public final class DerivedItemTags
 	private static <T> void addToTags(Registry<T> registry, Map<TagKey<T>, Collection<? extends Holder<T>>> additions)
 	{
 		Map<TagKey<T>, List<Holder<T>>> tags = new HashMap<>();
-		registry.getTags().forEach(pair -> tags.put(pair.getFirst(), pair.getSecond().stream().toList()));
+		Map<Holder<T>, Set<TagKey<T>>> listed = new HashMap<>();
+		registry.getTags().forEach(pair ->
+		{
+			tags.put(pair.getFirst(), pair.getSecond().stream().toList());
+			pair.getSecond().forEach(holder ->
+					listed.computeIfAbsent(holder, h -> new HashSet<>()).add(pair.getFirst()));
+		});
+
+		//tags bound outside the tag map
+		Map<Holder.Reference<T>, Set<TagKey<T>>> unlisted = new HashMap<>();
+		registry.holders().forEach(holder ->
+		{
+			Set<TagKey<T>> mapped = listed.getOrDefault(holder, Set.of());
+			Set<TagKey<T>> own = new HashSet<>();
+			holder.tags().filter(tag -> !mapped.contains(tag)).forEach(own::add);
+			if (!own.isEmpty())
+			{
+				unlisted.put(holder, own);
+			}
+		});
+
 		additions.forEach((tag, holders) ->
 		{
 			Set<Holder<T>> merged = new LinkedHashSet<>(tags.getOrDefault(tag, List.of()));
-			merged.addAll(holders);
+			for (Holder<T> holder : holders)
+			{
+				//kept off the synced list
+				Set<TagKey<T>> own = unlisted.get(holder);
+				if (own != null)
+				{
+					own.add(tag);
+				}
+				else
+				{
+					merged.add(holder);
+				}
+			}
 			tags.put(tag, List.copyOf(merged));
 		});
 		registry.bindTags(tags);
+
+		unlisted.forEach((holder, own) ->
+		{
+			holder.tags().forEach(own::add);
+			bindHolderTags(holder, own);
+		});
+	}
+
+	private static <T> void bindHolderTags(Holder.Reference<T> holder, Set<TagKey<T>> tags)
+	{
+		try
+		{
+			BIND_HOLDER_TAGS.invoke(holder, tags);
+		}
+		catch (ReflectiveOperationException e)
+		{
+			CosmereAPI.logger.error("[DerivedTags] Couldn't restore tags on {}", holder.key(), e);
+		}
 	}
 
 	private static void addTwoWay(List<Conversion> conversions, Block a, Block b, String source)
