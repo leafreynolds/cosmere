@@ -27,6 +27,7 @@ public class CosmereCommand
 				.then(ManifestationCommand.register(dispatcher))
 				.then(CosmereEffectCommand.register(dispatcher))
 				.then(ChooseMetalbornPowersCommand.register(dispatcher))
+				.then(StructureCommand.register(dispatcher))
 		);
 		dispatcher.register(debug(Commands.literal(Cosmere.MODID)
 				.then(SummonCommand.register(dispatcher))));

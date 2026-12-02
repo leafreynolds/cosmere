@@ -4,6 +4,14 @@
       "id": "#cosmere:spike",
       "required": false
     },
+    {
+      "id": "#tconstruct:casts/gold",
+      "required": false
+    },
+    {
+      "id": "#modernfoundry:casts/gold",
+      "required": false
+    },
     "#c:raw_materials/iron",
     "#c:ores/iron",
     "#c:nuggets/iron",
