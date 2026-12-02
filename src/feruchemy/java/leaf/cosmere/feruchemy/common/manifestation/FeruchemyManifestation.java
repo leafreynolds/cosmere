@@ -14,7 +14,7 @@ import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.investiture.FeruchemyCharge;
-import leaf.cosmere.feruchemy.client.utils.FeruchemyChargeThread;
+import leaf.cosmere.feruchemy.client.utils.FeruchemyChargeTracker;
 import leaf.cosmere.feruchemy.common.registries.FeruchemyEffects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -91,10 +91,10 @@ public class FeruchemyManifestation extends Manifestation implements IHasMetalTy
 		if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.tickCount % 2 == 1)    // only do on odd tick
 		{
 			metalmindChargesMap.clear();
-			metalmindChargesMap.putAll(FeruchemyChargeThread.getInstance().getCharges());
+			metalmindChargesMap.putAll(FeruchemyChargeTracker.getCharges());
 
 			metalmindMaxChargesMap.clear();
-			metalmindMaxChargesMap.putAll(FeruchemyChargeThread.getInstance().getMaximumCharges());
+			metalmindMaxChargesMap.putAll(FeruchemyChargeTracker.getMaximumCharges());
 		}
 	}
 
