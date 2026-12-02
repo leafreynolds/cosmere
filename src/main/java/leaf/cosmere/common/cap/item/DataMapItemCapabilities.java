@@ -36,7 +36,8 @@ public final class DataMapItemCapabilities
 
 	//call from a module's constructor, the capability event runs after every mod is built
 	//make returns null for stacks that aren't in the data map
-	public static <T> void add(ItemCapability<T, Void> capability, Predicate<Item> appliesTo, Function<ItemStack, T> make)
+	//synchronized since neoforge builds mods on parallel threads
+	public static synchronized <T> void add(ItemCapability<T, Void> capability, Predicate<Item> appliesTo, Function<ItemStack, T> make)
 	{
 		if (registered)
 		{
@@ -45,7 +46,7 @@ public final class DataMapItemCapabilities
 		FACTORIES.computeIfAbsent(capability, c -> new ArrayList<>()).add(new Factory<>(appliesTo, make));
 	}
 
-	public static void register(RegisterCapabilitiesEvent event)
+	public static synchronized void register(RegisterCapabilitiesEvent event)
 	{
 		registered = true;
 		FACTORIES.forEach((capability, factories) -> registerFor(event, capability, factories));

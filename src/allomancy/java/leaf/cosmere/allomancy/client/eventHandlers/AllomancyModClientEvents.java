@@ -31,7 +31,8 @@ public class AllomancyModClientEvents
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		AllomancyRenderers.register();
+		//queued since client setup runs mods in parallel
+		event.enqueueWork(AllomancyRenderers::register);
 		CosmereAPI.logger.info("Allomancy client setup complete!");
 	}
 

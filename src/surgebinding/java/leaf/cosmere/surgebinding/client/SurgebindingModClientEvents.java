@@ -75,7 +75,8 @@ public class SurgebindingModClientEvents
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		SurgebindingRenderers.register();
+		//queued since client setup runs mods in parallel
+		event.enqueueWork(SurgebindingRenderers::register);
 		CosmereAPI.logger.info("Surgebinding client render complete!");
 	}
 }
