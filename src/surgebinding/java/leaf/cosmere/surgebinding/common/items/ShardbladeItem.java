@@ -8,6 +8,7 @@ import leaf.cosmere.api.helpers.TimeHelper;
 import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.api.text.TextHelper;
 import leaf.cosmere.surgebinding.common.capabilities.BondableRadiantShardData;
+import leaf.cosmere.surgebinding.common.capabilities.IBondData;
 import leaf.cosmere.surgebinding.common.capabilities.RadiantShardData;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +31,9 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 {
 	protected final float attackDamage;
 	protected final float attackSpeedIn;
+
+	//wooden pickaxe speed
+	private static final float MINING_SPEED = 2f;
 
 	public ShardbladeItem(Tier tier, int attackDamageIn, float attackSpeedIn, Properties builderIn)
 	{
@@ -66,6 +71,26 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 	{
 		//no shiny.
 		return false;
+	}
+
+	//cuts through anything, just slowly, like trenching stone
+	@Override
+	public float getDestroySpeed(ItemStack stack, BlockState state)
+	{
+		return Math.max(super.getDestroySpeed(stack, state), MINING_SPEED);
+	}
+
+	@Override
+	public boolean isCorrectToolForDrops(ItemStack stack, BlockState state)
+	{
+		return true;
+	}
+
+	//bond data changes shouldn't replay the equip animation
+	@Override
+	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged)
+	{
+		return slotChanged || !oldStack.is(newStack.getItem());
 	}
 
 	@Override
@@ -126,17 +151,16 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 			BondableRadiantShardData data = getShardData(pStack);
 			if (pEntity instanceof Player player)
 			{
-				if (data.isLiving())
+				if (!data.isBonded())
 				{
-					bond(pStack, player);
-				}
-				else if (data.bondTicks() >= bondTime())
-				{
-					bond(pStack, player);
-				}
-				else
-				{
-					data.tickBondUp();
+					if (data.isLiving() || data.bondTicks() >= bondTime())
+					{
+						bond(pStack, player);
+					}
+					else if (pLevel.getGameTime() % IBondData.BOND_TICK_STEP == 0)
+					{
+						data.tickBondUp(IBondData.BOND_TICK_STEP);
+					}
 				}
 			}
 			else

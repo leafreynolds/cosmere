@@ -55,6 +55,13 @@ public class NightbloodItem extends SwordItem implements IBondableItem
 		return false;
 	}
 
+	//bond data changes shouldn't replay the equip animation
+	@Override
+	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged)
+	{
+		return slotChanged || !oldStack.is(newStack.getItem());
+	}
+
 	@Override
 	public void bond(ItemStack stack, Player entity)
 	{
@@ -91,13 +98,16 @@ public class NightbloodItem extends SwordItem implements IBondableItem
 			IBondData data = getBondData(pStack);
 			if (pEntity instanceof Player player)
 			{
-				if (data.bondTicks() >= bondTime())
+				if (!data.isBonded())
 				{
-					bond(pStack, player);
-				}
-				else
-				{
-					data.tickBondUp();
+					if (data.bondTicks() >= bondTime())
+					{
+						bond(pStack, player);
+					}
+					else if (pLevel.getGameTime() % IBondData.BOND_TICK_STEP == 0)
+					{
+						data.tickBondUp(IBondData.BOND_TICK_STEP);
+					}
 				}
 			}
 			else
