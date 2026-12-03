@@ -20,7 +20,10 @@ public interface IBondData extends INBTSerializable<CompoundTag>
 
 	int bondTicks();
 
-	void tickBondUp();
+	//bond progress is saved in steps so the stack isn't rewritten every tick
+	int BOND_TICK_STEP = 20;
+
+	void tickBondUp(int ticks);
 
 	void resetBondTicks();
 }

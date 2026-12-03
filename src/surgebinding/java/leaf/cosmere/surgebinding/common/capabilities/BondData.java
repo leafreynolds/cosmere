@@ -94,17 +94,20 @@ public class BondData implements IBondData
 	}
 
 	@Override
-	public void tickBondUp()
+	public void tickBondUp(int ticks)
 	{
-		bondTicks++;
+		bondTicks += ticks;
 		save();
 	}
 
 	@Override
 	public void resetBondTicks()
 	{
-		bondTicks = 0;
-		save();
+		if (bondTicks != 0)
+		{
+			bondTicks = 0;
+			save();
+		}
 	}
 
 	@Override
