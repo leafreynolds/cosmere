@@ -46,7 +46,8 @@ public class SurgeProgression extends SurgebindingManifestation
 			final float eventTargetMaxHealth = eventTarget.getMaxHealth();
 			int healthMissing = Mth.floor(eventTargetMaxHealth - eventTargetHealth);
 
-			if (healthMissing > 0)
+			//no healing through death
+			if (healthMissing > 0 && eventTarget.isAlive())
 			{
 				SpiritwebCapability.get(event.getEntity()).ifPresent(iSpiritweb ->
 				{

@@ -168,6 +168,29 @@ public class RadiantPlayerGameTests
 	}
 
 	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void deadRadiantsDoNotHeal(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = SpiritwebCapability.get(player).orElseThrow();
+		spiritweb.giveManifestation(SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).getManifestation(), 1);
+		radiant.setStormlight(beu(1000));
+		player.setHealth(0);
+
+		int tick = radiant.healInterval();
+		while ((tick + Manifestations.ManifestationTypes.SURGEBINDING.getID()) % 20 == 0)
+		{
+			tick += radiant.healInterval();
+		}
+		player.tickCount = tick;
+
+		radiant.tickServer(spiritweb);
+		helper.assertTrue(player.getHealth() == 0, "a dead radiant healed to " + player.getHealth());
+		helper.assertTrue(radiant.getStormlight() == beu(1000), "a dead radiant spent light, left " + InvestitureUnits.format(radiant.getStormlight()));
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
 	public static void activeGravitationLetsYouTakeOff(GameTestHelper helper)
 	{
 		FakePlayer player = TestPlayers.standingAt(helper, STAND);

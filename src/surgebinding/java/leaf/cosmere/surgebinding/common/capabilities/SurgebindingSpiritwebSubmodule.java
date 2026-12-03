@@ -139,7 +139,9 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		final boolean surgebindingActiveTick = (livingEntity.tickCount + Manifestations.ManifestationTypes.SURGEBINDING.getID()) % 20 == 0;
 
 		//healing has its own pace, can't wait for the once a second tick
-		final boolean hurt = livingEntity.getHealth() < livingEntity.getMaxHealth();
+		//no healing through death
+		final boolean hurt = livingEntity.isAlive()
+				&& livingEntity.getHealth() < livingEntity.getMaxHealth();
 		if (hurt && stormlightStored > 0 && livingEntity.tickCount % healInterval() == 0 && canSurgebind())
 		{
 			passiveHeal(livingEntity);
