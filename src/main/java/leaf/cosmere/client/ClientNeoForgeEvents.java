@@ -26,7 +26,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 @EventBusSubscriber(modid = Cosmere.MODID, value = Dist.CLIENT)
@@ -201,27 +200,6 @@ public class ClientNeoForgeEvents
 		}
 
 	}
-
-	@SubscribeEvent
-	public static void onRenderGuiOverlayPost(RenderGuiLayerEvent.Post event)
-	{
-		Minecraft mc = Minecraft.getInstance();
-		if (!mc.options.hideGui && !mc.getDebugOverlay().showDebugScreen()) // don't render in F1 and F3
-		{
-			ProfilerFiller profiler = mc.getProfiler();
-			LocalPlayer playerEntity = mc.player;
-			profiler.push("cosmere-spiritweb-hud");
-			{
-				SpiritwebCapability.get(playerEntity).ifPresent(spiritweb ->
-				{
-					// Shouldn't need mouse location, will only render as a HUD element
-					spiritweb.getSpiritwebHud().render(event.getGuiGraphics(), 0, 0, event.getPartialTick().getGameTimeDeltaPartialTick(true));
-				});
-			}
-			profiler.pop();
-		}
-	}
-
 
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event)
