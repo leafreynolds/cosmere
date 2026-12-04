@@ -31,7 +31,7 @@ plugins {
 	id 'eclipse'
 	id 'idea'
 	id 'maven-publish'
-	id 'net.neoforged.moddev' version '2.0.141'
+	id 'net.neoforged.moddev' version '2.0.149'
 }
 
 tasks.named('wrapper', Wrapper).configure {
