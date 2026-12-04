@@ -14,8 +14,6 @@ import net.minecraft.stats.Stats;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class AllomancyStats
 {
@@ -24,8 +22,8 @@ public class AllomancyStats
 	public static final Map<Metals.MetalType, StatRegistryObject> ALLOMANCY_BURN_TIME =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasAssociatedManifestation)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							metalType -> STATS.register("time_since_started_burning_" + metalType.getName())
 					));
 

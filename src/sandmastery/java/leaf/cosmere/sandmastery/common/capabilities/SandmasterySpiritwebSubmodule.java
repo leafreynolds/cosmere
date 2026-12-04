@@ -56,7 +56,8 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	private int launchesSinceLeftGround = 0;
 	private int numRibbonsInUse = 0;
 	// charge spent but not yet a whole layer, not saved so a relog forgives under one layer
-	private int chargeDebt = 0;
+	//in InvestitureUnits
+	private long chargeDebt = 0;
 
 	private int hotkeyFlags = 0;
 
@@ -219,7 +220,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		if (SandmasteryConfigs.SERVER.GIVE_QIDO_ON_FIRST_LOGIN.get())
 		{
 			Random r = new Random();
-			ItemStack qido = SandmasteryItems.QIDO_ITEM.asItem().getChargedQido(r.nextFloat());
+			ItemStack qido = SandmasteryItems.QIDO_ITEM.asItem().getFilledQido(r.nextFloat());
 			PlayerHelper.addItem(player, qido);
 		}
 	}
@@ -324,12 +325,12 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		return (int) total;
 	}
 
-	public int getChargeDebt()
+	public long getChargeDebt()
 	{
 		return chargeDebt;
 	}
 
-	public void setChargeDebt(int chargeDebt)
+	public void setChargeDebt(long chargeDebt)
 	{
 		this.chargeDebt = chargeDebt;
 	}

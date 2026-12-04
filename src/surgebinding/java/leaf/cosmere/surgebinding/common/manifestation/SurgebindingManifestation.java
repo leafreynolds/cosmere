@@ -1,5 +1,5 @@
 /*
- * File updated ~ 10 - 2 - 2023 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.manifestation;
@@ -37,7 +37,9 @@ public class SurgebindingManifestation extends Manifestation
 	public int modeMax(ISpiritweb data)
 	{
 		SurgebindingSpiritwebSubmodule spiritweb = (SurgebindingSpiritwebSubmodule) data.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
-		return spiritweb.getIdeal();
+		//an honorblade or nightblood gives surges with no ideal sworn,
+		//so having the surge is enough to use it
+		return Math.max(1, spiritweb.getIdeal());
 	}
 
 	@Override

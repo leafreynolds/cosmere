@@ -9,7 +9,7 @@ import leaf.cosmere.api.helpers.RegistryHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.providers.ICosmereEffectProvider;
 import leaf.cosmere.api.text.StringHelper;
-import leaf.cosmere.common.items.ChargeableMetalCurioItem;
+import leaf.cosmere.common.items.MetalCurioStoreItem;
 import leaf.cosmere.common.items.PowerMetalCurioItem;
 import leaf.cosmere.feruchemy.common.Feruchemy;
 import leaf.cosmere.feruchemy.common.registries.FeruchemyEffects;
@@ -68,7 +68,7 @@ public class FeruchemyEngLangGen extends LanguageProvider
 			{
 				String localisedString = StringHelper.fixCapitalisation(registryName.getPath());
 
-				if (item instanceof ChargeableMetalCurioItem || item instanceof PowerMetalCurioItem)
+				if (item instanceof MetalCurioStoreItem || item instanceof PowerMetalCurioItem)
 				{
 					String use = ((IHasMetalType) item).getMetalType().getFeruchemyMetalmindUse();
 					add("item.feruchemy." + registryName.getPath() + ".tooltip", use);

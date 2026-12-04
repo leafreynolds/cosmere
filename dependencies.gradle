@@ -28,6 +28,10 @@ dependencies {
 	runtimeOnly "maven.modrinth:controlling:${controlling_version}"
 	runtimeOnly "maven.modrinth:searchables:${searchables_version}"
 
+	// JourneyMap (dev convenience: minimap for worldgen testing)
+	//client run only, it loads client classes when a game test fake player joins the server
+	clientRunRuntimeOnly "maven.modrinth:journeymap:${journeymap_version}"
+
 	// Create + transitive deps (planned addon will integrate with Create APIs)
 	implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
 	runtimeOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")

@@ -1,26 +1,20 @@
 /*
- * File updated ~ 7 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.client.eventHandlers;
 
-import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.CosmereAPI;
-import leaf.cosmere.api.helpers.StackNBTHelper;
 import leaf.cosmere.sandmastery.client.gui.SandPouchContainerScreen;
 import leaf.cosmere.sandmastery.client.gui.SandSpreaderScreen;
 import leaf.cosmere.sandmastery.client.render.DiemCheckpointRenderer;
 import leaf.cosmere.sandmastery.client.render.DiemStoneRenderer;
 import leaf.cosmere.sandmastery.client.render.DiemTargetRenderer;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryBlockEntitiesRegistry;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.blocks.entities.SandSpreader.SandSpreaderMenu;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
 import leaf.cosmere.sandmastery.common.items.sandpouch.SandPouchContainerMenu;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryEntityTypes;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryMenuTypes;
-import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
+import leaf.cosmere.sandmastery.common.registries.*;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -46,9 +40,9 @@ public class SandmasteryModClientEvents
 		event.enqueueWork(() ->
 		{
 			ItemProperties.register(
-				SandmasteryItems.SAND_JAR_ITEM.asItem(),
-				ResourceLocation.fromNamespaceAndPath("cosmere", "charge_level"),
-				(stack, level, entity, seed) -> 100f * StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0) / SandmasteryConstants.CHARGE_PER_SAND_LAYER);
+					SandmasteryItems.SAND_JAR_ITEM.asItem(),
+					ResourceLocation.fromNamespaceAndPath("cosmere", "charge_level"),
+					(stack, level, entity, seed) -> 100f * SandmasteryItems.SAND_JAR_ITEM.get().getStored(stack) / SandCharge.UNITS_PER_LAYER);
 		});
 
 

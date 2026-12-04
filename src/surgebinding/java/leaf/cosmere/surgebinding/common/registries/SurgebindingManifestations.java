@@ -18,8 +18,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static leaf.cosmere.api.Constants.Strings.*;
 
@@ -30,8 +28,8 @@ public class SurgebindingManifestations
 
 	public static final Map<Roshar.Surges, ManifestationRegistryObject<Manifestation>> SURGEBINDING_POWERS =
 			Arrays.stream(EnumUtils.SURGES)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Surges.class,
 							surge ->
 									MANIFESTATIONS.register(
 											surge.getName(),
@@ -43,8 +41,8 @@ public class SurgebindingManifestations
 
 	public static final Map<Roshar.Surges, PowerKeybinds.Def> KEY_ACTIVATORS =
 			SURGEBINDING_POWERS.keySet().stream()
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Surges.class,
 							surge -> PowerKeybinds.add(KEY_STORMLIGHT + surge.getName(), GLFW.GLFW_KEY_UNKNOWN, KEYS_ACTIVATE_CATEGORY,
 									spiritweb -> spiritweb.hasManifestation(SURGEBINDING_POWERS.get(surge).getManifestation()))
 					));

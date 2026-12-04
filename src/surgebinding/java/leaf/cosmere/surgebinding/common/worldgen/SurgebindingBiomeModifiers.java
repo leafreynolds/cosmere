@@ -16,15 +16,13 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class SurgebindingBiomeModifiers
 {
 	public static final Map<Roshar.Gemstone, ResourceKey<BiomeModifier>> ADD_GEMSTONE_ORE =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES_ORE)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							type -> registerKey(type == Roshar.Gemstone.DIAMOND ? "add_rosharan_diamond_ore"
 							                                                    : "add_" + type.getName() + "_ore")
 					));

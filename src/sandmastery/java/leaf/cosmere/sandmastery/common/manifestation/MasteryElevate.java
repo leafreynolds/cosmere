@@ -34,9 +34,9 @@ public class MasteryElevate extends SandmasteryManifestation
 	}
 
 	@Override
-	public int getBaseCost()
+	public double getBaseCostBeu()
 	{
-		return 1;
+		return 0.002;
 	}
 
 	@Override

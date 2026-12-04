@@ -24,18 +24,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class SurgebindingConfiguredFeatures
 {
 	public static Map<Roshar.Gemstone, ResourceKey<ConfiguredFeature<?, ?>>> GEMSTONE_ORE_KEY =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES_ORE)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							type -> registerKey(
 									type == Roshar.Gemstone.DIAMOND ? "ore_roshar_diamond" : "ore_" + type.getName())
 					));
@@ -46,7 +44,7 @@ public class SurgebindingConfiguredFeatures
 	{
 		RuleTest stoneReplaceable = new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES);
 		RuleTest deepslateReplaceable = new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
-		Map<Roshar.Gemstone, List<OreConfiguration.TargetBlockState>> overworldGemstoneOres = new HashMap<>(Map.of());
+		Map<Roshar.Gemstone, List<OreConfiguration.TargetBlockState>> overworldGemstoneOres = new EnumMap<>(Roshar.Gemstone.class);
 
 		for (Roshar.Gemstone gemstone : EnumUtils.GEMSTONE_TYPES_ORE)
 		{

@@ -1,5 +1,5 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding;
@@ -11,14 +11,12 @@ import leaf.cosmere.api.providers.IEntityTypeProvider;
 import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.common.registration.impl.ManifestationRegistryObject;
 import leaf.cosmere.surgebinding.common.Surgebinding;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingBannerPatterns;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingEntityTypes;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingItems;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
+import leaf.cosmere.surgebinding.common.registries.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -89,8 +87,16 @@ public class SurgebindingEngLangGen extends LanguageProvider
 		for (ResourceKey<BannerPattern> key : SurgebindingBannerPatterns.ALL)
 		{
 			final String name = key.location().getPath();
-			add("block.minecraft.banner." + name + "." + Surgebinding.MODID,
-					StringHelper.fixCapitalisation(name));
+			final String patternKey = "block.minecraft.banner." + name + "." + Surgebinding.MODID;
+			final String patternName = StringHelper.fixCapitalisation(name);
+			add(patternKey, patternName);
+
+			//1.21 tooltips add the dye colour
+			for (DyeColor color : DyeColor.values())
+			{
+				add(patternKey + "." + color.getName(),
+						StringHelper.fixCapitalisation(color.getName()) + " " + patternName);
+			}
 		}
 	}
 
@@ -163,6 +169,11 @@ public class SurgebindingEngLangGen extends LanguageProvider
 	{
 		//ItemGroups/Tabs
 		add("tabs.surgebinding.items", "Surgebinding");
+		add("tabs.surgebinding.gems", "Gems");
+		add("tooltip.surgebinding.gem_cut.flawed", "Flawed cut");
+		add("tooltip.surgebinding.gem_cut.fine", "Fine cut");
+		add("tooltip.surgebinding.gem_cut.perfect", "Perfect cut");
+		add("tooltip.surgebinding.gem_stormlight", "Stormlight: %s/%s BEU");
 
 	}
 
@@ -192,6 +203,7 @@ public class SurgebindingEngLangGen extends LanguageProvider
 
 	private void addCommands()
 	{
+		add("command.surgebinding.test.kit", "Gave the %s kit to %s");
 
 	}
 

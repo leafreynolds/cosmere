@@ -4,14 +4,11 @@
 
 package leaf.cosmere.sandmastery.common.items;
 
-import leaf.cosmere.api.Constants;
-import leaf.cosmere.api.helpers.StackNBTHelper;
 import leaf.cosmere.common.items.BaseItem;
 import leaf.cosmere.common.properties.PropTypes;
 import leaf.cosmere.sandmastery.common.blocks.TaldainBlackSandLayerBlock;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
-import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -66,7 +63,7 @@ public class JarItem extends BaseItem
 			charged = false;
 			fill = true;
 		}
-		if (state.is(SandmasteryBlocks.TALDAIN_WHITE_SAND_LAYER.getBlock()))
+		else if (state.is(SandmasteryBlocks.TALDAIN_WHITE_SAND_LAYER.getBlock()))
 		{
 			int layers = state.getValue(TaldainBlackSandLayerBlock.LAYERS);
 			if (layers > 1)
@@ -81,10 +78,10 @@ public class JarItem extends BaseItem
 			charged = true;
 			fill = true;
 		}
-		else if (state.is(SandmasteryBlocks.TALDAIN_WHITE_SAND_LAYER.getBlock()))
+		else if (state.is(SandmasteryBlocks.TALDAIN_WHITE_SAND.getBlock()))
 		{
 			pLevel.setBlockAndUpdate(pos,
-					SandmasteryBlocks.TALDAIN_BLACK_SAND_LAYER.getBlock()
+					SandmasteryBlocks.TALDAIN_WHITE_SAND_LAYER.getBlock()
 							.defaultBlockState()
 							.setValue(TaldainBlackSandLayerBlock.LAYERS, 7)
 			);
@@ -95,11 +92,7 @@ public class JarItem extends BaseItem
 		ItemStack item = new ItemStack(SandmasteryItems.SAND_JAR_ITEM);
 		if (charged)
 		{
-			StackNBTHelper.setInt(item, Constants.NBT.CHARGE_LEVEL, SandmasteryConstants.CHARGE_PER_SAND_LAYER);
-		}
-		else
-		{
-			StackNBTHelper.setInt(item, Constants.NBT.CHARGE_LEVEL, 0);
+			SandmasteryItems.SAND_JAR_ITEM.get().fill(item);
 		}
 
 		if (fill)

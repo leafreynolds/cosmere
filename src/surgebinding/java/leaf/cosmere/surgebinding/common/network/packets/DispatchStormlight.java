@@ -1,5 +1,5 @@
 /*
- * File updated ~ 4 - 2 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.network.packets;
@@ -20,8 +20,11 @@ public class DispatchStormlight implements ICosmerePacket
 	public static final CustomPacketPayload.Type<DispatchStormlight> TYPE =
 			new CustomPacketPayload.Type<>(Surgebinding.rl("dispatch_stormlight"));
 
+	//investiture unit codec
+	public static final DispatchStormlight INSTANCE = new DispatchStormlight();
+
 	public static final StreamCodec<ByteBuf, DispatchStormlight> STREAM_CODEC =
-			StreamCodec.unit(new DispatchStormlight());
+			StreamCodec.unit(INSTANCE);
 
 	@Override
 	public CustomPacketPayload.Type<? extends CustomPacketPayload> type()
@@ -30,7 +33,7 @@ public class DispatchStormlight implements ICosmerePacket
 	}
 
 
-	public DispatchStormlight()
+	private DispatchStormlight()
 	{
 	}
 

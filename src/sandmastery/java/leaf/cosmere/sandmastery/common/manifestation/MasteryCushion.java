@@ -31,9 +31,9 @@ public class MasteryCushion extends SandmasteryManifestation
 	}
 
 	@Override
-	protected int getBaseCost()
+	protected double getBaseCostBeu()
 	{
-		return 1;
+		return 0.002;
 	}
 
 	protected boolean performEffectServer(ISpiritweb data)

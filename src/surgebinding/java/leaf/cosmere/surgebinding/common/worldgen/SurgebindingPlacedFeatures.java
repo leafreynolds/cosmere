@@ -18,15 +18,13 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class SurgebindingPlacedFeatures
 {
 	public static final Map<Roshar.Gemstone, ResourceKey<PlacedFeature>> GEMSTONE_ORE_PLACED_KEY =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES_ORE)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							type -> registerKey(type == Roshar.Gemstone.DIAMOND ? "rosharan_diamond_ore_placed"
 							                                                    : type.getName() + "_ore_placed")
 					));

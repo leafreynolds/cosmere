@@ -19,6 +19,7 @@ public class SandmasteryConstants
 	public static final String DIEM_RANK_TAG = "diem_rank";
 	public static final String MASTERY_XP_TAG = "mastery_xp";
 	public static final String TRIAL_COOLDOWN_TAG = "trial_cooldown_until";
+	//tenths of a layer, what practice xp and trial budgets count in
 	public static final int CHARGE_PER_SAND_LAYER = 10;
 	public static final int GLOWING_SAND_LIGHT_LEVEL = 15;
 	public static final int ELEVATE_HOTKEY_FLAG = 2;

@@ -1,17 +1,17 @@
 /*
- * File updated ~ 7 - 11 - 2023 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.feruchemy.common.manifestation;
 
 import leaf.cosmere.api.Metals;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.math.XPHelper;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.common.charge.MetalmindChargeHelper;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 public class FeruchemyCopper extends FeruchemyManifestation
 {
@@ -60,6 +60,9 @@ public class FeruchemyCopper extends FeruchemyManifestation
 	}
 
 
+	//copper counts in experience points
+	public static final int XP_PER_BEU = 39;
+
 	private void performXPAdjustment(ISpiritweb data, Player playerEntity)
 	{
 		float experiencePoints;// = playerEntity.isCreative() ? 10 : mode;
@@ -98,16 +101,8 @@ public class FeruchemyCopper extends FeruchemyManifestation
 
 		if ((storing && xp <= playerEntity.totalExperience) || tapping)
 		{
-			final int adjustValue = storing ? xp : -xp;
-			final ItemStack itemStack =
-					MetalmindChargeHelper.adjustMetalmindChargeExact(
-							playerEntity,
-							metalType,
-							adjustValue,
-							true,
-							true);
-
-			if (!itemStack.isEmpty())
+			final long units = InvestitureUnits.fromBeu((double) xp / XP_PER_BEU);
+			if (FeruchemyCharge.adjust(playerEntity, metalType, storing ? units : -units, true))
 			{
 				//adjust player xp
 				XPHelper.giveExperiencePoints(playerEntity, storing ? -xp : xp);

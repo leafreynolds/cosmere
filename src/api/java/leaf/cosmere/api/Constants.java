@@ -37,7 +37,6 @@ public class Constants
 	public static class NBT
 	{
 
-		public static final String CHARGE_LEVEL = "charge_level";
 
 		public static final String ATTUNED_PLAYER = "attuned_player";
 		public static final String ATTUNED_PLAYER_NAME = "attuned_player_name";

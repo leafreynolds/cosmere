@@ -1,4 +1,8 @@
 /*
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
+ */
+
+/*
  * File created ~ 22 - 8 - 2026 ~ Leaf
  */
 
@@ -61,10 +65,12 @@ public final class SpikeCurioLogic
 	{
 		String identifier = event.getIdentifier();
 		if (!identifier.equals("physical")
-			&& !identifier.equals("mental")
-			&& !identifier.equals("spiritual")
-			&& !identifier.equals("temporal"))
+				&& !identifier.equals("mental")
+				&& !identifier.equals("spiritual")
+				&& !identifier.equals("temporal"))
+		{
 			return;
+		}
 
 		LivingEntity entity = event.getEntity();
 		CuriosApi.getCuriosInventory(entity).flatMap(handler -> handler.getStacksHandler(identifier)).ifPresent(stacksHandler ->
@@ -99,28 +105,44 @@ public final class SpikeCurioLogic
 		switch (slotContext.identifier())
 		{
 			case "physical":
-				if (slotContext.index() < MAX_PHYSICAL_SLOTS-1)
+				if (slotContext.index() < MAX_PHYSICAL_SLOTS - 1)
+				{
 					attributeModifiers.put(SlotAttribute.getOrCreate(slotContext.identifier()),
-											new AttributeModifier(ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
-											1.0, AttributeModifier.Operation.ADD_VALUE));
+							new AttributeModifier(
+									ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
+									1.0,
+									AttributeModifier.Operation.ADD_VALUE));
+				}
 				break;
 			case "mental":
-				if (slotContext.index() < MAX_MENTAL_SLOTS-1)
+				if (slotContext.index() < MAX_MENTAL_SLOTS - 1)
+				{
 					attributeModifiers.put(SlotAttribute.getOrCreate(slotContext.identifier()),
-							new AttributeModifier(ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
-									1.0, AttributeModifier.Operation.ADD_VALUE));
+							new AttributeModifier(
+									ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
+									1.0,
+									AttributeModifier.Operation.ADD_VALUE));
+				}
 				break;
 			case "spiritual":
-				if (slotContext.index() < MAX_SPIRITUAL_SLOTS-1)
+				if (slotContext.index() < MAX_SPIRITUAL_SLOTS - 1)
+				{
 					attributeModifiers.put(SlotAttribute.getOrCreate(slotContext.identifier()),
-							new AttributeModifier(ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
-									1.0, AttributeModifier.Operation.ADD_VALUE));
+							new AttributeModifier(
+									ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
+									1.0,
+									AttributeModifier.Operation.ADD_VALUE));
+				}
 				break;
 			case "temporal":
-				if (slotContext.index() < MAX_TEMPORAL_SLOTS-1)
+				if (slotContext.index() < MAX_TEMPORAL_SLOTS - 1)
+				{
 					attributeModifiers.put(SlotAttribute.getOrCreate(slotContext.identifier()),
-							new AttributeModifier(ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
-									1.0, AttributeModifier.Operation.ADD_VALUE));
+							new AttributeModifier(
+									ResourceLocation.fromNamespaceAndPath("cosmere", slotContext.identifier() + "_" + slotContext.index()),
+									1.0,
+									AttributeModifier.Operation.ADD_VALUE));
+				}
 				break;
 			default:
 				// do nothing
@@ -223,6 +245,12 @@ public final class SpikeCurioLogic
 			//hurt the user
 			//spiritweb attributes are handled in metalmind
 			slotContext.entity().hurt(SPIKED.source(slotContext.entity().level()), 4);
+
+			IHemalurgicInfo spike = HemalurgyItemCapabilities.getSpike(stack);
+			if (spike != null)
+			{
+				spike.enterBody(stack);
+			}
 		}
 	}
 
@@ -233,6 +261,12 @@ public final class SpikeCurioLogic
 		if (isUnequipping)
 		{
 			slotContext.entity().hurt(SPIKED.source(slotContext.entity().level()), 4);
+
+			IHemalurgicInfo spike = HemalurgyItemCapabilities.getSpike(stack);
+			if (spike != null)
+			{
+				spike.leaveBody(stack);
+			}
 		}
 	}
 }

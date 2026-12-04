@@ -1,16 +1,22 @@
 /*
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
+ */
+
+/*
  * File created ~ 22 - 8 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.hemalurgy.common.items;
 
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.common.charge.IChargeable;
+import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.common.datamaps.SpikeProperties;
+import leaf.cosmere.common.investiture.MetalStorage;
 import net.minecraft.world.item.ItemStack;
 
 //spike behaviour for items declared via the hemalurgy:spike data map
-public class DataMapSpikeBehavior implements IHemalurgicInfo, IChargeable
+public class DataMapSpikeBehavior implements IHemalurgicInfo, IInvestitureItem
 {
 	private final SpikeProperties properties;
 
@@ -26,21 +32,27 @@ public class DataMapSpikeBehavior implements IHemalurgicInfo, IChargeable
 	}
 
 	@Override
-	public Metals.MetalType getChargeMetalType(ItemStack stack)
+	public long getSpikeInvestitureCapacity(ItemStack stack)
 	{
-		return properties.metal();
+		return MetalStorage.capacityForNuggets(properties.nuggets());
+	}
+
+	//unkeyed and keyed charge can sit side by side
+	@Override
+	public int getMaxInvestitureKinds(ItemStack stack)
+	{
+		return 2;
 	}
 
 	@Override
-	public float getMaxChargeModifier()
+	public long getInvestitureCapacity(ItemStack stack)
 	{
-		return properties.chargeModifier();
+		return getFeruchemicalCapacity(stack);
 	}
 
-	//stolen powers shrink feruchemical capacity
 	@Override
-	public int getMaxCharge(ItemStack stack)
+	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
 	{
-		return scaleMaxChargeByInvestiture(stack, getBaseMaxCharge(stack));
+		return acceptsFeruchemicalCharge(stack, key);
 	}
 }

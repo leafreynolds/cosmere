@@ -1,31 +1,41 @@
 /*
- * File updated ~ 4 - 2 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.eventHandlers;
 
+import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
+import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.helpers.CuriosHelper;
+import leaf.cosmere.api.investiture.InvestitureEfficiencyEvent;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
 import leaf.cosmere.surgebinding.common.commands.SurgebindingCommands;
 import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.investiture.Stormlight;
+import leaf.cosmere.surgebinding.common.items.NightbloodItem;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
 import leaf.cosmere.surgebinding.common.manifestation.*;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingAttributes;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingItems;
 import leaf.cosmere.surgebinding.common.utils.ParticleHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -39,6 +49,43 @@ import java.util.List;
 @EventBusSubscriber(modid = Surgebinding.MODID)
 public class SurgebindingForgeEventsHandler
 {
+	//with wind and truth spoilers on, nightblood gives every surge while held
+	//added here because the server config isn't loaded yet when items are registered
+	@SubscribeEvent
+	public static void onItemAttributeModifiers(ItemAttributeModifierEvent event)
+	{
+		if (!(event.getItemStack().getItem() instanceof NightbloodItem)
+				|| !SurgebindingConfigs.SERVER.getConfigSpec().isLoaded()
+				|| !SurgebindingConfigs.SERVER.NIGHTBLOOD_SPOILERS.get())
+		{
+			return;
+		}
+		for (Roshar.Surges surge : EnumUtils.SURGES)
+		{
+			event.addModifier(SurgebindingAttributes.SURGEBINDING_ATTRIBUTES.get(surge).getHolder(),
+					new AttributeModifier(Surgebinding.rl("nightblood_" + surge.getName()), 5, AttributeModifier.Operation.ADD_VALUE),
+					EquipmentSlotGroup.HAND);
+		}
+	}
+
+	//a radiant's ideal sets how well they use rosharan light, wherever it's paid from
+	@SubscribeEvent
+	public static void onInvestitureEfficiency(InvestitureEfficiencyEvent event)
+	{
+		if (!Stormlight.isRosharan(event.getKey()))
+		{
+			return;
+		}
+		SpiritwebCapability.get(event.getEntity()).ifPresent(spiritweb ->
+		{
+			SurgebindingSpiritwebSubmodule submodule = SurgebindingSpiritwebSubmodule.getSubmodule(spiritweb);
+			if (submodule != null && (submodule.isOathed() || submodule.surgesFromHonorblade()))
+			{
+				event.scale(submodule.stormlightEfficiency());
+			}
+		});
+	}
+
 /*
 	//todo fix roshar not respecting sleep ??
 	@SubscribeEvent
@@ -117,6 +164,36 @@ public class SurgebindingForgeEventsHandler
 		});
 	}
 
+	//held light toughens the body, more tiers resist more
+	//see sunlit man for related spoilers.
+	@SubscribeEvent
+	public static void onHeldLightToughness(LivingIncomingDamageEvent event)
+	{
+		LivingEntity entity = event.getEntity();
+		if (entity.level().isClientSide || event.getAmount() <= 0)
+		{
+			return;
+		}
+		for (ResourceKey<DamageType> type : unprotectedDamageTypes)
+		{
+			if (event.getSource().is(type))
+			{
+				return;
+			}
+		}
+		SpiritwebCapability.get(entity).ifPresent(spiritweb ->
+		{
+			if (spiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING) instanceof SurgebindingSpiritwebSubmodule surgebinding)
+			{
+				double resistance = surgebinding.damageResistance();
+				if (resistance > 0)
+				{
+					event.setAmount((float) (event.getAmount() * (1 - resistance)));
+				}
+			}
+		});
+	}
+
 	@SubscribeEvent
 	public static void onLivingHurt(LivingIncomingDamageEvent event)
 	{
@@ -148,7 +225,7 @@ public class SurgebindingForgeEventsHandler
 			{
 				ItemStack stack = slotResult.stack();
 				ShardplateCurioItem item = (ShardplateCurioItem) stack.getItem();
-				if (item.getCharge(stack) == 0)
+				if (item.getStored(stack) == 0)
 				{
 					continue;
 				}
@@ -165,11 +242,7 @@ public class SurgebindingForgeEventsHandler
 					ParticleHelper.spawnBurstEffect((ServerLevel) entity.level(), entity);
 				}
 
-				item.adjustCharge(stack,
-						-Math.min((int) (absorbed * SurgebindingConfigs.SERVER.SHARDPLATE_PROTECTION_INVESTITURE_COST.get()),
-								item.getCharge(stack)
-						)
-				);
+				Stormlight.extractAny(item.getStore(stack), InvestitureUnits.fromBeu(absorbed * SurgebindingConfigs.SERVER.SHARDPLATE_PROTECTION_INVESTITURE_COST.get()));
 				// Don't allow stacking shardplate.
 				break;
 			}

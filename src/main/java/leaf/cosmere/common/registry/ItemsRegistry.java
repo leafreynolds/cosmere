@@ -15,8 +15,6 @@ import net.minecraft.world.item.Item;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class ItemsRegistry
 {
@@ -31,8 +29,8 @@ public class ItemsRegistry
 	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_RAW_ORE =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasOre)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									RegNameStubs.RAW + type.getName() + RegNameStubs.ORE,
 									() -> new MetalRawOreItem(type)
@@ -41,8 +39,8 @@ public class ItemsRegistry
 	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_RAW_BLEND =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::isAlloy)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.BLEND,
 									() -> new MetalRawOreItem(type)
@@ -52,8 +50,8 @@ public class ItemsRegistry
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(type -> type.hasMaterialItem() || type == Metals.MetalType.COPPER)      // I'm sorry for this Leaf :( >> Gerbagel
 					.filter(type -> !type.isGodMetal()) // God Metals are special ;)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.NUGGET,
 									() -> new MetalNuggetItem(type)
@@ -61,13 +59,13 @@ public class ItemsRegistry
 
 	public static final Map<Metals.MetalType, Map<Metals.MetalType, ItemRegistryObject<GodMetalAlloyNuggetItem>>> GOD_METAL_ALLOY_NUGGETS =
 			Arrays.stream(new Metals.MetalType[] { Metals.MetalType.LERASIUM, Metals.MetalType.LERASATIUM })
-					.collect(Collectors.toMap(
-							Function.identity(), // key: the god metal itself
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class, // key: the god metal itself
 							godMetalType -> Arrays.stream(EnumUtils.METAL_TYPES)
 									.filter(Metals.MetalType::hasAssociatedManifestation)
 									.filter(metalType -> !metalType.isGodMetal())
-									.collect(Collectors.toMap(
-											Function.identity(), // key: base metal
+									.collect(EnumUtils.toEnumMap(
+											Metals.MetalType.class, // key: base metal
 											metalType -> ITEMS.register(
 													godMetalType.getName() + "_" + metalType.getName() + "_alloy" + RegNameStubs.NUGGET,
 													() -> new GodMetalAlloyNuggetItem(godMetalType, metalType)
@@ -78,8 +76,8 @@ public class ItemsRegistry
 	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> GOD_METAL_NUGGETS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::isGodMetal)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.NUGGET,
 									() -> new GodMetalNuggetItem(type)
@@ -88,8 +86,8 @@ public class ItemsRegistry
 	public static final Map<Metals.MetalType, ItemRegistryObject<MetalIngotItem>> METAL_INGOTS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(type -> type.hasMaterialItem() && type != Metals.MetalType.COPPER)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.INGOT,
 									() -> new MetalIngotItem(type)

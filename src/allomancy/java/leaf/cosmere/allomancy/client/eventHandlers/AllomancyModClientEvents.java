@@ -5,6 +5,7 @@
 package leaf.cosmere.allomancy.client.eventHandlers;
 
 import leaf.cosmere.allomancy.client.gui.CoinPouchContainerScreen;
+import leaf.cosmere.allomancy.client.mists.MistRenderer;
 import leaf.cosmere.allomancy.client.render.AllomancyLayerDefinitions;
 import leaf.cosmere.allomancy.client.render.AllomancyRenderers;
 import leaf.cosmere.allomancy.client.render.model.MistcloakModel;
@@ -21,6 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 @EventBusSubscriber(modid = Allomancy.MODID, value = Dist.CLIENT)
 public class AllomancyModClientEvents
@@ -29,7 +31,8 @@ public class AllomancyModClientEvents
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		AllomancyRenderers.register();
+		//queued since client setup runs mods in parallel
+		event.enqueueWork(AllomancyRenderers::register);
 		CosmereAPI.logger.info("Allomancy client setup complete!");
 	}
 
@@ -51,6 +54,13 @@ public class AllomancyModClientEvents
 	{
 		//shardplate
 		evt.registerLayerDefinition(AllomancyLayerDefinitions.MISTCLOAK, MistcloakModel::createBodyLayer);
+	}
+
+	//mist shaders
+	@SubscribeEvent
+	public static void registerShaders(RegisterShadersEvent event)
+	{
+		MistRenderer.registerShaders(event);
 	}
 
 	/* todo - re setup power icon registration

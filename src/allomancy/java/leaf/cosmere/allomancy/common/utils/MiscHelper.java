@@ -4,6 +4,7 @@
 
 package leaf.cosmere.allomancy.common.utils;
 
+import leaf.cosmere.allomancy.common.datamaps.AllomancyDataMaps;
 import leaf.cosmere.allomancy.common.capabilities.AllomancySpiritwebSubmodule;
 import leaf.cosmere.api.*;
 import leaf.cosmere.api.text.TextHelper;
@@ -75,7 +76,7 @@ public class MiscHelper
 			if (metalType.hasAssociatedManifestation()) //ignore metals without manifestations, that's handled in feruchemy
 			{
 				//add to metal stored
-				final int addAmount = metalType.getAllomancyBurnTimeSeconds() * amount;
+				final int addAmount = AllomancyDataMaps.secondsPerNugget(metalType) * amount;
 				AllomancySpiritwebSubmodule allo = (AllomancySpiritwebSubmodule) spiritweb.getSubmodule(Manifestations.ManifestationTypes.ALLOMANCY);
 				allo.adjustIngestedMetal(metalType, addAmount, true);
 			}

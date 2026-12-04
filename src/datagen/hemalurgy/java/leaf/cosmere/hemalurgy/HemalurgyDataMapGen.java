@@ -65,13 +65,13 @@ public class HemalurgyDataMapGen extends DataMapProvider
 			}
 
 			final HemalurgicSpikeItem item = HemalurgyItems.METAL_SPIKE.get(metalType).get();
-			spikes.add(item.builtInRegistryHolder(), new SpikeProperties(metalType, SpikeProperties.DEFAULT_CHARGE_MODIFIER), false);
+			spikes.add(item.builtInRegistryHolder(), new SpikeProperties(metalType, SpikeProperties.SPIKE_NUGGETS), false);
 		}
 
 		//vanilla metal tools/weapons as spikes
 		for (Map.Entry<Item, Metals.MetalType> entry : VANILLA_SPIKES.entrySet())
 		{
-			spikes.add(entry.getKey().builtInRegistryHolder(), new SpikeProperties(entry.getValue(), SpikeProperties.DEFAULT_CHARGE_MODIFIER), false);
+			spikes.add(entry.getKey().builtInRegistryHolder(), new SpikeProperties(entry.getValue(), SpikeProperties.SPIKE_NUGGETS), false);
 		}
 	}
 }

@@ -16,9 +16,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import static leaf.cosmere.api.Constants.Strings.*;
 
@@ -31,8 +29,8 @@ public class AllomancyManifestations
 	public static final Map<Metals.MetalType, ManifestationRegistryObject<AllomancyManifestation>> ALLOMANCY_POWERS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasAssociatedManifestation)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							metalType ->
 									MANIFESTATIONS.register(
 											metalType.getName(),
@@ -42,8 +40,8 @@ public class AllomancyManifestations
 	// Keybinds, gated behind the matching power when DynamicKeybinds is installed
 	public static final Map<Metals.MetalType, PowerKeybinds.Def> KEY_ACTIVATORS =
 			ALLOMANCY_POWERS.keySet().stream()
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							metalType -> PowerKeybinds.add(KEY_ALLOMANCY + metalType.getName(), GLFW.GLFW_KEY_UNKNOWN, KEYS_ACTIVATE_CATEGORY, requires(metalType))
 					));
 
