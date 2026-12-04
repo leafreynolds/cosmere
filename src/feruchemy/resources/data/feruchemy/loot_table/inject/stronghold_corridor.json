@@ -1,0 +1,28 @@
+{
+  "__comment": "This table is injected as its own pool into minecraft:chests/stronghold_corridor",
+  "pools": [
+    {
+      "name": "main",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "feruchemy:tin_ring_metalmind",
+          "functions": [
+            {
+              "function": "cosmere:randomise_metaltype"
+            },
+            {
+              "function": "feruchemy:invest_metalmind"
+            }
+          ],
+          "weight": 50
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 51
+        }
+      ]
+    }
+  ]
+}

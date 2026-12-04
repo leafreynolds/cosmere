@@ -5,16 +5,19 @@
 package leaf.cosmere.common.loot;
 
 import leaf.cosmere.common.Cosmere;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.entries.LootTableReference;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.minecraftforge.event.LootTableLoadEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
 
-@Mod.EventBusSubscriber(modid = Cosmere.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Cosmere.MODID)
 public final class LootHandler
 {
 
@@ -38,13 +41,10 @@ public final class LootHandler
 				case "end_city_treasure":
 				case "jungle_temple":
 				case "simple_dungeon":
-				case "spawn_bonus_chest":
-				case "stronghold_corridor":
-				case "stronghold_crossing":
-				case "stronghold_library":
 				case "village_blacksmith":
 				case "woodland_mansion":
-					evt.getTable().addPool(getInjectPool(file));
+					evt.getTable().addPool(
+							getInjectPool(Cosmere.rl("inject/" + file), "cosmere_inject"));
 					break;
 				default:
 					break;
@@ -52,19 +52,23 @@ public final class LootHandler
 		}
 	}
 
-	public static LootPool getInjectPool(String entryName)
+	//pool names must be unique per table, so each module passes its own
+	public static LootPool getInjectPool(ResourceLocation tableId, String poolName)
 	{
 		return LootPool.lootPool()
-				.add(getInjectEntry(entryName, 1))
+				.add(getInjectEntry(tableId, 1))
 				.setBonusRolls(UniformGenerator.between(0, 1))
-				.name("cosmere_inject")
+				.name(poolName)
 				.build();
 	}
 
-	private static LootPoolEntryContainer.Builder<?> getInjectEntry(String name, int weight)
+	private static LootPoolEntryContainer.Builder<?> getInjectEntry(
+			ResourceLocation tableId,
+			int weight)
 	{
-		ResourceLocation table = Cosmere.rl("inject/" + name);
-		return LootTableReference.lootTableReference(table)
+		ResourceKey<LootTable> table =
+				ResourceKey.create(Registries.LOOT_TABLE, tableId);
+		return NestedLootTable.lootTableReference(table)
 				.setWeight(weight);
 	}
 

@@ -7,6 +7,7 @@ package leaf.cosmere.aviar.common.items;
 import leaf.cosmere.aviar.common.entity.AviarBird;
 import leaf.cosmere.aviar.common.registries.AviarEntityTypes;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -53,17 +54,21 @@ public class PatjisFruitItem extends Item
 					parrot.remove(Entity.RemovalReason.DISCARDED);
 					birb.level().addFreshEntity(birb);
 
-					//todo replace sound
-					birb.playSound(SoundEvents.PARROT_IMITATE_ENDER_DRAGON, 1.0F, 1.0F);
+					//eating the fruit, then the investiture taking hold
+					birb.playSound(SoundEvents.PARROT_EAT, 1.0F, 1.0F);
+					birb.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.2F);
 
-					for (int i = 0; i < 3; ++i)
+					//addParticle does nothing server side, it has to be sent
+					if (birb.level() instanceof ServerLevel serverLevel)
 					{
-						double d0 = birb.getRandom().nextGaussian() * 0.02D;
-						double d1 = birb.getRandom().nextGaussian() * 0.02D;
-						double d2 = birb.getRandom().nextGaussian() * 0.02D;
-						birb.level().addParticle(ParticleTypes.HEART, birb.getRandomX(1.0D), birb.getRandomY() + 0.5D, birb.getRandomZ(1.0D), d0, d1, d2);
+						serverLevel.sendParticles(
+								ParticleTypes.HEART,
+								birb.getX(), birb.getY(0.5D), birb.getZ(),
+								5, 0.4D, 0.4D, 0.4D, 0.02D);
 					}
-					itemStack.shrink(1);
+
+					//consume leaves creative stacks alone
+					itemStack.consume(1, player);
 				}
 				return InteractionResult.sidedSuccess(player.level().isClientSide);
 			}
