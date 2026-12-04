@@ -1,0 +1,8 @@
+{
+  "feature": "sandmastery:dayside/charged_sand",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
