@@ -19,6 +19,9 @@ public final class GemCutting
 	//out of 100
 	private static final int PERFECT_CHANCE = 5;
 	private static final int FLAWED_CHANCE = 30;
+	//share of the stone that survives as sphere pieces
+	private static final double SPHERE_SHARE_MIN = 0.4;
+	private static final double SPHERE_SHARE_SPREAD = 0.2;
 
 	private GemCutting()
 	{
@@ -38,6 +41,17 @@ public final class GemCutting
 		return cut;
 	}
 
+	//out of 100, for showing the odds
+	public static int chanceOf(GemCut cut)
+	{
+		return switch (cut)
+		{
+			case PERFECT -> PERFECT_CHANCE;
+			case FLAWED -> FLAWED_CHANCE;
+			case FINE -> 100 - PERFECT_CHANCE - FLAWED_CHANCE;
+		};
+	}
+
 	public static GemCut rollCut(RandomSource random)
 	{
 		int roll = random.nextInt(100);
@@ -53,7 +67,8 @@ public final class GemCutting
 	//up to half of that goes to broams, then marks, and half the scraps are chips
 	public static List<ItemStack> cutIntoSpheres(GemData data, RandomSource random)
 	{
-		int budget = (int) Math.round(data.volume() * (0.4 + random.nextDouble() * 0.2));
+		double share = SPHERE_SHARE_MIN + random.nextDouble() * SPHERE_SHARE_SPREAD;
+		int budget = (int) Math.round(data.volume() * share);
 
 		int broams = pieces(budget, Sphere.BROAM.volume(), random);
 		budget -= broams * Sphere.BROAM.volume();
@@ -66,6 +81,25 @@ public final class GemCutting
 		addStacks(result, SurgebindingItems.sphere(Sphere.MARK, data.gem()).asItem(), marks);
 		addStacks(result, SurgebindingItems.sphere(Sphere.CHIP, data.gem()).asItem(), chips);
 		return result;
+	}
+
+	//the most of one sphere a stone can give, for showing the odds
+	//broams then marks are cut first, so assume the fewest of those before it
+	public static int maxSpheres(GemData data, Sphere sphere)
+	{
+		int budget = (int) Math.round(data.volume() * (SPHERE_SHARE_MIN + SPHERE_SHARE_SPREAD));
+		for (Sphere bigger : List.of(Sphere.BROAM, Sphere.MARK))
+		{
+			if (bigger == sphere)
+			{
+				return budget < sphere.volume() ? 0 : Math.max(1, budget / 2 / sphere.volume());
+			}
+			if (budget >= bigger.volume())
+			{
+				budget -= bigger.volume();
+			}
+		}
+		return budget / 2;
 	}
 
 	//at least one if it fits, at most half the budget

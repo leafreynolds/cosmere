@@ -179,7 +179,22 @@ public class SurgebindingEngLangGen extends LanguageProvider
 
 	private void addTooltips()
 	{
-
+		add("jei.surgebinding.gem_cutting", "Gem Cutting");
+		add("jei.surgebinding.gem_cutting.whole", "Use on the station");
+		add("jei.surgebinding.gem_cutting.spheres", "Crouch and use on the station");
+		add("jei.surgebinding.gem_cutting.chance", "%s%% chance");
+		add("jei.surgebinding.gem_cutting.up_to", "Random amount, up to %s");
+		add("jei.surgebinding.info.spheres",
+				"Spheres are cut from uncut gems. Crouch and use an uncut gem on a Gem Cutting Station "
+						+ "and it breaks into broams, marks and chips of that gem, set in glass. "
+						+ "Some of the stone is lost in the cutting, and bigger stones give more spheres.");
+		add("jei.surgebinding.info.cut_gems",
+				"Use an uncut gem on a Gem Cutting Station to cut it whole. "
+						+ "The cut gem keeps the stone's size, and luck decides whether the cut is flawed, fine or perfect. "
+						+ "Cut gems hold more Stormlight than uncut ones, and better cuts leak it slower.");
+		add("jei.surgebinding.info.gem_cutting_station",
+				"Use an uncut gem on the station to cut it into one whole gem. "
+						+ "Crouch while using it to cut the gem into spheres instead.");
 	}
 
 	private void addDamageSources()

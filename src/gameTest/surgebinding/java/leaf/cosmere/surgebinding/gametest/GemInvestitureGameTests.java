@@ -48,6 +48,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.EnumMap;
 import java.util.Map;
 
 @GameTestHolder(Surgebinding.MODID)
@@ -342,6 +343,52 @@ public class GemInvestitureGameTests
 			helper.assertTrue(broams >= 1, "a small gem should give at least one broam");
 		}
 		helper.succeed();
+	}
+
+	//jei shows these as the odds, so they have to match the station
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void cuttingOddsMatchWhatJeiShows(GameTestHelper helper)
+	{
+		int total = 0;
+		for (GemCut cut : GemCut.values())
+		{
+			total += GemCutting.chanceOf(cut);
+		}
+		helper.assertTrue(total == 100, "cut chances add to " + total);
+
+		RandomSource random = RandomSource.create(7);
+		for (Roshar.GemSize size : Roshar.GemSize.values())
+		{
+			GemData data = new GemData(Roshar.Gemstone.SAPPHIRE, GemForm.UNCUT, Gems.volumeOf(size));
+			for (int attempt = 0; attempt < 50; attempt++)
+			{
+				Map<Sphere, Integer> counts = new EnumMap<>(Sphere.class);
+				for (ItemStack stack : GemCutting.cutIntoSpheres(data, random))
+				{
+					Sphere sphere = sphereOf(Gems.get(stack).volume());
+					counts.merge(sphere, stack.getCount(), Integer::sum);
+				}
+				for (Sphere sphere : Sphere.values())
+				{
+					int got = counts.getOrDefault(sphere, 0);
+					int max = GemCutting.maxSpheres(data, sphere);
+					helper.assertTrue(got <= max, size + " gem gave " + got + " " + sphere + ", jei says up to " + max);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	private static Sphere sphereOf(int volume)
+	{
+		for (Sphere sphere : Sphere.values())
+		{
+			if (sphere.volume() == volume)
+			{
+				return sphere;
+			}
+		}
+		throw new IllegalArgumentException("no sphere holds " + volume);
 	}
 
 	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
