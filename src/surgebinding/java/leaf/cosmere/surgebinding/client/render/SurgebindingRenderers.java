@@ -7,6 +7,7 @@
 package leaf.cosmere.surgebinding.client.render;
 
 import leaf.cosmere.surgebinding.client.render.renderer.ArmorRenderer;
+import leaf.cosmere.surgebinding.client.render.renderer.BridgeRenderer;
 import leaf.cosmere.surgebinding.client.render.renderer.ChullRenderer;
 import leaf.cosmere.surgebinding.client.render.renderer.CrypticRenderer;
 import leaf.cosmere.surgebinding.client.render.renderer.HonorsprenRenderer;
@@ -25,6 +26,7 @@ public class SurgebindingRenderers
 		EntityRenderers.register(SurgebindingEntityTypes.CHULL.get(), ChullRenderer::new);
 		EntityRenderers.register(SurgebindingEntityTypes.CRYPTIC.get(), CrypticRenderer::new);
 		EntityRenderers.register(SurgebindingEntityTypes.HONORSPREN.get(), HonorsprenRenderer::new);
+		EntityRenderers.register(SurgebindingEntityTypes.BRIDGE.get(), BridgeRenderer::new);
 
 		CuriosRendererRegistry.register(SurgebindingItems.SHARDPLATE.asItem(), ArmorRenderer::new);
 	}

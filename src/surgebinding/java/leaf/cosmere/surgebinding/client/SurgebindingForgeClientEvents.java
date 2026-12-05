@@ -6,18 +6,23 @@ package leaf.cosmere.surgebinding.client;
 
 import leaf.cosmere.client.PowerKeyMappings;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
+import leaf.cosmere.surgebinding.client.render.BridgeCarryPose;
 import leaf.cosmere.surgebinding.common.Surgebinding;
+import leaf.cosmere.surgebinding.common.entity.bridge.BridgeEntity;
 import leaf.cosmere.surgebinding.common.network.packets.DispatchStormlight;
 import leaf.cosmere.surgebinding.common.network.packets.RequestStormlight;
 import leaf.cosmere.surgebinding.common.network.packets.SummonShardblade;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 @EventBusSubscriber(modid = Surgebinding.MODID, value = Dist.CLIENT)
 public class SurgebindingForgeClientEvents
@@ -77,6 +82,29 @@ public class SurgebindingForgeClientEvents
 			//a tap shorter than a tick, still dismisses a held blade
 			Surgebinding.packetHandler().sendToServer(SummonShardblade.PRESS);
 			Surgebinding.packetHandler().sendToServer(SummonShardblade.RELEASE);
+		}
+	}
+
+	//carriers hold the bridge overhead
+	@SubscribeEvent
+	public static void onRenderPlayer(RenderPlayerEvent.Pre event)
+	{
+		if (BridgeEntity.carriedBy(event.getEntity()) != null)
+		{
+			PlayerModel<?> model = event.getRenderer().getModel();
+			model.rightArmPose = BridgeCarryPose.CARRY.getValue();
+			model.leftArmPose = BridgeCarryPose.CARRY.getValue();
+		}
+	}
+
+	//hide hands while carrying
+	@SubscribeEvent
+	public static void onRenderHand(RenderHandEvent event)
+	{
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null && BridgeEntity.carriedBy(player) != null)
+		{
+			event.setCanceled(true);
 		}
 	}
 

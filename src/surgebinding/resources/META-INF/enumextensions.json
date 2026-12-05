@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "SURGEBINDING_BRIDGE_CARRY",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "leaf/cosmere/surgebinding/client/render/BridgeCarryPose",
+        "field": "CARRY"
+      }
+    }
+  ]
+}

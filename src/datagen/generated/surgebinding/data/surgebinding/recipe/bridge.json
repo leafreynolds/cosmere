@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "SLS",
+    "SLS",
+    "SLS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "surgebinding:bridge"
+  }
+}

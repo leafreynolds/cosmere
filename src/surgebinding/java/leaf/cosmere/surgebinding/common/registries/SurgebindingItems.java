@@ -44,6 +44,8 @@ public class SurgebindingItems
 
 	public static final ItemRegistryObject<ShardplateCurioItem> SHARDPLATE = ITEMS.register("shardplate", () -> new ShardplateCurioItem(PropTypes.Items.SHARDPLATE.get()));
 
+	public static final ItemRegistryObject<BridgeItem> BRIDGE = ITEMS.register("bridge", BridgeItem::new);
+
 	public static final ItemRegistryObject<HeatrialItem> HEATRIAL = ITEMS.register("heatrial", HeatrialItem::new);
 
 	public static final ItemRegistryObject<BannerPatternItem> SURGE_BANNER_PATTERN = ITEMS.register("surge_banner_pattern", () -> new BannerPatternItem(SurgebindingTags.BannerPatterns.PATTERN_ITEM_SURGE, new Item.Properties().stacksTo(1)));

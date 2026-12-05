@@ -54,6 +54,8 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	public final ModConfigSpec.DoubleValue PROGRESSION_AGE_UP_COST;
 	public final ModConfigSpec.BooleanValue NIGHTBLOOD_SPOILERS;
 	public final ModConfigSpec.DoubleValue SHARDPLATE_PROTECTION_INVESTITURE_COST;
+	public final ModConfigSpec.IntValue BRIDGE_CARRIERS_FOR_FULL_SPEED;
+	public final ModConfigSpec.DoubleValue BRIDGE_UNDERMANNED_SPEED;
 
 
 	//public final ModConfigSpec.ConfigValue<List<? extends String>> FIRST_IDEALS;
@@ -114,6 +116,16 @@ public class SurgebindingServerConfig implements ICosmereConfig
 		NIGHTBLOOD_SPOILERS = builder.comment("Enable this to allow Nightblood to have certain feature, which is spoilers for WindAndTruth").define("nightbloodSpoilers", true);
 
 		SHARDPLATE_PROTECTION_INVESTITURE_COST = builder.comment("BEU the plate spends per point of damage it absorbs").defineInRange("shardplateProtectionBeuPerDamage", 10.0, 0.0, 10000.0);
+
+		builder.push("bridge");
+		BRIDGE_CARRIERS_FOR_FULL_SPEED = builder
+				.comment("How many players carrying a bridge it takes to run at full speed. Set to 1 to test alone")
+				.defineInRange("carriersForFullSpeed", 2, 1, 3);
+		BRIDGE_UNDERMANNED_SPEED = builder
+				.comment("Speed multiplier for carriers when there are fewer of them than carriersForFullSpeed")
+				.defineInRange("undermannedSpeed", 0.5, 0.05, 1.0);
+		builder.pop();
+
 		final Predicate<Object> elementValidator = o -> o instanceof String;
 
 		SECOND_IDEALS = builder.defineList(
@@ -216,7 +228,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 				ADHESION_LASH_BEU, ADHESION_REFUND_BEU_PER_SECOND, COHESION_BREAK_BEU, DIVISION_IGNITE_BEU,
 				DIVISION_DESTROY_BEU, DIVISION_WITHER_BEU, SOULCAST_BEU, SOULCAST_METAL_BEU,
 				PROGRESSION_BONEMEAL_COST, PROGRESSION_HEAL_COST, PROGRESSION_AGE_UP_COST,
-				SHARDPLATE_PROTECTION_INVESTITURE_COST))
+				SHARDPLATE_PROTECTION_INVESTITURE_COST, BRIDGE_CARRIERS_FOR_FULL_SPEED, BRIDGE_UNDERMANNED_SPEED))
 		{
 			value.clearCache();
 		}

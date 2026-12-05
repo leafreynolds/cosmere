@@ -21,6 +21,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
@@ -77,6 +78,17 @@ public class SurgebindingRecipeGen extends BaseRecipeProvider implements ICondit
 				.pattern("PRP")
 				.pattern(" P ")
 				.unlockedBy("has_ruby", has(SurgebindingItems.uncut(Roshar.GemSize.SMALL, Roshar.Gemstone.RUBY)))
+				.save(output);
+
+		//log spine, sticks for the carrying bars
+		ShapedRecipeBuilder
+				.shaped(RecipeCategory.TRANSPORTATION, SurgebindingItems.BRIDGE)
+				.define('L', ItemTags.LOGS)
+				.define('S', Tags.Items.RODS_WOODEN)
+				.pattern("SLS")
+				.pattern("SLS")
+				.pattern("SLS")
+				.unlockedBy("has_logs", has(ItemTags.LOGS))
 				.save(output);
 
 		//Foods and stuff
