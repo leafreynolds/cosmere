@@ -210,6 +210,8 @@ public class FeruchemyEngLangGen extends LanguageProvider
 
 	private void addCurioIdentifiers()
 	{
+		add("curios.identifier.medallion", "Medallion");
+		add("curios.modifiers.medallion", "Medallion");
 	}
 
 	private void addConfigs()

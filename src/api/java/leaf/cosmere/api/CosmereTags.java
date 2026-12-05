@@ -34,6 +34,7 @@ public class CosmereTags
 		public static final TagKey<Item> CURIO_HEAD = makeItem(CuriosApi.MODID, "head");
 		public static final TagKey<Item> CURIO_HANDS = makeItem(CuriosApi.MODID, "hands");
 		public static final TagKey<Item> CURIO_NECKLACE = makeItem(CuriosApi.MODID, "necklace");
+		public static final TagKey<Item> CURIO_MEDALLION = makeItem(CuriosApi.MODID, "medallion");
 		public static final TagKey<Item> CURIO_RING = makeItem(CuriosApi.MODID, "ring");
 		public static final TagKey<Item> CURIO_LEGS = makeItem(CuriosApi.MODID, "legs");
 		public static final TagKey<Item> CURIO_FEET = makeItem(CuriosApi.MODID, "feet");

@@ -28,7 +28,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-public class BandsOfMourningItem extends BraceletMetalmindItem
+//worn in the medallion slot
+public class BandsOfMourningItem extends MedallionMetalmindItem
 {
 	private static final String STORED_INVESTITURE = "StoredInvestiture";
 	private static final double CAPACITY_BEU = 100_000;

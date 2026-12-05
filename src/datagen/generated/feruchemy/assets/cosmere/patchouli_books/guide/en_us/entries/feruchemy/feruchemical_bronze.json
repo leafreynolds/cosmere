@@ -18,6 +18,10 @@
     {
       "type": "patchouli:crafting",
       "recipe": "feruchemy:bronze_necklace_metalmind"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "feruchemy:bronze_medallion_metalmind"
     }
   ],
   "priority": false,

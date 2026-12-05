@@ -80,4 +80,16 @@ public class FeruchemyItems
 									})
 							));
 
+	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_MEDALLIONS =
+			Arrays.stream(EnumUtils.METAL_TYPES)
+					.filter(Metals.MetalType::hasFeruchemicalEffect)
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
+							type -> ITEMS.register(
+									type.getName() + RegNameStubs.MEDALLION + RegNameStubs.METALMIND,
+									() -> type == Metals.MetalType.NICROSIL
+									      ? new NicrosilMedallionMetalmindItem(type)
+									      : new MedallionMetalmindItem(type))
+					));
+
 }

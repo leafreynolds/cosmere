@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "medallion",
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "X": {
+      "tag": "c:ingots/zinc"
+    }
+  },
+  "pattern": [
+    " S ",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "feruchemy:zinc_medallion_metalmind"
+  }
+}

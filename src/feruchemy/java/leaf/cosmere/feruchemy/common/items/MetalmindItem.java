@@ -9,6 +9,7 @@ import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.common.investiture.FeruchemyCharge;
 import leaf.cosmere.common.items.MetalCurioStoreItem;
 import net.minecraft.world.item.ItemStack;
+import top.theillusivec4.curios.api.SlotContext;
 
 import java.util.Optional;
 
@@ -24,6 +25,13 @@ public abstract class MetalmindItem extends MetalCurioStoreItem
 	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
 	{
 		return FeruchemyCharge.isChargeFor(key, getMetalType());
+	}
+
+	//right click puts it on like armour, curios picks the slot from its tag
+	@Override
+	public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack)
+	{
+		return true;
 	}
 
 	//creative and loot metalminds are unkeyed so anyone with the power can tap them

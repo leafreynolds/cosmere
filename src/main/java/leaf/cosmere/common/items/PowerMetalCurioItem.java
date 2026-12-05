@@ -64,6 +64,13 @@ public class PowerMetalCurioItem extends BaseItem implements IHasMetalType, ICur
 		ICurioItem.super.onUnequip(slotContext, newStack, stack);
 	}
 
+	//right click puts it on like armour, curios picks the slot from its tag
+	@Override
+	public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack)
+	{
+		return true;
+	}
+
 	@Override
 	public int getMaxCapacity()
 	{

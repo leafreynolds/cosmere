@@ -18,6 +18,10 @@
     {
       "type": "patchouli:crafting",
       "recipe": "feruchemy:brass_necklace_metalmind"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "feruchemy:brass_medallion_metalmind"
     }
   ],
   "priority": false,
