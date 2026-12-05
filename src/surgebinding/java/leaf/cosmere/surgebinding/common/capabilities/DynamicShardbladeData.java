@@ -67,10 +67,17 @@ public class DynamicShardbladeData extends BondableRadiantShardData implements I
 	{
 		super.deserializeNBT(provider, nbt);
 
-		this.bladeID = super.nbt.getString("bladeID");
-		this.handleID = super.nbt.getString("handleID");
-		this.pommelID = super.nbt.getString("pommelID");
-		this.crossGuardID = super.nbt.getString("crossguardID");
+		//a hand made stack can leave pieces out, keep the default for those
+		this.bladeID = stringOr("bladeID", this.bladeID);
+		this.handleID = stringOr("handleID", this.handleID);
+		this.pommelID = stringOr("pommelID", this.pommelID);
+		this.crossGuardID = stringOr("crossguardID", this.crossGuardID);
+	}
+
+	private String stringOr(String key, String fallback)
+	{
+		final String value = super.nbt.getString(key);
+		return value.isEmpty() ? fallback : value;
 	}
 
 	@Override

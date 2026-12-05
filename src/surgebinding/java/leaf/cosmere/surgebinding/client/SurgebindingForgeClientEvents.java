@@ -16,11 +16,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 
 @EventBusSubscriber(modid = Surgebinding.MODID, value = Dist.CLIENT)
 public class SurgebindingForgeClientEvents
 {
+	//whether the server last heard the summon key go down
+	private static boolean summonHeld = false;
+
 	@SubscribeEvent
 	public static void onKey(InputEvent.Key event)
 	{
@@ -34,11 +38,6 @@ public class SurgebindingForgeClientEvents
 		SpiritwebCapability.get(player).ifPresent(spiritweb ->
 		{
 
-			if (isKeyPressed(event, SurgebindingKeybindings.SHARDBLADE))
-			{
-				Surgebinding.packetHandler().sendToServer(SummonShardblade.INSTANCE);
-			}
-
 			if (isKeyPressed(event, SurgebindingKeybindings.DISPATCH_STORMLIGHT))
 			{
 				Surgebinding.packetHandler().sendToServer(DispatchStormlight.INSTANCE);
@@ -48,6 +47,37 @@ public class SurgebindingForgeClientEvents
 				Surgebinding.packetHandler().sendToServer(RequestStormlight.INSTANCE);
 			}
 		});
+	}
+
+	//the summon key is a hold, so follow whether it's down rather than its press and repeat events
+	@SubscribeEvent
+	public static void onClientTick(ClientTickEvent.Post event)
+	{
+		final KeyMapping key = PowerKeyMappings.get(SurgebindingKeybindings.SHARDBLADE);
+		if (key == null || Minecraft.getInstance().player == null)
+		{
+			summonHeld = false;
+			return;
+		}
+		//repeats queue clicks too, all that matters is whether any came
+		boolean clicked = false;
+		while (key.consumeClick())
+		{
+			clicked = true;
+		}
+		//screens and lost focus let go of keys too
+		final boolean down = key.isDown();
+		if (down != summonHeld)
+		{
+			summonHeld = down;
+			Surgebinding.packetHandler().sendToServer(down ? SummonShardblade.PRESS : SummonShardblade.RELEASE);
+		}
+		else if (clicked && !down)
+		{
+			//a tap shorter than a tick, still dismisses a held blade
+			Surgebinding.packetHandler().sendToServer(SummonShardblade.PRESS);
+			Surgebinding.packetHandler().sendToServer(SummonShardblade.RELEASE);
+		}
 	}
 
 	private static boolean isKeyPressed(InputEvent.Key event, KeyMapping keyBinding)

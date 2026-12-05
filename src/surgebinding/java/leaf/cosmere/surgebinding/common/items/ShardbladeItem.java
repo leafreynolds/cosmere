@@ -11,6 +11,7 @@ import leaf.cosmere.surgebinding.common.capabilities.BondableRadiantShardData;
 import leaf.cosmere.surgebinding.common.capabilities.IBondData;
 import leaf.cosmere.surgebinding.common.capabilities.RadiantShardData;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,10 +19,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -32,8 +37,8 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 	protected final float attackDamage;
 	protected final float attackSpeedIn;
 
-	//wooden pickaxe speed
-	private static final float MINING_SPEED = 2f;
+	//every block breaks as fast as stone under a stone pickaxe
+	private static final float SPEED_PER_HARDNESS = Tiers.STONE.getSpeed() / Blocks.STONE.defaultDestroyTime();
 
 	public ShardbladeItem(Tier tier, int attackDamageIn, float attackSpeedIn, Properties builderIn)
 	{
@@ -73,11 +78,31 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 		return false;
 	}
 
-	//cuts through anything, just slowly, like trenching stone
+	//speed grows with hardness so obsidian falls as fast as dirt
 	@Override
 	public float getDestroySpeed(ItemStack stack, BlockState state)
 	{
-		return Math.max(super.getDestroySpeed(stack, state), MINING_SPEED);
+		final float hardness = state.getBlock().defaultDestroyTime();
+		//never zero, vanilla divides speed by hardness and 0/0 is NaN
+		return hardness > 0 ? hardness * SPEED_PER_HARDNESS : 1f;
+	}
+
+	//slices cleanly, stone comes away as stone
+	@Override
+	public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment)
+	{
+		final int level = super.getEnchantmentLevel(stack, enchantment);
+		return enchantment.is(Enchantments.SILK_TOUCH) ? Math.max(1, level) : level;
+	}
+
+	//loot tables test silk touch through this
+	@Override
+	public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup)
+	{
+		final ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(super.getAllEnchantments(stack, lookup));
+		lookup.get(Enchantments.SILK_TOUCH).ifPresent(silk ->
+				enchantments.set(silk, Math.max(1, enchantments.getLevel(silk))));
+		return enchantments.toImmutable();
 	}
 
 	@Override
@@ -138,6 +163,12 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 	public boolean canSummonDismiss(LivingEntity player, ItemStack stack)
 	{
 		return isBondedTo(stack, player);
+	}
+
+	//a living blade comes at once, a dead one takes ten heartbeats
+	public int summonHeartbeats(ItemStack stack)
+	{
+		return isLiving(stack) ? 0 : ShardbladeSummons.HEARTBEATS;
 	}
 
 	@Override

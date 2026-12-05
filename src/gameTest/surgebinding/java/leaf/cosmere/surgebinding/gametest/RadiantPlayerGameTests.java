@@ -301,7 +301,8 @@ public class RadiantPlayerGameTests
 		//a unit codec throws on any object but its own, which crashed the client on key press
 		PacketTestHelper.assertRoundTrips(helper, RequestStormlight.STREAM_CODEC, RequestStormlight.INSTANCE);
 		PacketTestHelper.assertRoundTrips(helper, DispatchStormlight.STREAM_CODEC, DispatchStormlight.INSTANCE);
-		PacketTestHelper.assertRoundTrips(helper, SummonShardblade.STREAM_CODEC, SummonShardblade.INSTANCE);
+		PacketTestHelper.assertRoundTrips(helper, SummonShardblade.STREAM_CODEC, SummonShardblade.PRESS);
+		PacketTestHelper.assertRoundTrips(helper, SummonShardblade.STREAM_CODEC, SummonShardblade.RELEASE);
 		helper.succeed();
 	}
 

@@ -18,6 +18,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	private final ModConfigSpec configSpec;
 
 	public final ModConfigSpec.IntValue MAX_SHARDBLADES;
+	public final ModConfigSpec.BooleanValue DEATH_DISMISSES_SHARDBLADES;
 	public final ModConfigSpec.ConfigValue<List<? extends Number>> MAX_STORMLIGHT_BEU_BY_IDEAL;
 	public final ModConfigSpec.ConfigValue<List<? extends Number>> LEAK_BEU_PER_SECOND_BY_IDEAL;
 	public final ModConfigSpec.ConfigValue<List<? extends Number>> EFFICIENCY_BY_IDEAL;
@@ -69,6 +70,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 		builder.comment("Surgebinding Config. This config is synced between server and client.").push("surgebinding");
 
 		MAX_SHARDBLADES = builder.comment("How many shardblades total that the user can bond").defineInRange("shardbladeBondAmount", 10, 0, 20);
+		DEATH_DISMISSES_SHARDBLADES = builder.comment("Whether a bearer's death dismisses their bonded shardblades back to them, or leaves them in the world to be claimed").define("deathDismissesShardblades", false);
 		final Predicate<Object> beuValidator = o -> o instanceof Number n && n.doubleValue() >= 0;
 
 		builder.push("radiant");
@@ -205,7 +207,7 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	public void clearCache()
 	{
 		for (ModConfigSpec.ConfigValue<?> value : List.of(
-				MAX_SHARDBLADES, MAX_STORMLIGHT_BEU_BY_IDEAL, LEAK_BEU_PER_SECOND_BY_IDEAL, EFFICIENCY_BY_IDEAL, HONORBLADE_EFFICIENCY,
+				MAX_SHARDBLADES, DEATH_DISMISSES_SHARDBLADES, MAX_STORMLIGHT_BEU_BY_IDEAL, LEAK_BEU_PER_SECOND_BY_IDEAL, EFFICIENCY_BY_IDEAL, HONORBLADE_EFFICIENCY,
 				HEAL_BEU_PER_HALF_HEART, LOW_LIGHT_FRACTION, LOW_LIGHT_HEAL_COST_MULTIPLIER, REGEN_TIERS_BEU, TOUGHNESS_TIERS_BEU,
 				HEAL_LEVEL_BY_TIER, DAMAGE_RESISTANCE_PER_TIER,
 				COMBAT_BUFF_BEU_PER_SECOND, IDLE_BUFF_BEU_PER_SECOND, WATER_BREATHING_BEU_PER_SECOND, PLATE_LEECH_BEU_PER_SECOND,

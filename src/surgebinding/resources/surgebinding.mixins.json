@@ -10,6 +10,7 @@
     "RaidMixin"
   ],
   "client": [
+    "GuiMixin",
     "LocalPlayerMixin"
   ],
   "injectors": {

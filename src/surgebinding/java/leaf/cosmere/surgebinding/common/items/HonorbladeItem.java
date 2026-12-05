@@ -90,6 +90,13 @@ public class HonorbladeItem extends ShardbladeItem
 		return true;
 	}
 
+	//not a dead spren, nothing to wait on
+	@Override
+	public int summonHeartbeats(ItemStack stack)
+	{
+		return 0;
+	}
+
 	@Override
 	public void appendHoverText(ItemStack pStack, TooltipContext pContext, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced)
 	{
