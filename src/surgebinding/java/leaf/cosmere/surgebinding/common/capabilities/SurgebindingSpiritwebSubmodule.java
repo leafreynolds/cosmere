@@ -20,7 +20,6 @@ import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.gems.Gems;
 import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
-import leaf.cosmere.surgebinding.common.manifestation.SurgeProgression;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDimensions;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.client.Minecraft;
@@ -218,7 +217,8 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		final float hp = Math.min(1, livingEntity.getMaxHealth() - livingEntity.getHealth());
 		if (spendStormlight(InvestitureUnits.fromBeu(hp * healBeuPerHalfHeart()), true))
 		{
-			SurgeProgression.heal(livingEntity, livingEntity.getHealth() + hp);
+			//no particles, they'd spray every heal tick
+			livingEntity.setHealth(livingEntity.getHealth() + hp);
 		}
 	}
 
