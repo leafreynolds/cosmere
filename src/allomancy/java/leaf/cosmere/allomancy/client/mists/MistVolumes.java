@@ -1,6 +1,5 @@
 package leaf.cosmere.allomancy.client.mists;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -24,6 +23,8 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL21;
 import org.lwjgl.opengl.GL30;
 
 import java.lang.ref.WeakReference;
@@ -262,38 +263,38 @@ public final class MistVolumes implements AutoCloseable
 		return new BlockPos(light.ringX(), light.ringY(), light.ringZ());
 	}
 
-	//binds each texture to its UNIT_
+	//binds each texture to its UNIT_ using raw GL so GlStateManager/Iris caches stay untouched
 	public void bind()
 	{
-		int previous = GlStateManager._getActiveTexture();
+		int previous = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
 		bind2d(UNIT_OPEN_SKY, openSkyTex);
 		bind2d(UNIT_REGIONAL, regionalTex);
 		bind2d(UNIT_FAR, farTex);
 		bind3d(UNIT_OPENNESS, opennessTex);
 		bind3d(UNIT_BLOCK_LIGHT, blockLightTex);
 		bind3d(UNIT_NOISE, noiseTex);
-		GlStateManager._activeTexture(previous);
+		GL13.glActiveTexture(previous);
 	}
 
 	//3d units cleared by hand
 	public void unbind()
 	{
-		int previous = GlStateManager._getActiveTexture();
+		int previous = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
 		bind3d(UNIT_OPENNESS, 0);
 		bind3d(UNIT_BLOCK_LIGHT, 0);
 		bind3d(UNIT_NOISE, 0);
-		GlStateManager._activeTexture(previous);
+		GL13.glActiveTexture(previous);
 	}
 
 	private static void bind2d(int unit, int id)
 	{
-		GlStateManager._activeTexture(GL13.GL_TEXTURE0 + unit);
-		GlStateManager._bindTexture(id);
+		GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
 	}
 
 	private static void bind3d(int unit, int id)
 	{
-		GlStateManager._activeTexture(GL13.GL_TEXTURE0 + unit);
+		GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
 		GL11.glBindTexture(GL12.GL_TEXTURE_3D, id);
 	}
 
@@ -306,7 +307,7 @@ public final class MistVolumes implements AutoCloseable
 		{
 			if (id != 0)
 			{
-				GlStateManager._deleteTexture(id);
+				GL11.glDeleteTextures(id);
 			}
 		}
 		openSkyTex = regionalTex = opennessTex = blockLightTex = noiseTex = farTex = 0;
@@ -728,58 +729,61 @@ public final class MistVolumes implements AutoCloseable
 		{
 			return;
 		}
-		openSkyTex = create2d();
-		regionalTex = create2d();
-		farTex = create2dRgb(FAR_SIZE);
-		//ring volumes wrap
-		opennessTex = create3d(OPEN_X, OPEN_Y, OPEN_Z, GL11.GL_REPEAT);
-		blockLightTex = create3d(LIGHT_X, LIGHT_Y, LIGHT_Z, GL11.GL_REPEAT);
-		//noise repeats
-		noiseTex = create3d(NOISE_SIZE, NOISE_SIZE, NOISE_SIZE, GL11.GL_REPEAT);
+		UnpackState state = UnpackState.enter();
+		try
+		{
+			openSkyTex = create2d();
+			regionalTex = create2d();
+			farTex = create2dRgb(FAR_SIZE);
+			//ring volumes wrap
+			opennessTex = create3d(OPEN_X, OPEN_Y, OPEN_Z, GL11.GL_REPEAT);
+			blockLightTex = create3d(LIGHT_X, LIGHT_Y, LIGHT_Z, GL11.GL_REPEAT);
+			//noise repeats
+			noiseTex = create3d(NOISE_SIZE, NOISE_SIZE, NOISE_SIZE, GL11.GL_REPEAT);
 
-		byte[] lattice = new byte[NOISE_SIZE * NOISE_SIZE * NOISE_SIZE];
-		MistVolumeFills.fillNoise(NOISE_SEED, lattice);
-		ByteBuffer noiseBuffer = BufferUtils.createByteBuffer(lattice.length);
-		noiseBuffer.put(lattice).flip();
-		unpackDefaults();
-		GL11.glBindTexture(GL12.GL_TEXTURE_3D, noiseTex);
-		GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, 0, 0, 0,
-				NOISE_SIZE, NOISE_SIZE, NOISE_SIZE, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, noiseBuffer);
-		GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
-		GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
+			byte[] lattice = new byte[NOISE_SIZE * NOISE_SIZE * NOISE_SIZE];
+			MistVolumeFills.fillNoise(NOISE_SEED, lattice);
+			ByteBuffer noiseBuffer = BufferUtils.createByteBuffer(lattice.length);
+			noiseBuffer.put(lattice).flip();
+			GL11.glBindTexture(GL12.GL_TEXTURE_3D, noiseTex);
+			GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, 0, 0, 0,
+					NOISE_SIZE, NOISE_SIZE, NOISE_SIZE, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, noiseBuffer);
+		}
+		finally
+		{
+			state.restore();
+		}
 	}
 
 	private static int create2d()
 	{
-		int id = GlStateManager._genTexture();
-		GlStateManager._bindTexture(id);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+		int id = GL11.glGenTextures();
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
 		GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_R16F, SKY_SIZE, SKY_SIZE, 0,
 				GL11.GL_RED, GL11.GL_FLOAT, (FloatBuffer) null);
-		GlStateManager._bindTexture(0);
 		return id;
 	}
 
 	private static int create2dRgb(int size)
 	{
-		int id = GlStateManager._genTexture();
-		GlStateManager._bindTexture(id);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-		GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+		int id = GL11.glGenTextures();
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
 		GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGB16F, size, size, 0,
 				GL11.GL_RGB, GL11.GL_FLOAT, (FloatBuffer) null);
-		GlStateManager._bindTexture(0);
 		return id;
 	}
 
 	private static int create3d(int sx, int sy, int sz, int wrap)
 	{
-		int id = GlStateManager._genTexture();
+		int id = GL11.glGenTextures();
 		GL11.glBindTexture(GL12.GL_TEXTURE_3D, id);
 		GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
 		GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
@@ -788,19 +792,7 @@ public final class MistVolumes implements AutoCloseable
 		GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL12.GL_TEXTURE_WRAP_R, wrap);
 		GL12.glTexImage3D(GL12.GL_TEXTURE_3D, 0, GL30.GL_R8, sx, sy, sz, 0,
 				GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
-		GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
 		return id;
-	}
-
-	//reset row length and skips
-	private static void unpackDefaults()
-	{
-		GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
-		GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
-		GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
-		GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 1);
-		GL11.glPixelStorei(GL12.GL_UNPACK_IMAGE_HEIGHT, 0);
-		GL11.glPixelStorei(GL12.GL_UNPACK_SKIP_IMAGES, 0);
 	}
 
 	//uploads changed fills
@@ -811,86 +803,87 @@ public final class MistVolumes implements AutoCloseable
 		{
 			return;
 		}
-		unpackDefaults();
-
-		if (skyUpload)
+		UnpackState state = UnpackState.enter();
+		try
 		{
-			skyUpload = false;
-			upload2d(openSkyTex, skyTexels);
-			upload2d(regionalTex, regional);
-		}
-
-		if (farUpload)
-		{
-			farUpload = false;
-			farBuffer.clear();
-			farBuffer.put(farTexels).flip();
-			GlStateManager._bindTexture(farTex);
-			GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, FAR_SIZE, FAR_SIZE,
-					GL11.GL_RGB, GL11.GL_FLOAT, farBuffer);
-			GlStateManager._bindTexture(0);
-		}
-
-		GL11.glBindTexture(GL12.GL_TEXTURE_3D, opennessTex);
-		if (openUploadAll)
-		{
-			openUploadAll = false;
-			Arrays.fill(openUpload, false);
-			openBuffer.clear();
-			openBuffer.put(open.data).flip();
-			GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, 0, 0, 0,
-					OPEN_X, OPEN_Y, OPEN_Z, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, openBuffer);
-		}
-		else
-		{
-			for (int s = 0; s < SECTIONS; s++)
+			if (skyUpload)
 			{
-				if (openUpload[s])
+				skyUpload = false;
+				upload2d(openSkyTex, skyTexels);
+				upload2d(regionalTex, regional);
+			}
+
+			if (farUpload)
+			{
+				farUpload = false;
+				farBuffer.clear();
+				farBuffer.put(farTexels).flip();
+				GL11.glBindTexture(GL11.GL_TEXTURE_2D, farTex);
+				GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, FAR_SIZE, FAR_SIZE,
+						GL11.GL_RGB, GL11.GL_FLOAT, farBuffer);
+			}
+
+			GL11.glBindTexture(GL12.GL_TEXTURE_3D, opennessTex);
+			if (openUploadAll)
+			{
+				openUploadAll = false;
+				Arrays.fill(openUpload, false);
+				openBuffer.clear();
+				openBuffer.put(open.data).flip();
+				GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, 0, 0, 0,
+						OPEN_X, OPEN_Y, OPEN_Z, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, openBuffer);
+			}
+			else
+			{
+				for (int s = 0; s < SECTIONS; s++)
 				{
-					openUpload[s] = false;
-					uploadSection(s);
+					if (openUpload[s])
+					{
+						openUpload[s] = false;
+						uploadSection(s);
+					}
 				}
 			}
-		}
 
-		GL11.glBindTexture(GL12.GL_TEXTURE_3D, blockLightTex);
-		if (lightUploadAll)
-		{
-			lightUploadAll = false;
-			lightGained.clear();
-			lightBuffer.clear();
-			lightBuffer.put(light.data).flip();
-			GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, 0, 0, 0,
-					LIGHT_X, LIGHT_Y, LIGHT_Z, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, lightBuffer);
-		}
-		else
-		{
-			for (int i = 0; i < lightGained.size(); i += 6)
+			GL11.glBindTexture(GL12.GL_TEXTURE_3D, blockLightTex);
+			if (lightUploadAll)
 			{
-				light.slotBoxes(lightGained.getInt(i), lightGained.getInt(i + 1), lightGained.getInt(i + 2),
-						lightGained.getInt(i + 3), lightGained.getInt(i + 4), lightGained.getInt(i + 5),
-						this::uploadLightBox);
+				lightUploadAll = false;
+				lightGained.clear();
+				lightBuffer.clear();
+				lightBuffer.put(light.data).flip();
+				GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, 0, 0, 0,
+						LIGHT_X, LIGHT_Y, LIGHT_Z, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, lightBuffer);
 			}
-			lightGained.clear();
-			if (lightSliceUpload >= 0)
+			else
 			{
-				uploadLightBox(0, lightSliceUpload, 0, LIGHT_X, lightSliceUpload + 1, LIGHT_Z);
+				for (int i = 0; i < lightGained.size(); i += 6)
+				{
+					light.slotBoxes(lightGained.getInt(i), lightGained.getInt(i + 1), lightGained.getInt(i + 2),
+							lightGained.getInt(i + 3), lightGained.getInt(i + 4), lightGained.getInt(i + 5),
+							this::uploadLightBox);
+				}
+				lightGained.clear();
+				if (lightSliceUpload >= 0)
+				{
+					uploadLightBox(0, lightSliceUpload, 0, LIGHT_X, lightSliceUpload + 1, LIGHT_Z);
+				}
 			}
+			lightSliceUpload = -1;
 		}
-		lightSliceUpload = -1;
-
-		GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
-		GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
+		finally
+		{
+			state.restore();
+		}
 	}
 
 	private void upload2d(int id, float[] data)
 	{
 		skyBuffer.clear();
 		skyBuffer.put(data).flip();
-		GlStateManager._bindTexture(id);
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
 		GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, SKY_SIZE, SKY_SIZE,
 				GL11.GL_RED, GL11.GL_FLOAT, skyBuffer);
-		GlStateManager._bindTexture(0);
 	}
 
 	//slot box, max exclusive, texture bound
@@ -925,6 +918,49 @@ public final class MistVolumes implements AutoCloseable
 		openBuffer.flip();
 		GL12.glTexSubImage3D(GL12.GL_TEXTURE_3D, 0, sx * SEC, sy * SEC, sz * SEC,
 				SEC, SEC, SEC, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, openBuffer);
+	}
+
+	//preserves pixel unpack state, PBO binding, and active texture bindings around raw uploads
+	private record UnpackState(
+			int activeTexture, int bound2d, int bound3d, int unpackPbo,
+			int rowLength, int skipRows, int skipPixels, int alignment, int imageHeight, int skipImages)
+	{
+		static UnpackState enter()
+		{
+			UnpackState s = new UnpackState(
+					GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE),
+					GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D),
+					GL11.glGetInteger(GL12.GL_TEXTURE_BINDING_3D),
+					GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING),
+					GL11.glGetInteger(GL11.GL_UNPACK_ROW_LENGTH),
+					GL11.glGetInteger(GL11.GL_UNPACK_SKIP_ROWS),
+					GL11.glGetInteger(GL11.GL_UNPACK_SKIP_PIXELS),
+					GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT),
+					GL11.glGetInteger(GL12.GL_UNPACK_IMAGE_HEIGHT),
+					GL11.glGetInteger(GL12.GL_UNPACK_SKIP_IMAGES));
+			GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, 0);
+			GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, 0);
+			GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_ROWS, 0);
+			GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_PIXELS, 0);
+			GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
+			GL11.glPixelStorei(GL12.GL_UNPACK_IMAGE_HEIGHT, 0);
+			GL11.glPixelStorei(GL12.GL_UNPACK_SKIP_IMAGES, 0);
+			return s;
+		}
+
+		void restore()
+		{
+			GL13.glActiveTexture(activeTexture);
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound2d);
+			GL11.glBindTexture(GL12.GL_TEXTURE_3D, bound3d);
+			GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, unpackPbo);
+			GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, rowLength);
+			GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_ROWS, skipRows);
+			GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_PIXELS, skipPixels);
+			GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, alignment);
+			GL11.glPixelStorei(GL12.GL_UNPACK_IMAGE_HEIGHT, imageHeight);
+			GL11.glPixelStorei(GL12.GL_UNPACK_SKIP_IMAGES, skipImages);
+		}
 	}
 
 	//invalidation

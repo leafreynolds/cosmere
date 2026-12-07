@@ -12,19 +12,25 @@ public final class MistIris
 	private static boolean looked;
 	private static Object api;
 	private static Method inUse;
+	private static Method shadowPass;
 
 	private MistIris()
 	{
 	}
 
-	//checked every frame
-	public static boolean shaderpackActive()
+	private static void ensureLooked()
 	{
 		if (!looked)
 		{
 			looked = true;
 			find();
 		}
+	}
+
+	//checked every frame
+	public static boolean shaderpackActive()
+	{
+		ensureLooked();
 		if (inUse == null)
 		{
 			return false;
@@ -42,6 +48,25 @@ public final class MistIris
 		}
 	}
 
+	public static boolean renderingShadowPass()
+	{
+		ensureLooked();
+		if (shadowPass == null)
+		{
+			return false;
+		}
+		try
+		{
+			return (boolean) shadowPass.invoke(api);
+		}
+		catch (ReflectiveOperationException | RuntimeException e)
+		{
+			CosmereAPI.logger.warn("Iris shadow pass check failed, mists assume main pass", e);
+			shadowPass = null;
+			return false;
+		}
+	}
+
 	private static void find()
 	{
 		try
@@ -49,15 +74,25 @@ public final class MistIris
 			Class<?> type = Class.forName(API);
 			api = type.getMethod("getInstance").invoke(null);
 			inUse = type.getMethod("isShaderPackInUse");
+			try
+			{
+				shadowPass = type.getMethod("isRenderingShadowPass");
+			}
+			catch (NoSuchMethodException ignored)
+			{
+				shadowPass = null;
+			}
 		}
 		catch (ClassNotFoundException e)
 		{
 			inUse = null;
+			shadowPass = null;
 		}
 		catch (ReflectiveOperationException | RuntimeException e)
 		{
 			CosmereAPI.logger.warn("Iris found but its api could not be read", e);
 			inUse = null;
+			shadowPass = null;
 		}
 	}
 }

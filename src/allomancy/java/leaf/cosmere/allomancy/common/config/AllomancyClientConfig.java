@@ -24,7 +24,7 @@ public class AllomancyClientConfig implements ICosmereConfig
 	public final ModConfigSpec.BooleanValue mistProfile;
 
 	//HIGH half res, LOW quarter res
-	//OFF or shaderpack uses plain fog
+	//OFF uses plain fog
 	public enum MistQuality
 	{
 		HIGH,
