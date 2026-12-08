@@ -17,7 +17,7 @@
   "key.cosmere.sandmastery.elevate": "Use Elevate Mastery",
   "key.cosmere.sandmastery.launch": "Use Launch Mastery",
   "key.cosmere.sandmastery.platform": "Use Platform Mastery",
-  "key.cosmere.sandmastery.projectile": "Use Projectile Mastery",
+  "key.cosmere.sandmastery.strike": "Use Projectile Mastery",
   "manifestation.sandmastery.cushion": "Sand Mastery Cushion",
   "manifestation.sandmastery.cushion.description": "Masters can use cushion",
   "manifestation.sandmastery.elevate": "Sand Mastery Elevate",
@@ -26,6 +26,6 @@
   "manifestation.sandmastery.launch.description": "Masters can use launch",
   "manifestation.sandmastery.platform": "Sand Mastery Platform",
   "manifestation.sandmastery.platform.description": "Masters can use platform",
-  "manifestation.sandmastery.projectile": "Sand Mastery Projectile",
-  "manifestation.sandmastery.projectile.description": "Masters can use projectile"
+  "manifestation.sandmastery.strike": "Sand Mastery Projectile",
+  "manifestation.sandmastery.strike.description": "Masters can use projectile"
 }

@@ -119,6 +119,16 @@ public class DiemTargetEntity extends Entity
 		return false;
 	}
 
+	//a strike ribbon from the trial's own master
+	public void onStrikeHit(ServerPlayer striker)
+	{
+		if (!isRemoved() && striker.getUUID().equals(owner))
+		{
+			DiemTrials.onTargetHit(striker, this);
+			discard();
+		}
+	}
+
 	@Override
 	public boolean isPickable()
 	{

@@ -23,7 +23,7 @@ public final class DiemProgression
 	{
 		int ribbons = player.getRandom().nextDouble() < SandmasteryConfigs.SERVER.DETECTION_TWO_RIBBON_CHANCE.get() ? 2 : 1;
 		// every Sandmastery power shares the ribbons attribute, so any of them sets it
-		spiritweb.giveManifestation(SandmasteryManifestations.SANDMASTERY_POWERS.get(Taldain.Mastery.PROJECTILE).get(), ribbons);
+		spiritweb.giveManifestation(SandmasteryManifestations.SANDMASTERY_POWERS.get(Taldain.Mastery.STRIKE).get(), ribbons);
 		SandmasterySpiritwebSubmodule.get(spiritweb).setDiemRank(DiemRank.ACOLENT);
 		spiritweb.syncToClients(null);
 		return ribbons;
@@ -74,7 +74,7 @@ public final class DiemProgression
 		{
 			return;
 		}
-		spiritweb.giveManifestation(SandmasteryManifestations.SANDMASTERY_POWERS.get(Taldain.Mastery.PROJECTILE).get(), (int) attribute.getBaseValue() + 1);
+		spiritweb.giveManifestation(SandmasteryManifestations.SANDMASTERY_POWERS.get(Taldain.Mastery.STRIKE).get(), (int) attribute.getBaseValue() + 1);
 		submodule.setMasteryXp(0);
 		spiritweb.syncToClients(null);
 

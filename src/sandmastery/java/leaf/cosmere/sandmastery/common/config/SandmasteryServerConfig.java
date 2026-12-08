@@ -13,9 +13,15 @@ public class SandmasteryServerConfig implements ICosmereConfig
 
 	private final ModConfigSpec configSpec;
 
-	public final ModConfigSpec.IntValue PROJECTILE_COOLDOWN;
+	public final ModConfigSpec.IntValue STRIKE_COOLDOWN;
 	public final ModConfigSpec.DoubleValue HYDRATION_COST_MULTIPLIER;
-	public final ModConfigSpec.IntValue CHARGE_COST_MULTIPLIER;
+	public final ModConfigSpec.IntValue CHARGE_PER_RIBBON;
+	public final ModConfigSpec.DoubleValue SAND_PER_EFFORT;
+	public final ModConfigSpec.IntValue RIBBON_UPKEEP;
+	public final ModConfigSpec.DoubleValue MAX_DEFLECT_SPEED;
+	public final ModConfigSpec.DoubleValue MAX_ABSORB;
+	public final ModConfigSpec.IntValue FIZZLE_XP_SCALE;
+	public final ModConfigSpec.IntValue FIZZLE_REFORM_TICKS;
 	public final ModConfigSpec.IntValue STARTING_HYDRATION;
 	public final ModConfigSpec.IntValue MAX_HYDRATION;
 	public final ModConfigSpec.IntValue OVERMASTERY_DURATION;
@@ -31,11 +37,23 @@ public class SandmasteryServerConfig implements ICosmereConfig
 		ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 		builder.comment("Sandmastery Config. This config is synced between server and client.").push("sandmastery");
 
-		PROJECTILE_COOLDOWN = builder.comment("How many ticks between projectiles at 1 ribbon allocated in ticks. (1 second = 20 ticks)").defineInRange("projectileCooldown", 100, 24, 1000);
+		STRIKE_COOLDOWN = builder.comment("How many ticks between strikes with 1 ribbon, divided by the ribbons striking. (1 second = 20 ticks)").defineInRange("strikeCooldown", 100, 24, 1000);
 
-		HYDRATION_COST_MULTIPLIER = builder.comment("Hydration cost is tied to sand cost, how many units of hydration are used per unit of sand charge").defineInRange("hydrationCostMultiploer", 1.5, 0.5, 100);
+		HYDRATION_COST_MULTIPLIER = builder.comment("Water follows the sand an action uses: units of hydration per tenth of a layer of charge spent").defineInRange("hydrationCostMultiploer", 1.5, 0.5, 100);
 
-		CHARGE_COST_MULTIPLIER = builder.comment("Charge cost multiplier is multiplied by the base cost to determine charge cost per tick").defineInRange("chargeCostMultiplier", 1, 1, 1000);
+		CHARGE_PER_RIBBON = builder.comment("Layers of charged sand each ribbon holds once formed").defineInRange("chargePerRibbon", 2, 1, 64);
+
+		SAND_PER_EFFORT = builder.comment("BEU of ribbon charge spent per unit of effort. A launch with one ribbon is 2 effort, a strike is 3").defineInRange("sandPerEffort", 0.01, 0.0, 10.0);
+
+		RIBBON_UPKEEP = builder.comment("Hydration each active ribbon (in reserve or allocated) costs per second. Dormant ribbons are free").defineInRange("ribbonUpkeep", 1, 0, 1000);
+
+		MAX_DEFLECT_SPEED = builder.comment("Projectiles at or above this speed (blocks per tick) always get past a ribbon field. A fully drawn arrow is about 3").defineInRange("maxDeflectSpeed", 4.0, 0.1, 100.0);
+
+		MAX_ABSORB = builder.comment("Most melee damage a ribbon field can soak from one hit, approached as ribbons are added").defineInRange("maxAbsorb", 8.0, 0.0, 1000.0);
+
+		FIZZLE_XP_SCALE = builder.comment("Mastery xp gap at which a head-on ribbon clash is most likely to fizzle only the weaker master's ribbon").defineInRange("fizzleXpScale", 20000, 1, 10000000);
+
+		FIZZLE_REFORM_TICKS = builder.comment("Ticks a fizzled ribbon takes to re-form").defineInRange("fizzleReformTicks", 60, 0, 6000);
 
 		STARTING_HYDRATION = builder.comment("Starting hydration a player has when they spawn into the world for the first time").defineInRange("startingHydration", 10000, 1, 100000);
 		MAX_HYDRATION = builder.comment("Max hydration a player can have").defineInRange("maxHydration", 10000, 1, 100000);
@@ -79,9 +97,17 @@ public class SandmasteryServerConfig implements ICosmereConfig
 	@Override
 	public void clearCache()
 	{
-		PROJECTILE_COOLDOWN.clearCache();
+		STRIKE_COOLDOWN.clearCache();
 		HYDRATION_COST_MULTIPLIER.clearCache();
-		CHARGE_COST_MULTIPLIER.clearCache();
+		CHARGE_PER_RIBBON.clearCache();
+		SAND_PER_EFFORT.clearCache();
+		RIBBON_UPKEEP.clearCache();
+		MAX_DEFLECT_SPEED.clearCache();
+		MAX_ABSORB.clearCache();
+		FIZZLE_XP_SCALE.clearCache();
+		FIZZLE_REFORM_TICKS.clearCache();
+		GIVE_QIDO_ON_FIRST_LOGIN.clearCache();
+		QIDO_MAX_FILL.clearCache();
 		STARTING_HYDRATION.clearCache();
 		MAX_HYDRATION.clearCache();
 		OVERMASTERY_DURATION.clearCache();

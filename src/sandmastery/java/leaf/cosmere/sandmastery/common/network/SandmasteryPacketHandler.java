@@ -7,10 +7,12 @@ package leaf.cosmere.sandmastery.common.network;
 import leaf.cosmere.common.network.BasePacketHandler;
 import leaf.cosmere.common.network.ICosmerePacket;
 import leaf.cosmere.sandmastery.common.Sandmastery;
+import leaf.cosmere.sandmastery.common.network.packets.AllocateRibbonsMessage;
 import leaf.cosmere.sandmastery.common.network.packets.DiemCheckpointsMessage;
 import leaf.cosmere.sandmastery.common.network.packets.OpenDiemTrialScreenMessage;
 import leaf.cosmere.sandmastery.common.network.packets.StartDiemTrialMessage;
 import leaf.cosmere.sandmastery.common.network.packets.SyncMasteryBindsMessage;
+import leaf.cosmere.sandmastery.common.network.packets.SyncRibbonsMessage;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class SandmasteryPacketHandler extends BasePacketHandler
@@ -27,6 +29,14 @@ public class SandmasteryPacketHandler extends BasePacketHandler
 		registrar.playToServer(
 				SyncMasteryBindsMessage.TYPE,
 				SyncMasteryBindsMessage.STREAM_CODEC,
+				ICosmerePacket::handle);
+		registrar.playToServer(
+				AllocateRibbonsMessage.TYPE,
+				AllocateRibbonsMessage.STREAM_CODEC,
+				ICosmerePacket::handle);
+		registrar.playToClient(
+				SyncRibbonsMessage.TYPE,
+				SyncRibbonsMessage.STREAM_CODEC,
 				ICosmerePacket::handle);
 		registrar.playToServer(
 				StartDiemTrialMessage.TYPE,

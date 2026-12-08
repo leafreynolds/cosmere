@@ -4,34 +4,47 @@
 
 package leaf.cosmere.sandmastery.common.capabilities;
 
-import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
+import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
 import leaf.cosmere.api.helpers.EffectsHelper;
 import leaf.cosmere.api.helpers.PlayerHelper;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.client.Keybindings;
 import leaf.cosmere.client.PowerKeyMappings;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.sandmastery.client.SandmasteryKeybindings;
-import leaf.cosmere.sandmastery.client.gui.SandmasterySpiritwebMenu;
+import leaf.cosmere.sandmastery.client.gui.SandmasteryRibbonScreen;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.config.SandmasteryConfigs;
+import leaf.cosmere.sandmastery.common.diem.DiemProgression;
 import leaf.cosmere.sandmastery.common.diem.DiemRank;
+import leaf.cosmere.sandmastery.common.diem.trial.DiemTrials;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
 import leaf.cosmere.sandmastery.common.manifestation.SandmasteryManifestation;
 import leaf.cosmere.sandmastery.common.network.packets.SyncMasteryBindsMessage;
+import leaf.cosmere.sandmastery.common.network.packets.SyncRibbonsMessage;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryAttributes;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryManifestations;
+import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryEffects;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
+import leaf.cosmere.sandmastery.common.registries.SandmasteryManifestations;
+import leaf.cosmere.sandmastery.common.utils.RibbonRules;
+import leaf.cosmere.sandmastery.common.utils.RibbonSand;
 import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -39,26 +52,28 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
 public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 {
+	public static final Taldain.Mastery[] POWERS = Taldain.Mastery.values();
+	//allocation target for ribbons in reserve, the ones that only guard
+	public static final int RESERVE = -1;
+
 	private CompoundTag sandmasteryTag = null;
 	private int hydrationLevel = SandmasteryConfigs.SERVER.STARTING_HYDRATION.get();
-	private int projectileCooldown = 0;
+	private int strikeCooldown = 0;
 	private int launchCooldown = 0;
 	private int launchesSinceLeftGround = 0;
-	private int numRibbonsInUse = 0;
-	// charge spent but not yet a whole layer, not saved so a relog forgives under one layer
-	//in InvestitureUnits
-	private long chargeDebt = 0;
-
 	private int hotkeyFlags = 0;
 
 	private int diemRank = DiemRank.UNTESTED;
@@ -66,85 +81,149 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	private long trialCooldownUntil = 0;
 	private boolean preDiemSave = false;
 
+	// ribbons: dormant ones are whatever is neither in reserve nor allocated
+	private int reserve = 0;
+	private final int[] allocated = new int[POWERS.length];
+	//in InvestitureUnits, the sand charge held by formed ribbons, dormant ones included
+	private long ribbonCharge = 0;
+
+	// live state, synced to watchers but not saved
+	private int inUseMask = 0;
+	private boolean boosting = false;
+	private final long[] actionTick = new long[POWERS.length];
+	private final Vec3[] actionTarget = new Vec3[POWERS.length];
+	//game time each fizzled ribbon re-forms at. Clients only know how many there are
+	private final List<Long> fizzledUntil = new ArrayList<>();
+	private boolean strikeLive = false;
+	private Vec3 strikeFrom = Vec3.ZERO;
+	private Vec3 strikeTip = Vec3.ZERO;
+
+	// fractions of a hydration point and of a tenth of a layer, waiting until they are whole
+	private double waterDebt = 0;
+	private long xpDebt = 0;
+	private boolean stateDirty = false;
+	private boolean statsDirty = false;
+
+	public SandmasterySpiritwebSubmodule()
+	{
+		Arrays.fill(actionTick, -1000L);
+		Arrays.fill(actionTarget, Vec3.ZERO);
+	}
+
 	public static SandmasterySpiritwebSubmodule get(ISpiritweb data)
 	{
 		return (SandmasterySpiritwebSubmodule) data.getSubmodule(Manifestations.ManifestationTypes.SANDMASTERY);
 	}
 
+	public static SandmasteryManifestation power(Taldain.Mastery mastery)
+	{
+		return SandmasteryManifestations.SANDMASTERY_POWERS.get(mastery).get();
+	}
+
 	@Override
 	public void tickClient(ISpiritweb spiritweb)
 	{
-		if (spiritweb.getSelectedManifestation() instanceof SandmasteryManifestation sandmasteryManifestation)
+		//every player's spiritweb ticks on the client, only ours reads the keyboard
+		if (spiritweb.getLiving() != Minecraft.getInstance().player)
 		{
-			final int isActivatedAndActive =
-					Keybindings.MANIFESTATION_USE_ACTIVE.isDown()
-					? 1
-					: 0;
-
-			final int elevateFlag =
-					PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_ELEVATE)
-					? SandmasteryConstants.ELEVATE_HOTKEY_FLAG
-					: 0;
-
-			final int launchFlag =
-					PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_LAUNCH)
-					? SandmasteryConstants.LAUNCH_HOTKEY_FLAG
-					: 0;
-
-			final int projectileFlag =
-					PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_PROJECTILE)
-					? SandmasteryConstants.PROJECTILE_HOTKEY_FLAG
-					: 0;
-
-			final int platformFlag =
-					PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_PLATFORM)
-					? SandmasteryConstants.PLATFORM_HOTKEY_FLAG
-					: 0;
-
-			int currentFlags = 0;
-			currentFlags = currentFlags + isActivatedAndActive;
-			currentFlags = currentFlags + elevateFlag;
-			currentFlags = currentFlags + launchFlag;
-			currentFlags = currentFlags + projectileFlag;
-			currentFlags = currentFlags + platformFlag;
-
-			if (hotkeyFlags != currentFlags)
-			{
-				sandmasteryTag.putInt(SandmasteryConstants.HOTKEY_TAG, currentFlags);
-				hotkeyFlags = currentFlags;
-				Sandmastery.packetHandler().sendToServer(new SyncMasteryBindsMessage(currentFlags));
-			}
+			return;
 		}
-		//if we are only tracking hotkeys when a sandmastery manifestation is selected
-		//then things turn off when not selecting one. Would that be correct behaviour?
-		//Todo more elegant way of checking if the user is wanting to use sandmastery?
-		else if (hotkeyFlags != 0)
+
+		int flags = 0;
+		if (spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.SANDMASTERY))
 		{
-			//don't create references unless needed
-			//final CompoundTag dataTag = spiritweb.getCompoundTag();
-			//reset flag
-			hotkeyFlags = 0;
-			//save
-			sandmasteryTag.putInt(SandmasteryConstants.HOTKEY_TAG, hotkeyFlags);
-			//update server
-			Sandmastery.packetHandler().sendToServer(new SyncMasteryBindsMessage(hotkeyFlags));
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_ELEVATE) ? SandmasteryConstants.ELEVATE_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_LAUNCH) ? SandmasteryConstants.LAUNCH_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_STRIKE) ? SandmasteryConstants.STRIKE_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_PLATFORM) ? SandmasteryConstants.PLATFORM_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_BOOST) ? SandmasteryConstants.BOOST_HOTKEY_FLAG : 0;
+		}
+
+		if (hotkeyFlags != flags)
+		{
+			hotkeyFlags = flags;
+			Sandmastery.packetHandler().sendToServer(new SyncMasteryBindsMessage(flags));
 		}
 	}
 
 	@Override
 	public void tickServer(ISpiritweb spiritweb)
 	{
-		//offload to tick 19 out of 20
-		if ((spiritweb.getLiving().tickCount - 1) % 20 != 0)
+		final LivingEntity living = spiritweb.getLiving();
+		final long now = living.level().getGameTime();
+		final int total = getTotalRibbons(living);
+		clampToTotal(total);
+
+		launchCooldown = Math.max(0, launchCooldown - 1);
+		strikeCooldown = Math.max(0, strikeCooldown - 1);
+		if (fizzledUntil.removeIf(reformsAt -> reformsAt <= now))
 		{
-			return;
+			stateDirty = true;
 		}
 
-		//let the spiritweb submodule check for dehydration and handle the effect
-		double percentage = (((double) this.getHydrationLevel()) / ((double) SandmasteryConfigs.SERVER.MAX_HYDRATION.get())) * 100;
-		if (percentage <= SandmasteryConfigs.SERVER.DEHYDRATION_THRESHOLD.get())
+		final boolean boost = isHotkeyDown(SandmasteryConstants.BOOST_HOTKEY_FLAG);
+		if (boost != boosting)
 		{
-			spiritweb.addEffect(EffectsHelper.getNewEffect(SandmasteryEffects.DEHYDRATED_EFFECT.get(), spiritweb.getLiving(), 1, 33));
+			boosting = boost;
+			stateDirty = true;
+		}
+
+		//which powers are working decides the booster split, so ask them all before any of them act
+		int mask = 0;
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			if (allocated[mastery.ordinal()] > 0 && power(mastery).isInUse(spiritweb, this, now))
+			{
+				mask |= 1 << mastery.ordinal();
+			}
+		}
+		if (mask != inUseMask)
+		{
+			inUseMask = mask;
+			stateDirty = true;
+		}
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			if (allocated[mastery.ordinal()] > 0)
+			{
+				power(mastery).tickRibbons(spiritweb, this, ribbonsFor(mastery), now);
+			}
+		}
+
+		if (getUsedRibbons() > 0 && living.tickCount % 4 == 0 && ribbonCharge < chargeCapacity(total))
+		{
+			final long drawn = RibbonSand.draw(living);
+			if (drawn > 0)
+			{
+				ribbonCharge = Math.min(chargeCapacity(total), ribbonCharge + drawn);
+				statsDirty = true;
+			}
+		}
+
+		//offload to tick 19 out of 20
+		if ((living.tickCount - 1) % 20 == 0)
+		{
+			final int upkeep = SandmasteryConfigs.SERVER.RIBBON_UPKEEP.get() * getUsedRibbons();
+			if (upkeep > 0)
+			{
+				adjustHydration(-upkeep, true, spiritweb);
+				statsDirty = true;
+			}
+
+			//let the spiritweb submodule check for dehydration and handle the effect
+			double percentage = (((double) this.getHydrationLevel()) / ((double) SandmasteryConfigs.SERVER.MAX_HYDRATION.get())) * 100;
+			if (percentage <= SandmasteryConfigs.SERVER.DEHYDRATION_THRESHOLD.get())
+			{
+				spiritweb.addEffect(EffectsHelper.getNewEffect(SandmasteryEffects.DEHYDRATED_EFFECT.get(), spiritweb.getLiving(), 1, 33));
+			}
+		}
+
+		//state changes go out at once, hydration and charge drift a few times a second
+		if (stateDirty || (statsDirty && living.tickCount % 10 == 0))
+		{
+			Sandmastery.packetHandler().sendToTrackingAndSelf(new SyncRibbonsMessage(living.getId(), writeRibbonSync()), living);
+			stateDirty = false;
+			statsDirty = false;
 		}
 	}
 
@@ -156,15 +235,44 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		sandmasteryTag = CompoundNBTHelper.getOrCreate(compoundTag, Sandmastery.MODID);
 		//unload the player specific fields
 		hydrationLevel = sandmasteryTag.getInt(SandmasteryConstants.HYDRATION_TAG);
-		projectileCooldown = sandmasteryTag.getInt(SandmasteryConstants.PROJECTILE_COOLDOWN_TAG);
+		strikeCooldown = sandmasteryTag.getInt(SandmasteryConstants.STRIKE_COOLDOWN_TAG);
 		launchCooldown = sandmasteryTag.getInt(SandmasteryConstants.LAUNCH_COOLDOWN_TAG);
 		launchesSinceLeftGround = sandmasteryTag.getInt(SandmasteryConstants.LAUNCHES_SINCE_FLOOR_TAG);
-		hotkeyFlags = sandmasteryTag.getInt(SandmasteryConstants.HOTKEY_TAG);
-		numRibbonsInUse = sandmasteryTag.getInt(SandmasteryConstants.RIBBONS_IN_USE_TAG);
 		preDiemSave = !sandmasteryTag.contains(SandmasteryConstants.DIEM_RANK_TAG);
 		diemRank = preDiemSave ? DiemRank.UNTESTED : sandmasteryTag.getInt(SandmasteryConstants.DIEM_RANK_TAG);
 		masteryXp = sandmasteryTag.getInt(SandmasteryConstants.MASTERY_XP_TAG);
 		trialCooldownUntil = sandmasteryTag.getLong(SandmasteryConstants.TRIAL_COOLDOWN_TAG);
+		ribbonCharge = sandmasteryTag.getLong(SandmasteryConstants.RIBBON_CHARGE_TAG);
+
+		if (sandmasteryTag.contains(SandmasteryConstants.RESERVE_TAG))
+		{
+			reserve = sandmasteryTag.getInt(SandmasteryConstants.RESERVE_TAG);
+			final CompoundTag allocations = sandmasteryTag.getCompound(SandmasteryConstants.ALLOCATED_TAG);
+			for (Taldain.Mastery mastery : POWERS)
+			{
+				allocated[mastery.ordinal()] = allocations.getInt(mastery.getName());
+			}
+		}
+		else
+		{
+			migrateModesToAllocations(spiritweb, compoundTag);
+		}
+	}
+
+	//before the ribbon rewrite each power's mode was its ribbon count, and strike was called projectile
+	private void migrateModesToAllocations(ISpiritweb spiritweb, CompoundTag spiritwebTag)
+	{
+		final CompoundTag modes = spiritwebTag.getCompound("manifestation_modes");
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			final String name = mastery == Taldain.Mastery.STRIKE ? "projectile" : mastery.getName();
+			allocated[mastery.ordinal()] = Math.max(0, modes.getInt(Sandmastery.MODID + ":" + name));
+			spiritweb.setMode(power(mastery), 0);
+		}
+		for (String oldKey : List.of("ribbons_in_use", "hotkeys", "projectile_cooldown"))
+		{
+			sandmasteryTag.remove(oldKey);
+		}
 	}
 
 	@Override
@@ -178,24 +286,91 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		}
 
 		sandmasteryTag.putInt(SandmasteryConstants.HYDRATION_TAG, hydrationLevel);
-		sandmasteryTag.putInt(SandmasteryConstants.PROJECTILE_COOLDOWN_TAG, projectileCooldown);
+		sandmasteryTag.putInt(SandmasteryConstants.STRIKE_COOLDOWN_TAG, strikeCooldown);
 		sandmasteryTag.putInt(SandmasteryConstants.LAUNCH_COOLDOWN_TAG, launchCooldown);
 		sandmasteryTag.putInt(SandmasteryConstants.LAUNCHES_SINCE_FLOOR_TAG, launchesSinceLeftGround);
-		sandmasteryTag.putInt(SandmasteryConstants.HOTKEY_TAG, hotkeyFlags);
-		sandmasteryTag.putInt(SandmasteryConstants.RIBBONS_IN_USE_TAG, numRibbonsInUse);
 		sandmasteryTag.putInt(SandmasteryConstants.DIEM_RANK_TAG, diemRank);
 		sandmasteryTag.putInt(SandmasteryConstants.MASTERY_XP_TAG, masteryXp);
 		sandmasteryTag.putLong(SandmasteryConstants.TRIAL_COOLDOWN_TAG, trialCooldownUntil);
+		sandmasteryTag.putInt(SandmasteryConstants.RESERVE_TAG, reserve);
+		sandmasteryTag.put(SandmasteryConstants.ALLOCATED_TAG, writeAllocations());
+		sandmasteryTag.putLong(SandmasteryConstants.RIBBON_CHARGE_TAG, ribbonCharge);
 
 		//this shouldn't be necessary, as the spiritweb tag should already have the reference
 		//but we are hunting a null ref, so maybe something gets unassigned somewhere
 		compoundTag.put(Sandmastery.MODID, sandmasteryTag);
 	}
 
+	private CompoundTag writeAllocations()
+	{
+		final CompoundTag allocations = new CompoundTag();
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			allocations.putInt(mastery.getName(), allocated[mastery.ordinal()]);
+		}
+		return allocations;
+	}
+
+	// what everyone watching this master needs to draw their ribbons, and the master's own HUD
+	public CompoundTag writeRibbonSync()
+	{
+		final CompoundTag tag = new CompoundTag();
+		tag.putInt("reserve", reserve);
+		tag.put("allocated", writeAllocations());
+		tag.putLong("charge", ribbonCharge);
+		tag.putInt("hydration", hydrationLevel);
+		tag.putInt("in_use", inUseMask);
+		tag.putBoolean("boosting", boosting);
+		tag.putInt("fizzled", fizzledUntil.size());
+		tag.putLongArray("action_tick", actionTick);
+		final CompoundTag targets = new CompoundTag();
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			final Vec3 target = actionTarget[mastery.ordinal()];
+			final CompoundTag pos = new CompoundTag();
+			pos.putDouble("x", target.x);
+			pos.putDouble("y", target.y);
+			pos.putDouble("z", target.z);
+			targets.put(mastery.getName(), pos);
+		}
+		tag.put("action_target", targets);
+		return tag;
+	}
+
+	public void readRibbonSync(CompoundTag tag)
+	{
+		reserve = tag.getInt("reserve");
+		final CompoundTag allocations = tag.getCompound("allocated");
+		final CompoundTag targets = tag.getCompound("action_target");
+		final long[] ticks = tag.getLongArray("action_tick");
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			final int i = mastery.ordinal();
+			allocated[i] = allocations.getInt(mastery.getName());
+			if (i < ticks.length)
+			{
+				actionTick[i] = ticks[i];
+			}
+			final CompoundTag pos = targets.getCompound(mastery.getName());
+			actionTarget[i] = new Vec3(pos.getDouble("x"), pos.getDouble("y"), pos.getDouble("z"));
+		}
+		ribbonCharge = tag.getLong("charge");
+		hydrationLevel = tag.getInt("hydration");
+		inUseMask = tag.getInt("in_use");
+		boosting = tag.getBoolean("boosting");
+		fizzledUntil.clear();
+		for (int i = 0; i < tag.getInt("fizzled"); i++)
+		{
+			fizzledUntil.add(Long.MAX_VALUE);
+		}
+	}
+
 	@Override
 	public void resetOnDeath(ISpiritweb spiritweb)
 	{
 		hydrationLevel = SandmasteryConfigs.SERVER.STARTING_HYDRATION.get();
+		//the sand in the ribbons falls when the master does
+		ribbonCharge = 0;
 	}
 
 	@Override
@@ -205,14 +380,297 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		// we could force it to turn off ribbons?
 	}
 
-//	@Override
-//	@OnlyIn(Dist.CLIENT)
-//	public void collectMenuInfo(List<String> m_infoText)
-//	{
-//		//todo Localization
-//		final String text = "Hydration: " + getHydrationLevel();
-//		m_infoText.add(text);
-//	}
+
+	public static int getTotalRibbons(LivingEntity living)
+	{
+		AttributeInstance ribbons = living.getAttribute(SandmasteryAttributes.RIBBONS.getHolder());
+		return ribbons == null ? 0 : Math.max(0, (int) ribbons.getValue());
+	}
+
+	//ribbons in reserve or allocated, the ones that cost water
+	public int getUsedRibbons()
+	{
+		int used = reserve;
+		for (int count : allocated)
+		{
+			used += count;
+		}
+		return used;
+	}
+
+	public int getReserve()
+	{
+		return reserve;
+	}
+
+	public int getAllocated(Taldain.Mastery mastery)
+	{
+		return allocated[mastery.ordinal()];
+	}
+
+	// target is a power's ordinal or RESERVE. Ribbons come from and go back to the dormant ones
+	public void allocate(int target, int delta, int total)
+	{
+		final int current = target == RESERVE ? reserve : allocated[target];
+		final int dormant = Math.max(0, total - getUsedRibbons());
+		final int next = Mth.clamp(current + delta, 0, current + dormant);
+		if (target == RESERVE)
+		{
+			reserve = next;
+		}
+		else
+		{
+			allocated[target] = next;
+		}
+		stateDirty = true;
+	}
+
+	//overmastery and lost ribbons take from the reserve first, then from the powers
+	private void clampToTotal(int total)
+	{
+		int over = getUsedRibbons() - total;
+		if (over <= 0)
+		{
+			return;
+		}
+		final int fromReserve = Math.min(over, reserve);
+		reserve -= fromReserve;
+		over -= fromReserve;
+		for (int i = allocated.length - 1; i >= 0 && over > 0; i--)
+		{
+			final int taken = Math.min(over, allocated[i]);
+			allocated[i] -= taken;
+			over -= taken;
+		}
+		stateDirty = true;
+	}
+
+	public boolean isInUse(Taldain.Mastery mastery)
+	{
+		return (inUseMask & (1 << mastery.ordinal())) != 0;
+	}
+
+	public boolean isBoosting()
+	{
+		return boosting;
+	}
+
+	public int getFizzled()
+	{
+		return fizzledUntil.size();
+	}
+
+	//allocated ribbons plus this power's booster share while it is in use
+	public int ribbonsFor(Taldain.Mastery mastery)
+	{
+		final int own = allocated[mastery.ordinal()];
+		if (!boosting || !isInUse(mastery))
+		{
+			return own;
+		}
+		final int pool = Math.max(0, reserve - fizzledUntil.size());
+		return own + RibbonRules.boostShare(pool, Integer.bitCount(inUseMask), mastery == mostRecentInUse());
+	}
+
+	@Nullable
+	private Taldain.Mastery mostRecentInUse()
+	{
+		Taldain.Mastery latest = null;
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			if (isInUse(mastery) && (latest == null || actionTick[mastery.ordinal()] > actionTick[latest.ordinal()]))
+			{
+				latest = mastery;
+			}
+		}
+		return latest;
+	}
+
+	//ribbons orbiting as the defensive field: the reserve, unless boosting into a power, and allocated ones whose power is idle
+	public int fieldCount()
+	{
+		int field = boosting && inUseMask != 0 ? 0 : reserve;
+		for (Taldain.Mastery mastery : POWERS)
+		{
+			if (!isInUse(mastery))
+			{
+				field += allocated[mastery.ordinal()];
+			}
+		}
+		return Math.max(0, field - fizzledUntil.size());
+	}
+
+	public static long chargeCapacity(int totalRibbons)
+	{
+		return (long) totalRibbons * SandmasteryConfigs.SERVER.CHARGE_PER_RIBBON.get() * SandCharge.UNITS_PER_LAYER;
+	}
+
+	public long getRibbonCharge()
+	{
+		return ribbonCharge;
+	}
+
+	public void setRibbonCharge(long ribbonCharge)
+	{
+		this.ribbonCharge = Math.max(0, ribbonCharge);
+		statsDirty = true;
+	}
+
+	// pays for an action out of the ribbons' charge; water follows the sand used. False if the ribbons are too dry
+	public boolean spend(ISpiritweb data, double effort)
+	{
+		final long cost = Math.round(effort * InvestitureUnits.fromBeu(SandmasteryConfigs.SERVER.SAND_PER_EFFORT.get()));
+		final LivingEntity living = data.getLiving();
+		if (cost > ribbonCharge)
+		{
+			if (living.tickCount % 10 == 0)
+			{
+				living.level().playSound(null, living.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 0.6F, 0.6F);
+			}
+			return false;
+		}
+		ribbonCharge -= cost;
+		statsDirty = true;
+
+		waterDebt += cost * SandmasteryConstants.CHARGE_PER_SAND_LAYER / (double) SandCharge.UNITS_PER_LAYER * SandmasteryConfigs.SERVER.HYDRATION_COST_MULTIPLIER.get();
+		final int water = (int) waterDebt;
+		waterDebt -= water;
+		if (water > 0)
+		{
+			adjustHydration(-water, true, data);
+		}
+
+		xpDebt += cost;
+		final int tenths = SandCharge.toLayerTenths(xpDebt);
+		if (tenths > 0)
+		{
+			xpDebt -= (long) tenths * SandCharge.UNITS_PER_LAYER / SandmasteryConstants.CHARGE_PER_SAND_LAYER;
+			DiemProgression.addPracticeXp(data, tenths);
+			if (living instanceof ServerPlayer serverPlayer)
+			{
+				DiemTrials.onSandSpent(serverPlayer, tenths);
+			}
+		}
+		return true;
+	}
+
+	// a ribbon knocked out by another master's: its sand falls and it re-forms after a while
+	public void fizzle(LivingEntity living, Vec3 at)
+	{
+		fizzledUntil.add(living.level().getGameTime() + SandmasteryConfigs.SERVER.FIZZLE_REFORM_TICKS.get());
+		ribbonCharge = Math.max(0, ribbonCharge - (long) SandmasteryConfigs.SERVER.CHARGE_PER_RIBBON.get() * SandCharge.UNITS_PER_LAYER);
+		if (living.level() instanceof ServerLevel level)
+		{
+			level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock().defaultBlockState()), at.x, at.y, at.z, 24, 0.3, 0.3, 0.3, 0.05);
+		}
+		stateDirty = true;
+	}
+
+	public long getActionTick(Taldain.Mastery mastery)
+	{
+		return actionTick[mastery.ordinal()];
+	}
+
+	public Vec3 getActionTarget(Taldain.Mastery mastery)
+	{
+		return actionTarget[mastery.ordinal()];
+	}
+
+	// a one-off action watchers should see, sent straight away
+	public void markAction(Taldain.Mastery mastery, long now, Vec3 target)
+	{
+		actionTick[mastery.ordinal()] = now;
+		actionTarget[mastery.ordinal()] = target;
+		stateDirty = true;
+	}
+
+	// a held power still working this tick: only orders the booster leftover, watchers follow the in use flag
+	public void touch(Taldain.Mastery mastery, long now)
+	{
+		actionTick[mastery.ordinal()] = now;
+	}
+
+
+	public boolean isStrikeLive()
+	{
+		return strikeLive;
+	}
+
+	public Vec3 getStrikeFrom()
+	{
+		return strikeFrom;
+	}
+
+	public Vec3 getStrikeTip()
+	{
+		return strikeTip;
+	}
+
+	public void startStrike(Vec3 from)
+	{
+		strikeLive = true;
+		strikeFrom = from;
+		strikeTip = from;
+	}
+
+	public void setStrikeTip(Vec3 tip)
+	{
+		strikeTip = tip;
+	}
+
+	//stopped short: the ribbon pulls back from where it was stopped
+	public void endStrike(long now, int extendTicks)
+	{
+		strikeLive = false;
+		markAction(Taldain.Mastery.STRIKE, now - extendTicks, strikeTip);
+	}
+
+
+	public boolean isHotkeyDown(int flag)
+	{
+		return (hotkeyFlags & flag) != 0;
+	}
+
+	public void updateFlags(int flags)
+	{
+		this.hotkeyFlags = flags;
+	}
+
+	public boolean strikeReady()
+	{
+		return strikeCooldown <= 0;
+	}
+
+	public void setStrikeCooldown(int cooldown)
+	{
+		strikeCooldown = cooldown;
+	}
+
+	public boolean launchReady()
+	{
+		return launchCooldown <= 0;
+	}
+
+	public void setLaunchCooldown(int cooldown)
+	{
+		launchCooldown = cooldown;
+	}
+
+	public void addLaunch()
+	{
+		launchesSinceLeftGround += 1;
+	}
+
+	public int getLaunches()
+	{
+		return launchesSinceLeftGround;
+	}
+
+	public void resetLaunches()
+	{
+		launchesSinceLeftGround = 0;
+	}
+
 
 	@Override
 	public void GiveStartingItem(Player player)
@@ -238,7 +696,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		{
 			if (spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.SANDMASTERY))
 			{
-				SpiritwebRegistry.getInstance().register(Manifestations.ManifestationTypes.SANDMASTERY, SandmasterySpiritwebMenu::new);
+				SpiritwebRegistry.getInstance().register(Manifestations.ManifestationTypes.SANDMASTERY, SandmasteryRibbonScreen::new);
 			}
 		});
 	}
@@ -265,7 +723,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		return preDiemSave;
 	}
 
-	// pre-Diem saves had random ribbons: back to untested with no ribbons, overmastery or ribbons in use
+	// pre-Diem saves had random ribbons: back to untested with no ribbons, overmastery, allocations or formed sand
 	public void resetForDiem(ISpiritweb spiritweb)
 	{
 		AttributeInstance ribbons = spiritweb.getLiving().getAttribute(SandmasteryAttributes.RIBBONS.getHolder());
@@ -279,7 +737,9 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		{
 			spiritweb.setMode(power.get(), 0);
 		}
-		numRibbonsInUse = 0;
+		reserve = 0;
+		Arrays.fill(allocated, 0);
+		ribbonCharge = 0;
 		diemRank = DiemRank.UNTESTED;
 		masteryXp = 0;
 		preDiemSave = false;
@@ -325,15 +785,6 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		return (int) total;
 	}
 
-	public long getChargeDebt()
-	{
-		return chargeDebt;
-	}
-
-	public void setChargeDebt(long chargeDebt)
-	{
-		this.chargeDebt = chargeDebt;
-	}
 
 	public int getHydrationLevel()
 	{
@@ -431,102 +882,5 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 				gainedRibbons,
 				AttributeModifier.Operation.ADD_VALUE
 		);
-	}
-
-	public void tickProjectileCooldown()
-	{
-		this.projectileCooldown -= this.projectileCooldown < 1 ? 0 : 1;
-	}
-
-	public void tickLaunchCooldown()
-	{
-		this.launchCooldown -= this.launchCooldown < 1 ? 0 : 1;
-	}
-
-	public void setProjectileCooldown(int cooldown)
-	{
-		this.projectileCooldown = cooldown;
-	}
-
-	public void setLaunchCooldown(int cooldown)
-	{
-		this.launchCooldown = cooldown;
-	}
-
-	public boolean projectileReady()
-	{
-		return this.projectileCooldown <= 0;
-	}
-
-	public boolean launchReady()
-	{
-		return this.launchCooldown <= 0;
-	}
-
-	public void addLaunch()
-	{
-		this.launchesSinceLeftGround += 1;
-	}
-
-	public int getLaunches()
-	{
-		return this.launchesSinceLeftGround;
-	}
-
-	public void resetLaunches()
-	{
-		this.launchesSinceLeftGround = 0;
-	}
-
-	public int requstRibbons(ISpiritweb data, SandmasteryManifestation manifestation, int requestedRibbons)
-	{
-		int change = 0;
-		int maxRibbons = (int) manifestation.getStrength(data, false);
-
-		if (numRibbonsInUse >= maxRibbons)
-		{
-			change = 0;
-			this.numRibbonsInUse = maxRibbons;
-		}
-		else
-		{
-			int changeAttempt = requestedRibbons;
-			if ((this.numRibbonsInUse + changeAttempt) <= maxRibbons)
-			{
-				change = changeAttempt;
-			}
-		}
-		this.numRibbonsInUse += change;
-		return change;
-	}
-
-	public int returnRibbons(ISpiritweb data, SandmasteryManifestation manifestation, int returnedRibbons)
-	{
-		int oldRibbons = this.numRibbonsInUse;
-		int newRibbons = Math.max(0, this.numRibbonsInUse - returnedRibbons);
-		this.numRibbonsInUse = newRibbons;
-		return oldRibbons - newRibbons;
-	}
-
-	public int getUsedRibbons()
-	{
-		return this.numRibbonsInUse;
-	}
-
-	public void setUsedRibbons(int ribbons)
-	{
-		this.numRibbonsInUse = ribbons;
-	}
-
-	public void debugRibbonUsage()
-	{
-		CosmereAPI.logger.info("Ribbons in use: " + numRibbonsInUse);
-	}
-
-	public void updateFlags(int flags)
-	{
-		this.hotkeyFlags = flags;
-		//update the tag value for later serialization.
-		this.sandmasteryTag.putInt("hotkeys", hotkeyFlags);
 	}
 }

@@ -141,7 +141,18 @@ public class SandmasteryEngLangGen extends LanguageProvider
 	{
 		add("gui.sandmastery.sand_pouch.taking_black", "Black");
 		add("gui.sandmastery.sand_pouch.taking_white", "White");
-		add("gui.sandmastery.ribbons_free", "Ribbons free: %s");
+		add("gui.sandmastery.ribbons", "Ribbons");
+		add("gui.sandmastery.in_reserve", "In Reserve");
+		add("gui.sandmastery.dormant", "Dormant: %s");
+		add("gui.sandmastery.ribbon_charge", "Sand");
+		add("gui.sandmastery.hydration", "Water");
+		add("gui.sandmastery.booster_hint", "Hold %s to pull your reserve into the powers you are using");
+		add("gui.sandmastery.allocate_hint", "Left click adds a dormant ribbon, right click returns one. Shift moves 5");
+		add("gui.sandmastery.banner.elevate", "Elevate");
+		add("gui.sandmastery.banner.platform", "Platform");
+		add("gui.sandmastery.banner.launch", "Launch");
+		add("gui.sandmastery.banner.strike", "Strike");
+		add("gui.sandmastery.banner.cushion", "Cushion");
 
 		add(DiemRank.ACOLENT.getTranslationKey(), "Acolent");
 		add(DiemRank.UNDERFEN.getTranslationKey(), "Underfen");
@@ -286,8 +297,9 @@ public class SandmasteryEngLangGen extends LanguageProvider
 		//KeyBindings
 		add(KEY_SANDMASTERY_LAUNCH, "Use Launch Mastery");
 		add(KEY_SANDMASTERY_ELEVATE, "Use Elevate Mastery");
-		add(KEY_SANDMASTERY_PROJECTILE, "Use Projectile Mastery");
+		add(KEY_SANDMASTERY_STRIKE, "Use Strike Mastery");
 		add(KEY_SANDMASTERY_PLATFORM, "Use Platform Mastery");
+		add(KEY_SANDMASTERY_BOOST, "Boost Sand Mastery");
 	}
 
 	private void addStats()

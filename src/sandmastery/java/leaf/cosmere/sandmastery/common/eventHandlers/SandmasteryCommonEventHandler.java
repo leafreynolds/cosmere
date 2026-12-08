@@ -4,6 +4,14 @@
 
 package leaf.cosmere.sandmastery.common.eventHandlers;
 
+import leaf.cosmere.sandmastery.common.utils.RibbonRules;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.sandmastery.common.Sandmastery;
@@ -130,6 +138,60 @@ public class SandmasteryCommonEventHandler
 			{
 				sb.adjustHydration(hydration.amount());
 			}
+		});
+	}
+
+	// the defensive field: ribbons orbiting the master knock projectiles away
+	@SubscribeEvent
+	public static void onProjectileImpact(ProjectileImpactEvent event)
+	{
+		final Projectile projectile = event.getProjectile();
+		if (projectile.level().isClientSide
+				|| !(event.getRayTraceResult() instanceof EntityHitResult hit)
+				|| !(hit.getEntity() instanceof LivingEntity target)
+				|| projectile.getOwner() == target)
+		{
+			return;
+		}
+		SpiritwebCapability.get(target).ifPresent(spiritweb ->
+		{
+			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(spiritweb);
+			final double chance = RibbonRules.deflectChance(submodule.fieldCount(), projectile.getDeltaMovement().length(), SandmasteryConfigs.SERVER.MAX_DEFLECT_SPEED.get());
+			if (chance <= 0 || target.getRandom().nextDouble() >= chance || !submodule.spend(spiritweb, 1))
+			{
+				return;
+			}
+			event.setCanceled(true);
+			projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-0.3));
+			projectile.hurtMarked = true;
+		});
+	}
+
+	// the defensive field soaks melee hits, less of the harder ones, and shoves the attacker back
+	@SubscribeEvent
+	public static void onIncomingDamage(LivingIncomingDamageEvent event)
+	{
+		final LivingEntity target = event.getEntity();
+		final DamageSource source = event.getSource();
+		if (target.level().isClientSide
+				|| !(source.getDirectEntity() instanceof LivingEntity attacker)
+				|| source.getEntity() != attacker
+				|| attacker == target
+				|| source.is(DamageTypeTags.IS_PROJECTILE))
+		{
+			return;
+		}
+		SpiritwebCapability.get(target).ifPresent(spiritweb ->
+		{
+			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(spiritweb);
+			final int field = submodule.fieldCount();
+			final float absorbed = RibbonRules.meleeAbsorbed(event.getAmount(), field, SandmasteryConfigs.SERVER.MAX_ABSORB.get());
+			if (absorbed <= 0 || !submodule.spend(spiritweb, absorbed * 0.5))
+			{
+				return;
+			}
+			event.setAmount(event.getAmount() - absorbed);
+			attacker.knockback(0.2 * Math.sqrt(field), target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
 		});
 	}
 }
