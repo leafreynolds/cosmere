@@ -46,6 +46,7 @@ public final class RibbonRenderer
 	private static final ResourceLocation SAND = Sandmastery.rl("textures/block/glowing_sand.png");
 	private static final RenderType RIBBON = RenderType.entityTranslucent(SAND);
 	private static final int POINTS = 16;
+	private static final Vec3 UP = new Vec3(0, 1, 0);
 	private static final double RENDER_RANGE = 64;
 	//group a rope is shaped by: a power's ordinal, or the orbiting field
 	private static final int FIELD = -1;
@@ -79,8 +80,8 @@ public final class RibbonRenderer
 		poseStack.pushPose();
 		poseStack.translate(-cam.x, -cam.y, -cam.z);
 		final MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-		final VertexConsumer consumer = buffers.getBuffer(RIBBON);
 		final Matrix4f pose = poseStack.last().pose();
+		final List<Drawn> drawn = new ArrayList<>();
 
 		final Set<Integer> seen = new HashSet<>();
 		for (Player player : level.players())
@@ -103,13 +104,22 @@ public final class RibbonRenderer
 				final int light = mc.getEntityRenderDispatcher().getPackedLightCoords(player, partial);
 				for (Rope rope : ropes.values())
 				{
-					draw(consumer, pose, rope.points, cam, ours, light);
+					drawn.add(new Drawn(rope.points, ours, light));
 					shedDust(level, rope.points[POINTS - 1]);
 				}
 			});
 		}
 
-		buffers.endBatch(RIBBON);
+		//pale sand first, then the pearl sheen over the same strips, each as one batch
+		for (RenderType type : List.of(RIBBON, PearlRenderType.RIBBON_PEARL))
+		{
+			final VertexConsumer consumer = buffers.getBuffer(type);
+			for (Drawn ribbon : drawn)
+			{
+				draw(consumer, pose, ribbon.points(), cam, ribbon.skipNearEye(), ribbon.light(), type == PearlRenderType.RIBBON_PEARL ? time : Double.NaN);
+			}
+			buffers.endBatch(type);
+		}
 		poseStack.popPose();
 		ROPES.keySet().retainAll(seen);
 	}
@@ -121,6 +131,10 @@ public final class RibbonRenderer
 		{
 			ROPES.clear();
 		}
+	}
+
+	private record Drawn(Vec3[] points, boolean skipNearEye, int light)
+	{
 	}
 
 	private record Target(Vec3[] curve, int group)
@@ -307,13 +321,18 @@ public final class RibbonRenderer
 		return ropes;
 	}
 
-	private static void draw(VertexConsumer consumer, Matrix4f pose, Vec3[] rope, Vec3 cam, boolean skipNearEye, int light)
+	//time is NaN for the plain sand pass, which is lit evenly. Only the sheen pass reads the twist
+	private static void draw(VertexConsumer consumer, Matrix4f pose, Vec3[] rope, Vec3 cam, boolean skipNearEye, int light, double time)
 	{
 		//one width vector per point, along the rope's direction there, so neighbouring segments meet at their joints
 		final Vec3[] sides = new Vec3[POINTS];
+		final Vec3[] normals = new Vec3[POINTS];
 		for (int i = 0; i < POINTS; i++)
 		{
-			sides[i] = side(rope[Math.max(0, i - 1)], rope[Math.min(POINTS - 1, i + 1)], rope[i], cam, width(i));
+			final Vec3 before = rope[Math.max(0, i - 1)];
+			final Vec3 after = rope[Math.min(POINTS - 1, i + 1)];
+			sides[i] = side(before, after, rope[i], cam, width(i));
+			normals[i] = Double.isNaN(time) ? UP : twistNormal(after.subtract(before), i / (double) (POINTS - 1), time);
 		}
 		for (int i = 0; i < POINTS - 1; i++)
 		{
@@ -325,11 +344,25 @@ public final class RibbonRenderer
 			}
 			final float vA = i / (float) (POINTS - 1);
 			final float vB = (i + 1) / (float) (POINTS - 1);
-			vertex(consumer, pose, a.add(sides[i]), 0, vA, alpha(i), light);
-			vertex(consumer, pose, a.subtract(sides[i]), 1, vA, alpha(i), light);
-			vertex(consumer, pose, b.subtract(sides[i + 1]), 1, vB, alpha(i + 1), light);
-			vertex(consumer, pose, b.add(sides[i + 1]), 0, vB, alpha(i + 1), light);
+			vertex(consumer, pose, a.add(sides[i]), 0, vA, normals[i], alpha(i), light);
+			vertex(consumer, pose, a.subtract(sides[i]), 1, vA, normals[i], alpha(i), light);
+			vertex(consumer, pose, b.subtract(sides[i + 1]), 1, vB, normals[i + 1], alpha(i + 1), light);
+			vertex(consumer, pose, b.add(sides[i + 1]), 0, vB, normals[i + 1], alpha(i + 1), light);
 		}
+	}
+
+	//the strip always turns to face the camera, so the sheen reads off a flat ribbon twisting along its length instead
+	private static Vec3 twistNormal(Vec3 tangent, double along, double time)
+	{
+		if (tangent.lengthSqr() < 1.0e-8)
+		{
+			return new Vec3(0, 1, 0);
+		}
+		final Vec3 forward = tangent.normalize();
+		final Vec3 across = Math.abs(forward.y) > 0.95 ? forward.cross(new Vec3(1, 0, 0)).normalize() : forward.cross(new Vec3(0, 1, 0)).normalize();
+		final Vec3 flat = across.cross(forward);
+		final double twist = along * Math.PI * 1.5 + time * 0.05;
+		return flat.scale(Math.cos(twist)).add(across.scale(Math.sin(twist)));
 	}
 
 	//faces the camera, so the flat ribbon always shows its width
@@ -349,14 +382,14 @@ public final class RibbonRenderer
 		return (int) (235 * (1 - 0.8 * i / (POINTS - 1)));
 	}
 
-	private static void vertex(VertexConsumer consumer, Matrix4f pose, Vec3 at, float u, float v, int alpha, int light)
+	private static void vertex(VertexConsumer consumer, Matrix4f pose, Vec3 at, float u, float v, Vec3 normal, int alpha, int light)
 	{
 		consumer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
-				.setColor(255, 250, 235, alpha)
+				.setColor(245, 242, 238, alpha)
 				.setUv(u, v)
 				.setOverlay(OverlayTexture.NO_OVERLAY)
 				.setLight(light)
-				.setNormal(0, 1, 0);
+				.setNormal((float) normal.x, (float) normal.y, (float) normal.z);
 	}
 
 	private static void shedDust(ClientLevel level, Vec3 tip)

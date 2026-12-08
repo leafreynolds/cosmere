@@ -23,6 +23,13 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.renderer.ShaderInstance;
+import leaf.cosmere.sandmastery.client.render.PearlModels;
+import leaf.cosmere.sandmastery.client.render.PearlRenderType;
+import leaf.cosmere.sandmastery.client.render.PearlSandRenderer;
+import java.io.IOException;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -82,6 +89,21 @@ public class SandmasteryModClientEvents
 		event.registerEntityRenderer(SandmasteryEntityTypes.DIEM_TARGET.get(), DiemTargetRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.DIEM_CHECKPOINT_BE.get(), DiemCheckpointRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.DIEM_STONE_BE.get(), DiemStoneRenderer::new);
+		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.TEMPORARY_SAND_BE.get(), PearlSandRenderer::new);
+		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.GLOWING_SAND_BE.get(), PearlSandRenderer::new);
+		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.SAND_JAR_BE.get(), PearlSandRenderer::new);
+	}
+
+	@SubscribeEvent
+	public static void addPearlToItems(ModelEvent.ModifyBakingResult event)
+	{
+		PearlModels.wrapItemModels(event);
+	}
+
+	@SubscribeEvent
+	public static void registerShaders(RegisterShadersEvent event) throws IOException
+	{
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), Sandmastery.rl("rendertype_pearl"), DefaultVertexFormat.NEW_ENTITY), PearlRenderType::setShader);
 	}
 
 	// models that no block uses directly, so they aren't loaded unless asked for

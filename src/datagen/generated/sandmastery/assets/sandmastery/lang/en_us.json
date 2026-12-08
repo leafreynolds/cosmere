@@ -158,7 +158,7 @@
   "diem_trial.sandmastery.rings_undermastrell": "High Rings",
   "diem_trial.sandmastery.rings_undermastrell.description": "Pass through each small ring in order, high above the Diem.",
   "entity.sandmastery.diem_target": "Diem Target",
-  "gui.sandmastery.allocate_hint": "Left click adds a dormant ribbon, right click returns one. Shift moves 5",
+  "gui.sandmastery.allocate_hint": "Left click adds a dormant ribbon, right click returns one. Hold to keep going, Shift moves 5",
   "gui.sandmastery.banner.cushion": "Cushion",
   "gui.sandmastery.banner.elevate": "Elevate",
   "gui.sandmastery.banner.launch": "Launch",

@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import org.lwjgl.glfw.GLFW;
 
 //ribbons as banners hanging from a rod: one for the reserve, one per power, each a segment longer per ribbon on it
 public class SandmasteryRibbonScreen extends CosmereScreen
@@ -28,6 +29,15 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 	private static final int TAIL_HEIGHT = 6;
 	private static final int ROD_COLOUR = 0xFF7A5C3A;
 	private static final int TEXT_COLOUR = 0xFFFFFFFF;
+	//holding a click repeats it: a pause first, then faster the longer it's held
+	private static final long HOLD_DELAY_MS = 350;
+	private static final long FIRST_REPEAT_MS = 120;
+	private static final long FASTEST_REPEAT_MS = 40;
+
+	private int heldBanner = -1;
+	private int heldButton;
+	private int repeats;
+	private long nextRepeatAt;
 
 	public SandmasteryRibbonScreen()
 	{
@@ -70,6 +80,7 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 		{
 			final SandmasterySpiritwebSubmodule ribbons = SandmasterySpiritwebSubmodule.get(spiritweb);
 			final int total = SandmasterySpiritwebSubmodule.getTotalRibbons(player);
+			repeatHeldClick(ribbons, mouseX, mouseY);
 
 			graphics.fill(bannerLeft(0) - 8, ROD_Y - 4, bannerLeft(bannerCount() - 1) + BANNER_WIDTH + 8, ROD_Y, ROD_COLOUR);
 			for (int banner = 0; banner < bannerCount(); banner++)
@@ -166,10 +177,49 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 			return false;
 		}
 		final SandmasterySpiritwebSubmodule ribbons = SpiritwebCapability.get(player).map(SandmasterySpiritwebSubmodule::get).orElse(null);
-		if (ribbons == null)
+		final int banner = ribbons == null ? -1 : bannerAt(ribbons, mouseX, mouseY);
+		if (banner < 0)
 		{
 			return false;
 		}
+		allocate(banner, button);
+		heldBanner = banner;
+		heldButton = button;
+		repeats = 0;
+		nextRepeatAt = Util.getMillis() + HOLD_DELAY_MS;
+		return true;
+	}
+
+	//the spiritweb menu passes clicks on but not releases, so the button is checked directly
+	private void repeatHeldClick(SandmasterySpiritwebSubmodule ribbons, int mouseX, int mouseY)
+	{
+		if (heldBanner < 0)
+		{
+			return;
+		}
+		final boolean stillHeld = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), heldButton) == GLFW.GLFW_PRESS;
+		if (!stillHeld || bannerAt(ribbons, mouseX, mouseY) != heldBanner)
+		{
+			heldBanner = -1;
+			return;
+		}
+		final long now = Util.getMillis();
+		if (now >= nextRepeatAt)
+		{
+			allocate(heldBanner, heldButton);
+			repeats++;
+			nextRepeatAt = now + Math.max(FASTEST_REPEAT_MS, FIRST_REPEAT_MS - repeats * 10L);
+		}
+	}
+
+	private static void allocate(int banner, int button)
+	{
+		final int step = hasShiftDown() ? 5 : 1;
+		Sandmastery.packetHandler().sendToServer(new AllocateRibbonsMessage(target(banner), button == 0 ? step : -step));
+	}
+
+	private int bannerAt(SandmasterySpiritwebSubmodule ribbons, double mouseX, double mouseY)
+	{
 		for (int banner = 0; banner < bannerCount(); banner++)
 		{
 			final int left = bannerLeft(banner);
@@ -177,12 +227,10 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 			final int count = mastery == null ? ribbons.getReserve() : ribbons.getAllocated(mastery);
 			if (mouseX >= left && mouseX < left + BANNER_WIDTH && mouseY >= ROD_Y && mouseY < bannerBottom(count))
 			{
-				final int step = hasShiftDown() ? 5 : 1;
-				Sandmastery.packetHandler().sendToServer(new AllocateRibbonsMessage(target(banner), button == 0 ? step : -step));
-				return true;
+				return banner;
 			}
 		}
-		return false;
+		return -1;
 	}
 
 	private static int colour(Taldain.Mastery mastery)

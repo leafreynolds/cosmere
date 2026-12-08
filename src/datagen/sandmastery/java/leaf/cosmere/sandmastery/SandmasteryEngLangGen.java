@@ -147,7 +147,7 @@ public class SandmasteryEngLangGen extends LanguageProvider
 		add("gui.sandmastery.ribbon_charge", "Sand");
 		add("gui.sandmastery.hydration", "Water");
 		add("gui.sandmastery.booster_hint", "Hold %s to pull your reserve into the powers you are using");
-		add("gui.sandmastery.allocate_hint", "Left click adds a dormant ribbon, right click returns one. Shift moves 5");
+		add("gui.sandmastery.allocate_hint", "Left click adds a dormant ribbon, right click returns one. Hold to keep going, Shift moves 5");
 		add("gui.sandmastery.banner.elevate", "Elevate");
 		add("gui.sandmastery.banner.platform", "Platform");
 		add("gui.sandmastery.banner.launch", "Launch");
