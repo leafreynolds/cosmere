@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:mul",
+    "argument1": 0.125,
+    "argument2": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "sandmastery:dunes",
+        "noise": "sandmastery:dunes",
+        "base_y": 70,
+        "max_height": 56,
+        "scale": 380,
+        "ridge_wavelength": 298,
+        "flat_ratio": 0.32,
+        "wind_angle": 30,
+        "waviness": 0.5
+      }
+    }
+  },
+  "argument2": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -64,
+    "to_y": 320,
+    "from_value": 8,
+    "to_value": -40
+  }
+}

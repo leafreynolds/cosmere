@@ -57,6 +57,8 @@ public class Sandmastery implements IModModule
 		SandmasteryCreativeTabs.CREATIVE_TABS.register(modBus);
 		SandmasteryDataComponents.DATA_COMPONENTS.register(modBus);
 		SandmasteryPoiTypes.POI_TYPES.register(modBus);
+		SandmasteryDimensions.DENSITY_FUNCTION_TYPES.register(modBus);
+		SandmasteryDimensions.FEATURES.register(modBus);
 
 		SandmasteryTrialAPI.setRegistry(SandmasteryTrials.TRIALS.makeRegistry(builder -> builder.sync(true)));
 		SandmasteryTrials.TRIALS.register(modBus);

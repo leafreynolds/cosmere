@@ -1,5 +1,6 @@
 {
   "values": [
-    "minecraft:desert"
+    "minecraft:desert",
+    "sandmastery:dayside_biome"
   ]
 }
