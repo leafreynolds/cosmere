@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 public class AviarCreativeTabs
 {
@@ -27,6 +27,7 @@ public class AviarCreativeTabs
 									.displayItems((displayParameters, output) ->
 									{
 										CreativeTabDeferredRegister.addToDisplay(AviarItems.ITEMS, output);
+										CreativeTabDeferredRegister.addToDisplay(AviarBlocks.BLOCKS, output);
 										//AviarItems.METAL_VIAL.get().addFilled(output);
 										//CreativeTabDeferredRegister.addToDisplay(AllomancyBlocks.BLOCKS, output);
 									})

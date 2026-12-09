@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "W": {
+      "item": "minecraft:crimson_slab"
+    }
+  },
+  "pattern": [
+    "SSS",
+    " S ",
+    " W "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aviar:crimson_aviar_perch"
+  }
+}

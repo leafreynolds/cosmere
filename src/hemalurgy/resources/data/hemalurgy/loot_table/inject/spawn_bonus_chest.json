@@ -1,0 +1,28 @@
+{
+  "__comment": "This table is injected as its own pool into minecraft:chests/spawn_bonus_chest",
+  "pools": [
+    {
+      "name": "main",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hemalurgy:steel_spike",
+          "functions": [
+            {
+              "function": "cosmere:randomise_metaltype"
+            },
+            {
+              "function": "hemalurgy:invest_spike"
+            }
+          ],
+          "weight": 50
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 50
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "category": "cosmere:aviar",
+  "icon": "aviar:oak_aviar_perch",
+  "name": "Caring For Aviar",
+  "pages": [
+    {
+      "type": "text",
+      "text": "A bonded Aviar is hardier than it looks. A blow that would kill a common bird only knocks it out, and it lies still until it wakes.$(br)$(br)Feed it seeds to help it recover, or carry it and it will come round in time. Only its owner can wake it or lift it. A sleeping Aviar grants no bond.",
+      "title": "Knocked Out"
+    },
+    {
+      "type": "text",
+      "text": "Aviar are well trained. They never hop onto your shoulder by itself. Sneak and use it with an empty main hand to lift it, and sneak and use a block with an empty main hand to set it down there.$(br)$(br)Once carried it holds on through falls, water and blows, and only lets go when you sleep or take to the air.",
+      "title": "On the Shoulder"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aviar:oak_aviar_perch",
+      "text": "A perch holds one bird safe from harm. Sneak and use it with an empty main hand to perch the bird on your shoulder, and again to take it back. A perched bird heals, wakes faster and still grants its bond nearby."
+    },
+    {
+      "type": "text",
+      "text": "The last perch a bird sat on becomes its home. Any wood will do.$(br)$(br)A knocked out bird returns to it when its owner is far away or logs off, if teleporting home is enabled in the config.$(br)$(br)Breaking a perch, however it happens, sets its bird down where the perch stood, unharmed.",
+      "title": "A Place to Return"
+    }
+  ],
+  "priority": false,
+  "read_by_default": false,
+  "secret": false,
+  "sortnum": 4
+}
