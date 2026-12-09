@@ -7,6 +7,10 @@ import leaf.cosmere.sandmastery.common.network.packets.DiemCheckpointsMessage;
 import leaf.cosmere.sandmastery.common.network.packets.OpenDiemTrialScreenMessage;
 import leaf.cosmere.sandmastery.common.network.packets.StartDiemTrialMessage;
 import leaf.cosmere.sandmastery.common.network.packets.SyncMasteryBindsMessage;
+import leaf.cosmere.sandmastery.common.network.packets.AllocateRibbonsMessage;
+import leaf.cosmere.sandmastery.common.network.packets.SyncRibbonsMessage;
+import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -35,6 +39,11 @@ public class SandmasteryPacketGameTests
 				new OpenDiemTrialScreenMessage.Entry(trial, 120, false, Optional.of(Component.literal("needs more ribbons"))))));
 		PacketTestHelper.assertRoundTrips(helper, StartDiemTrialMessage.STREAM_CODEC, new StartDiemTrialMessage(trial, stone, true));
 		PacketTestHelper.assertRoundTrips(helper, SyncMasteryBindsMessage.STREAM_CODEC, new SyncMasteryBindsMessage(6));
+		PacketTestHelper.assertRoundTrips(helper, AllocateRibbonsMessage.STREAM_CODEC, new AllocateRibbonsMessage(SandmasterySpiritwebSubmodule.RESERVE, -5));
+		CompoundTag ribbons = new CompoundTag();
+		ribbons.putInt("reserve", 3);
+		ribbons.putLongArray("action_tick", new long[]{1, 2, 3, 4, 5});
+		PacketTestHelper.assertRoundTrips(helper, SyncRibbonsMessage.STREAM_CODEC, new SyncRibbonsMessage(42, ribbons));
 		helper.succeed();
 	}
 }

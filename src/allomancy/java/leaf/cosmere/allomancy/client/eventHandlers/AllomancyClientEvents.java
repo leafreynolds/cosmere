@@ -4,55 +4,36 @@
 
 package leaf.cosmere.allomancy.client.eventHandlers;
 
+import leaf.cosmere.allomancy.client.mists.MistSound;
 import leaf.cosmere.allomancy.common.Allomancy;
-import leaf.cosmere.allomancy.common.capabilities.world.IScadrial;
-import leaf.cosmere.allomancy.common.capabilities.world.ScadrialCapability;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyTin;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
-
-import java.util.Optional;
+import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
+import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 
 @EventBusSubscriber(modid = Allomancy.MODID, value = Dist.CLIENT)
 public class AllomancyClientEvents
 {
 	@SubscribeEvent
-	public static void onRenderFog(ViewportEvent.RenderFog event)
-	{
-		final Minecraft mc = Minecraft.getInstance();
-		Player player = mc.player;
-		Level level = mc.level;
-
-		//check dimension -
-		if (player == null || event.getCamera().getFluidInCamera() != FogType.NONE)
-		{
-			return;
-		}
-
-		//check capability - get() is dimension-checked, so this is empty off-Scadrial
-		final Optional<IScadrial> cap = ScadrialCapability.get(level);
-
-		if (cap.isEmpty())
-		{
-			return;
-		}
-
-		//must exist
-		ScadrialCapability scadrial = (ScadrialCapability) cap.get();
-
-		scadrial.tickFog(event, player);
-	}
-
-	@SubscribeEvent
 	public static void onPlaySoundEvent(PlaySoundEvent event)
 	{
 		AllomancyTin.onSound(event);
+		MistSound.onPlaySound(event);
+	}
+
+	//sound thread, after source start
+	@SubscribeEvent
+	public static void onPlaySoundSource(PlaySoundSourceEvent event)
+	{
+		MistSound.onSourceStarted(event.getSound(), event.getChannel());
+	}
+
+	@SubscribeEvent
+	public static void onPlayStreamingSource(PlayStreamingSourceEvent event)
+	{
+		MistSound.onSourceStarted(event.getSound(), event.getChannel());
 	}
 }

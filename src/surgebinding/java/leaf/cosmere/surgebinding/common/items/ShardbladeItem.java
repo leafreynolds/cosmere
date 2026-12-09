@@ -1,5 +1,5 @@
 /*
- * File updated ~ 6 - 2 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.items;
@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,7 +37,12 @@ public class ShardbladeItem extends SwordItem implements IRadiantShardItem, IBon
 
 	public ShardbladeItem(Tier tier, int attackDamageIn, float attackSpeedIn, Properties builderIn)
 	{
-		super(tier, builderIn.attributes(SwordItem.createAttributes(tier, attackDamageIn, attackSpeedIn)));
+		this(tier, attackDamageIn, attackSpeedIn, builderIn, SwordItem.createAttributes(tier, attackDamageIn, attackSpeedIn));
+	}
+
+	protected ShardbladeItem(Tier tier, int attackDamageIn, float attackSpeedIn, Properties builderIn, ItemAttributeModifiers modifiers)
+	{
+		super(tier, builderIn.attributes(modifiers));
 		this.attackDamage = attackDamageIn + tier.getAttackDamageBonus();
 		this.attackSpeedIn = attackSpeedIn;
 	}

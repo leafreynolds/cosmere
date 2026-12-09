@@ -1,5 +1,10 @@
 package leaf.cosmere.sandmastery;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import leaf.cosmere.sandmastery.common.Sandmastery;
+import leaf.cosmere.common.datamaps.CosmereDataMaps;
+import leaf.cosmere.api.investiture.Planet;
 import leaf.cosmere.sandmastery.common.datamaps.HydrationProperties;
 import leaf.cosmere.sandmastery.common.datamaps.SandmasteryDataMaps;
 import net.minecraft.core.HolderLookup;
@@ -24,6 +29,8 @@ public class SandmasteryDataMapGen extends DataMapProvider
 	{
 		builder(SandmasteryDataMaps.HYDRATION)
 				.add(BuiltInRegistries.ITEM.wrapAsHolder(Items.POTION), new HydrationProperties(1000), false);
+		builder(CosmereDataMaps.DIMENSION_PLANET)
+				.add(ResourceKey.create(Registries.DIMENSION_TYPE, Sandmastery.rl("dayside_type")), Planet.TALDAIN, false);
 		// allomancy:metal_vial to be added (by ResourceLocation, so allomancy stays optional) once its amount is decided
 	}
 }

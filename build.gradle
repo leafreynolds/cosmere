@@ -118,6 +118,11 @@ sourceSets {
 		compileClasspath += runMain.compileClasspath
 		runtimeClasspath += runMain.runtimeClasspath
 	}
+	//client run only, fml finds mods on the jvm classpath so dev mods need their own source set
+	clientRun {
+		compileClasspath += runMain.compileClasspath
+		runtimeClasspath += runMain.runtimeClasspath
+	}
 }
 
 //Add all extra source sets that the main sourceSet should have
@@ -375,6 +380,7 @@ neoForge {
 		}
 		client {
 			client()
+			sourceSet = sourceSets.clientRun
 			systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
 			if (project.hasProperty('mc_uuid')) {
 				programArguments.addAll '--uuid', project.getProperty('mc_uuid')

@@ -1,5 +1,5 @@
 /*
- * File updated ~ 20 - 11 - 2024 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.hemalurgy.common.items;
@@ -7,12 +7,17 @@ package leaf.cosmere.hemalurgy.common.items;
 import com.google.common.collect.Multimap;
 import leaf.cosmere.api.*;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
+import leaf.cosmere.api.investiture.IInvestitureStore;
+import leaf.cosmere.api.investiture.InvestitureKey;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.text.TextHelper;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
-import leaf.cosmere.common.charge.IChargeable;
 import leaf.cosmere.common.datamaps.SpikeProperties;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
+import leaf.cosmere.common.investiture.InvestitureClock;
+import leaf.cosmere.common.investiture.MetalStorage;
 import leaf.cosmere.common.registry.AttributesRegistry;
 import leaf.cosmere.hemalurgy.common.Hemalurgy;
 import leaf.cosmere.hemalurgy.common.capabilities.HemalurgyItemCapabilities;
@@ -24,7 +29,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -32,12 +36,19 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 
 public interface IHemalurgicInfo
 {
 	List<Metals.MetalType> whiteList = new ArrayList<Metals.MetalType>(4);
+
+	//a spike is two ingots of metal
+	int SPIKE_NUGGETS = 2 * MetalStorage.NUGGETS_PER_INGOT;
+
+	//strength is an effect curve on top of BEU, a full steal is 2 BEU which gives strength 6
+	int STRENGTH_PER_BEU = 3;
 
 	default boolean matchHemalurgicIdentity(ItemStack stack, UUID uniqueID)
 	{
@@ -65,11 +76,57 @@ public interface IHemalurgicInfo
 		return stack.get(HemalurgyDataComponents.STOLEN_IDENTITY.get());
 	}
 
+	//stolen powers outside a body fade to half over the first day, then hold
+	long SPIKE_LEAK_TICKS = 24000L;
+	double SPIKE_LEAK_FLOOR = 0.5;
+
 	//detached copy - write back via setHemalurgicStrength, never mutate in place
 	default CompoundTag getHemalurgicInfo(ItemStack stack)
 	{
 		final CompoundTag tag = stack.get(HemalurgyDataComponents.SPIKE_POWERS.get());
-		return tag != null ? tag.copy() : new CompoundTag();
+		final CompoundTag info = tag != null ? tag.copy() : new CompoundTag();
+		scalePowers(info, leakFactor(stack));
+		return info;
+	}
+
+	//what's left of the stolen powers, 1 while the spike is in a body
+	static double leakFactor(ItemStack stack)
+	{
+		final Long removedAt = stack.get(HemalurgyDataComponents.SPIKE_REMOVED_AT.get());
+		if (removedAt == null)
+		{
+			return 1;
+		}
+		final double dayFraction = Math.clamp((double) (InvestitureClock.now() - removedAt) / SPIKE_LEAK_TICKS, 0, 1);
+		return 1 - (1 - SPIKE_LEAK_FLOOR) * dayFraction;
+	}
+
+	private static void scalePowers(CompoundTag powers, double factor)
+	{
+		if (factor == 1)
+		{
+			return;
+		}
+		for (String key : powers.getAllKeys())
+		{
+			powers.putDouble(key, powers.getDouble(key) * factor);
+		}
+	}
+
+	//saves what's left now and stops the leak
+	default void enterBody(ItemStack stack)
+	{
+		final CompoundTag left = getHemalurgicInfo(stack);
+		stack.remove(HemalurgyDataComponents.SPIKE_REMOVED_AT.get());
+		if (!left.isEmpty())
+		{
+			stack.set(HemalurgyDataComponents.SPIKE_POWERS.get(), left);
+		}
+	}
+
+	default void leaveBody(ItemStack stack)
+	{
+		stack.set(HemalurgyDataComponents.SPIKE_REMOVED_AT.get(), InvestitureClock.now());
 	}
 
 	//null means not a spike
@@ -412,10 +469,10 @@ public interface IHemalurgicInfo
 		return attributeModifiers;
 	}
 
-	//one vessel: spikeMaxTotalStrength units shared between stolen powers and feruchemical charge
-	default int getSpikeInvestitureCapacity()
+	//hemalurgic and feruchemical charge sit in different parts of the metal but share this one limit
+	default long getSpikeInvestitureCapacity(ItemStack stack)
 	{
-		return HemalurgyConfigs.SERVER.SPIKE_TOTAL_STRENGTH_CAPACITY.get();
+		return MetalStorage.capacityForNuggets(SPIKE_NUGGETS);
 	}
 
 	//no caps or scaling - internal accounting only
@@ -436,29 +493,62 @@ public interface IHemalurgicInfo
 		return total;
 	}
 
-	//fill measured against BASE max to avoid feedback with getMaxCharge
-	default double getFeruchemicalChargeUnits(ItemStack stack)
+	//the feruchemical powers this spike stole, each opens the victim's charge for that metal only
+	default List<ResourceLocation> stolenFeruchemicalPowers(ItemStack stack)
 	{
-		final IChargeable chargeable = CosmereItemCapabilities.getChargeable(stack);
-		if (chargeable == null)
+		if (getHemalurgicIdentity(stack) == null)
 		{
-			return 0;
+			return List.of();
 		}
-		final int baseMax = chargeable.getBaseMaxCharge(stack);
-		if (baseMax <= 0)
+		final String feruchemyPrefix = Manifestations.ManifestationTypes.FERUCHEMY.getName() + ":";
+		final CompoundTag powers = getHemalurgicInfo(stack);
+		final List<ResourceLocation> stolen = new ArrayList<>();
+		for (String key : powers.getAllKeys())
 		{
-			return 0;
+			if (key.startsWith(feruchemyPrefix) && powers.getDouble(key) != 0)
+			{
+				stolen.add(ResourceLocation.parse(key));
+			}
 		}
-		final double fill = Mth.clamp((double) chargeable.getCharge(stack) / baseMax, 0, 1);
-		return fill * getSpikeInvestitureCapacity();
+		return stolen;
+	}
+
+	static long strengthToUnits(double strength)
+	{
+		return InvestitureUnits.fromBeu(strength / STRENGTH_PER_BEU);
+	}
+
+	static double unitsToStrength(long units)
+	{
+		return InvestitureUnits.toBeu(units) * STRENGTH_PER_BEU;
+	}
+
+	default long getHemalurgicUnits(ItemStack stack)
+	{
+		return strengthToUnits(getTotalStolenStrength(stack));
+	}
+
+	//reads the stored amount only, never capacity, so it can't loop back through getFeruchemicalCapacity
+	default long getFeruchemicalUnits(ItemStack stack)
+	{
+		final IInvestitureStore store = CosmereItemCapabilities.getInvestitureStore(stack);
+		return store != null ? store.totalAmount() : 0L;
 	}
 
 	//stolen powers shrink feruchemical capacity
-	default int scaleMaxChargeByInvestiture(ItemStack stack, int baseMaxCharge)
+	default long getFeruchemicalCapacity(ItemStack stack)
 	{
-		final int capacity = getSpikeInvestitureCapacity();
-		final double hemalurgicFill = Mth.clamp(getTotalStolenStrength(stack) / capacity, 0, 1);
-		return Mth.floor(baseMaxCharge * (1 - hemalurgicFill));
+		return Math.max(0L, getSpikeInvestitureCapacity(stack) - getHemalurgicUnits(stack));
+	}
+
+	default boolean acceptsFeruchemicalCharge(ItemStack stack, InvestitureKey key)
+	{
+		final Metals.MetalType metal = getSpikeMetalType(stack);
+		if (metal == null || !metal.hasFeruchemicalEffect() || key.power().isEmpty())
+		{
+			return false;
+		}
+		return FeruchemyCharge.isChargeFor(key, metal);
 	}
 
 	default double getHemalurgicStrength(ItemStack stack, Metals.MetalType metalType)
@@ -504,7 +594,7 @@ public interface IHemalurgicInfo
 			}
 			default ->
 			{
-				//other spikes can't give more than 7
+				//other spikes can't give more than a full steal
 				final int max = HemalurgyConfigs.SERVER.DEFAULT_POWER_MAX_SPIKE_STRENGTH.get();
 				strength = Math.min(max, strength);
 			}
@@ -518,6 +608,8 @@ public interface IHemalurgicInfo
 		//read-modify-write: the getter hands out a detached copy
 		CompoundTag hemalurgyInfo = getHemalurgicInfo(stack);
 		CompoundNBTHelper.setDouble(hemalurgyInfo, name, val);
+		//saved before leaking so reads keep fading along the same curve
+		scalePowers(hemalurgyInfo, 1 / leakFactor(stack));
 		stack.set(HemalurgyDataComponents.SPIKE_POWERS.get(), hemalurgyInfo);
 	}
 
@@ -581,8 +673,10 @@ public interface IHemalurgicInfo
 			// if this spike has that power
 			if (hasHemalurgicPower(stack, manifestation))
 			{
-				//then grant it
-				tooltip.add(manifestation.getTextComponent());
+				//then grant it and say how strongly
+				double strength = (double) Math.round(getHemalurgicStrength(stack, manifestation) * 100) / 100;
+				String shown = BigDecimal.valueOf(strength).stripTrailingZeros().toPlainString();
+				tooltip.add(manifestation.getTextComponent().copy().append(": " + shown));
 			}
 		}
 	}
@@ -609,13 +703,12 @@ public interface IHemalurgicInfo
 		return Invest(stack, metalType.getName(), level, identity);
 	}
 
-	//absolute set, clamped to free room. returns what fit, 0 means full.
-	//displaces stored charge that no longer fits
+	//absolute set, clamped to the room feruchemical charge and other powers leave. returns what fit, 0 means full
 	default double Invest(ItemStack stack, String manifestation, double level, UUID identity)
 	{
-		final int capacity = getSpikeInvestitureCapacity();
+		final double capacity = unitsToStrength(Math.max(0L, getSpikeInvestitureCapacity(stack) - getFeruchemicalUnits(stack)));
 		final double usedByOtherPowers = getTotalStolenStrength(stack) - Math.abs(getRawHemalurgicStrength(stack, manifestation));
-		final double roomForThisPower = Math.max(0, capacity - usedByOtherPowers - getFeruchemicalChargeUnits(stack));
+		final double roomForThisPower = Math.max(0, capacity - usedByOtherPowers);
 
 		final double storedMagnitude = Math.min(Math.abs(level), roomForThisPower);
 		if (storedMagnitude < 0.01)
@@ -624,19 +717,13 @@ public interface IHemalurgicInfo
 		}
 		final double stored = Math.signum(level) * storedMagnitude;
 
+		//a spike that just stole from a body is outside one, so its powers start decaying
+		if (!stack.has(HemalurgyDataComponents.SPIKE_REMOVED_AT.get()))
+		{
+			leaveBody(stack);
+		}
 		setHemalurgicStrength(stack, manifestation, stored);
 		setHemalurgicIdentity(stack, identity);
-
-		//push out stored charge that no longer fits
-		final IChargeable chargeable = CosmereItemCapabilities.getChargeable(stack);
-		if (chargeable != null)
-		{
-			final int newMax = chargeable.getMaxCharge(stack);
-			if (chargeable.getCharge(stack) > newMax)
-			{
-				chargeable.setCharge(stack, newMax / Math.max(1, stack.getCount()));
-			}
-		}
 
 		//built-in spikes glint via isFoil, foreign items need the component
 		if (!(stack.getItem() instanceof HemalurgicSpikeItem))
@@ -651,6 +738,7 @@ public interface IHemalurgicInfo
 	{
 		stack.remove(HemalurgyDataComponents.SPIKE_POWERS.get());
 		stack.remove(HemalurgyDataComponents.STOLEN_IDENTITY.get());
+		stack.remove(HemalurgyDataComponents.SPIKE_REMOVED_AT.get());
 
 		if (!(stack.getItem() instanceof HemalurgicSpikeItem))
 		{

@@ -11,7 +11,6 @@ import leaf.cosmere.client.gui.SpiritwebMenu;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
 import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.fog.FogManager;
 import leaf.cosmere.common.network.packets.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,7 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
@@ -203,8 +202,8 @@ public class ClientNeoForgeEvents
 	}
 
 	@SubscribeEvent
-	public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event)
+	public static void onClientTick(ClientTickEvent.Post event)
 	{
-		FogManager.resetFog();
+		NightVisionHelper.tick();
 	}
 }

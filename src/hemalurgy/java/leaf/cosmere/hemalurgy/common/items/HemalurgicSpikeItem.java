@@ -1,5 +1,5 @@
 /*
- * File updated ~ 15 - 11 - 2025 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.hemalurgy.common.items;
@@ -8,27 +8,26 @@ import com.google.common.collect.Multimap;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
+import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.items.ChargeableMetalCurioItem;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
+import leaf.cosmere.common.items.MetalCurioStoreItem;
 import leaf.cosmere.hemalurgy.common.Hemalurgy;
 import leaf.cosmere.hemalurgy.common.capabilities.HemalurgyItemCapabilities;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -37,6 +36,7 @@ import top.theillusivec4.curios.api.SlotContext;
 import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 //Other ideas?
@@ -44,7 +44,7 @@ import java.util.UUID;
 //https://wob.coppermind.net/events/390-stuttgart-signing/#e12677
 
 @EventBusSubscriber(modid = Hemalurgy.MODID)
-public class HemalurgicSpikeItem extends ChargeableMetalCurioItem implements IHemalurgicInfo
+public class HemalurgicSpikeItem extends MetalCurioStoreItem implements IHemalurgicInfo
 {
 	/**
 	 * Modifiers applied when the item is in the mainhand of a user. copied from sword item
@@ -77,26 +77,44 @@ public class HemalurgicSpikeItem extends ChargeableMetalCurioItem implements IHe
 	}
 
 	@Override
-	public float getMaxChargeModifier()
+	public int getMetalNuggets(ItemStack stack)
 	{
-		//spikes are only about a quarter as effective at holding charges.
-		return (0.5f / 9f);
+		return SPIKE_NUGGETS;
+	}
+
+	@Override
+	public long getSpikeInvestitureCapacity(ItemStack stack)
+	{
+		return super.getInvestitureCapacity(stack);
 	}
 
 	//stolen powers shrink feruchemical capacity
 	@Override
-	public int getMaxCharge(ItemStack stack)
+	public long getInvestitureCapacity(ItemStack stack)
 	{
-		return scaleMaxChargeByInvestiture(stack, getBaseMaxCharge(stack));
+		return getFeruchemicalCapacity(stack);
+	}
+
+	@Override
+	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
+	{
+		return acceptsFeruchemicalCharge(stack, key);
+	}
+
+	//unkeyed so anyone can tap a creative spike
+	@Override
+	protected InvestitureKey getFilledKey(ItemStack stack)
+	{
+		return FeruchemyCharge.key(getMetalType(), Optional.empty());
 	}
 
 	@Override
 	public void addFilled(CreativeModeTab.Output output)
 	{
-		super.addFilled(output);
-
 		if (getMetalType().hasFeruchemicalEffect())
 		{
+			super.addFilled(output);
+
 			//what powers can this metal type contain
 
 			if (this.getMetalType() == Metals.MetalType.IRON)
@@ -195,38 +213,6 @@ public class HemalurgicSpikeItem extends ChargeableMetalCurioItem implements IHe
 		}
 	}
 
-	//todo hemalurgic decay
-	//https://wob.coppermind.net/events/332/#e9534
-	//https://wob.coppermind.net/events/121/#e5060
-	private void addDecay(ItemStack stack)
-	{
-
-	}
-
-	@Override
-	public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected)
-	{
-		super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
-
-		//todo //add decay
-
-		//add decay if not equipped
-		addDecay(stack);
-		{
-			// unless its in a jar?
-		}
-	}
-
-	@Override
-	public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity)
-	{
-		//todo //add decay
-
-
-		return false;
-	}
-
-
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn)
 	{
@@ -239,9 +225,9 @@ public class HemalurgicSpikeItem extends ChargeableMetalCurioItem implements IHe
 		}
 		//stolen identities listed?
 
-        //don't need to do the attributes, since thats covered by curio
+		//don't need to do the attributes, since thats covered by curio
 
-    }
+	}
 
 	@SubscribeEvent
 	public static void onEntityDeath(LivingDeathEvent event)

@@ -5,18 +5,20 @@
 package leaf.cosmere.feruchemy.common.items;
 
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.common.items.ChargeableMetalCurioItem;
+import leaf.cosmere.common.datamaps.MetalmindProperties;
+import net.minecraft.world.item.ItemStack;
 
-public class NecklaceMetalmindItem extends ChargeableMetalCurioItem
+public class NecklaceMetalmindItem extends MetalmindItem
 {
 	public NecklaceMetalmindItem(Metals.MetalType metalType)
 	{
 		super(metalType);
 	}
 
+	//crafted from 3 ingots
 	@Override
-	public float getMaxChargeModifier()
+	public int getMetalNuggets(ItemStack stack)
 	{
-		return (6f / 9f);
+		return MetalmindProperties.NECKLACE_NUGGETS;
 	}
 }

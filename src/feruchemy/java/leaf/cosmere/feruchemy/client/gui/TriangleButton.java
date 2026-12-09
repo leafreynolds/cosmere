@@ -266,18 +266,22 @@ public class TriangleButton extends Button
 		int posX = (int) cx - iconSize / 2;
 		int posY = (int) cy - iconSize / 2;
 
-		RenderSystem.setShaderColor(0f, 0f, 0f, alpha);
-		pGuiGraphics.blit(iconLocation,
-				posX + 1,
-				posY + 1,
-				iconSize,
-				iconSize,
-				0,
-				0,
-				width,
-				height,
-				width,
-				height);
+		//no shadow on dimmed icons
+		if (hasManifestation)
+		{
+			RenderSystem.setShaderColor(0f, 0f, 0f, alpha);
+			pGuiGraphics.blit(iconLocation,
+					posX + 1,
+					posY + 1,
+					iconSize,
+					iconSize,
+					0,
+					0,
+					width,
+					height,
+					width,
+					height);
+		}
 
 		RenderSystem.setShaderColor(r, g, b, alpha);
 		pGuiGraphics.blit(iconLocation,

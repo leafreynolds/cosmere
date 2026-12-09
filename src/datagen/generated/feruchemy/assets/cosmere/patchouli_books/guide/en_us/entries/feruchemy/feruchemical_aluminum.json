@@ -22,6 +22,10 @@
     {
       "type": "patchouli:crafting",
       "recipe": "feruchemy:aluminum_necklace_metalmind"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "feruchemy:aluminum_medallion_metalmind"
     }
   ],
   "priority": false,

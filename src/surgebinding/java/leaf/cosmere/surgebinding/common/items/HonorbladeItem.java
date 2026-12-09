@@ -16,11 +16,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 
@@ -31,11 +30,6 @@ public class HonorbladeItem extends ShardbladeItem
 {
 	public final Roshar.RadiantOrder radiantOrder;
 
-	/**
-	 * Modifiers applied when the item is in the mainhand of a user. copied from sword item
-	 */
-	private ItemAttributeModifiers attributeModifiers = null;
-
 	// having primary and secondary means that theoretically a player could
 	// hold two shards that share a surge and be twice as strong in that surge // todo more strength shouldn't really matter much in surgebinding
 	protected static final UUID PRIMARY_HONORBLADE_SURGE_UUID = UUID.fromString("CB3F55D3-4865-4180-A497-9C13A33DB5CF");
@@ -43,37 +37,20 @@ public class HonorbladeItem extends ShardbladeItem
 
 	public HonorbladeItem(Roshar.RadiantOrder gemstone, Tier tier, int attackDamageIn, float attackSpeedIn, Properties builderIn)
 	{
-		super(tier, attackDamageIn, attackSpeedIn, builderIn);
+		super(tier, attackDamageIn, attackSpeedIn, builderIn, withSurges(gemstone, SwordItem.createAttributes(tier, attackDamageIn, attackSpeedIn)));
 		this.radiantOrder = gemstone;
 	}
 
-
-	/**
-	 * Gets a map of item attribute modifiers, used by damage when used as melee weapon.
-	 */
-	@Override
-	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
+	//the blade's two surges while held in either hand, on top of the sword's damage and speed
+	private static ItemAttributeModifiers withSurges(Roshar.RadiantOrder order, ItemAttributeModifiers sword)
 	{
-		if (attributeModifiers == null)
-		{
-			//modifier ids are ResourceLocations in 1.21, and the attack attributes are mainhand only
-			attributeModifiers = ItemAttributeModifiers.builder()
-					.add(Attributes.ATTACK_DAMAGE,
-							new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage, AttributeModifier.Operation.ADD_VALUE),
-							EquipmentSlotGroup.MAINHAND)
-					.add(Attributes.ATTACK_SPEED,
-							new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedIn, AttributeModifier.Operation.ADD_VALUE),
-							EquipmentSlotGroup.MAINHAND)
-					.add(SurgebindingAttributes.SURGEBINDING_ATTRIBUTES.get(radiantOrder.getFirstSurge()).getHolder(),
-							new AttributeModifier(Surgebinding.rl(radiantOrder.getName() + "_primary_surge"), 5, AttributeModifier.Operation.ADD_VALUE),
-							EquipmentSlotGroup.HAND)
-					.add(SurgebindingAttributes.SURGEBINDING_ATTRIBUTES.get(radiantOrder.getSecondSurge()).getHolder(),
-							new AttributeModifier(Surgebinding.rl(radiantOrder.getName() + "_secondary_surge"), 5, AttributeModifier.Operation.ADD_VALUE),
-							EquipmentSlotGroup.HAND)
-					.build();
-		}
-
-		return attributeModifiers;
+		return sword
+				.withModifierAdded(SurgebindingAttributes.SURGEBINDING_ATTRIBUTES.get(order.getFirstSurge()).getHolder(),
+						new AttributeModifier(Surgebinding.rl(order.getName() + "_primary_surge"), 5, AttributeModifier.Operation.ADD_VALUE),
+						EquipmentSlotGroup.HAND)
+				.withModifierAdded(SurgebindingAttributes.SURGEBINDING_ATTRIBUTES.get(order.getSecondSurge()).getHolder(),
+						new AttributeModifier(Surgebinding.rl(order.getName() + "_secondary_surge"), 5, AttributeModifier.Operation.ADD_VALUE),
+						EquipmentSlotGroup.HAND);
 	}
 
 	@Override

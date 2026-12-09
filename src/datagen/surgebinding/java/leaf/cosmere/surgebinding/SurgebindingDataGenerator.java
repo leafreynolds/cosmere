@@ -36,6 +36,7 @@ public class SurgebindingDataGenerator
 
 
 		generator.addProvider(true, new SurgebindingEngLangGen(packOutput));
+		generator.addProvider(true, new SurgebindingDataMapGen(packOutput, lookupProvider));
 
 		generator.addProvider(true, new SurgebindingTagsProvider(packOutput, event.getLookupProvider(), existingFileHelper));
 

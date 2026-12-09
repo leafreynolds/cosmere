@@ -1,5 +1,5 @@
 /*
- * File updated ~ 4 - 2 - 2025 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.network.packets;
@@ -9,7 +9,6 @@ import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.network.ICosmerePacket;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
-import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -21,8 +20,10 @@ public class RequestStormlight implements ICosmerePacket
 	public static final CustomPacketPayload.Type<RequestStormlight> TYPE =
 			new CustomPacketPayload.Type<>(Surgebinding.rl("request_stormlight"));
 
+	public static final RequestStormlight INSTANCE = new RequestStormlight();
+
 	public static final StreamCodec<ByteBuf, RequestStormlight> STREAM_CODEC =
-			StreamCodec.unit(new RequestStormlight());
+			StreamCodec.unit(INSTANCE);
 
 	@Override
 	public CustomPacketPayload.Type<? extends CustomPacketPayload> type()
@@ -31,7 +32,7 @@ public class RequestStormlight implements ICosmerePacket
 	}
 
 
-	public RequestStormlight()
+	private RequestStormlight()
 	{
 	}
 
@@ -51,7 +52,7 @@ public class RequestStormlight implements ICosmerePacket
 				if (ssm.isHerald())
 				{
 					//heralds had a direct line to honor's investiture
-					ssm.setStormlight(SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get());
+					ssm.setStormlight(ssm.maxStormlight());
 				}
 				else if (ssm.isOathed())
 				{

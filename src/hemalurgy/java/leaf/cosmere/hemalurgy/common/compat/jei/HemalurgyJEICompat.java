@@ -7,7 +7,9 @@ package leaf.cosmere.hemalurgy.common.compat.jei;
 import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
+import leaf.cosmere.api.investiture.StoredInvestiture;
 import leaf.cosmere.api.text.TextHelper;
+import leaf.cosmere.common.registry.CosmereDataComponents;
 import leaf.cosmere.hemalurgy.common.registries.HemalurgyDataComponents;
 import leaf.cosmere.hemalurgy.common.registries.HemalurgyItems;
 import mezz.jei.api.IModPlugin;
@@ -19,10 +21,13 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+
+import java.util.List;
 
 @JeiPlugin
 public class HemalurgyJEICompat implements IModPlugin
@@ -38,7 +43,7 @@ public class HemalurgyJEICompat implements IModPlugin
 	public void registerItemSubtypes(ISubtypeRegistration registration)
 	{
 		//ignore the random identity uuid or every spike becomes its own subtype
-		//stored powers and charge still count
+		//stolen powers and stored investiture still count
 		final ISubtypeInterpreter<ItemStack> spikeInterpreter = new ISubtypeInterpreter<>()
 		{
 			@Override
@@ -53,6 +58,12 @@ public class HemalurgyJEICompat implements IModPlugin
 				if (powers != null && !powers.isEmpty())
 				{
 					data.put("spike_powers", powers.copy());
+				}
+				List<StoredInvestiture> stored = ingredient.get(CosmereDataComponents.STORED_INVESTITURE.get());
+				if (stored != null && !stored.isEmpty())
+				{
+					List<StoredInvestiture> unkeyed = stored.stream().map(entry -> new StoredInvestiture(entry.key().withoutIdentity(), entry.amount())).toList();
+					StoredInvestiture.LIST_CODEC.encodeStart(NbtOps.INSTANCE, unkeyed).result().ifPresent(tag -> data.put("stored_investiture", tag));
 				}
 				return data.isEmpty() ? null : data;
 			}

@@ -210,6 +210,18 @@ public class AllomancyEngLangGen extends LanguageProvider
 
 	private void addCommands()
 	{
+		add("command.allomancy.mists.unavailable", "Mists are only on Scadrial and need the overworld");
+		add("command.allomancy.mists.set.on", "Mists forced on");
+		add("command.allomancy.mists.set.off", "Mists forced off");
+		add("command.allomancy.mists.set.none", "Mist override cleared");
+		add("command.allomancy.mists.state.true", "enabled");
+		add("command.allomancy.mists.state.false", "disabled in config");
+		add("command.allomancy.mists.status.enabled", "Mists: %s");
+		add("command.allomancy.mists.status.now", "Tonight strength %s, sight %s blocks");
+		add("command.allomancy.mists.status.current", "Strength right now %s");
+		add("command.allomancy.mists.status.override", "Override: %s");
+		add("command.allomancy.mists.status.night", "Misty night in %s days, strength %s");
+		add("command.allomancy.mists.status.none", "No misty nights found ahead");
 	}
 
 	private void addKeybindings()

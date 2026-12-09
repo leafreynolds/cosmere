@@ -1,34 +1,26 @@
 /*
- * File updated ~ 10 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.common.utils;
 
-import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Manifestations;
-import leaf.cosmere.api.helpers.CompoundNBTHelper;
-import leaf.cosmere.api.helpers.StackNBTHelper;
+import leaf.cosmere.api.investiture.IInvestitureStore;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.client.Keybindings;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.registry.AttributesRegistry;
-import leaf.cosmere.sandmastery.common.Sandmastery;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
+import leaf.cosmere.sandmastery.common.items.SandJarItem;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryDimensions;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -42,7 +34,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -105,16 +96,16 @@ public class MiscHelper
 		return foundSomething.get();
 	}
 
-	public static void chargeItemFromInvestiture(ItemStack stack, Level level, Entity pEntity, int maxCharge)
+	public static void chargeFromNearbyInvestiture(IInvestitureStore store, Level level, Entity pEntity, long amount)
 	{
-		if (level.isClientSide())
+		//a full store skips the entity scan
+		if (level.isClientSide() || store == null || store.totalAmount() >= store.capacity())
 		{
 			return;
 		}
-		int currCharge = StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0);
 		if (checkIfNearbyInvestiture((ServerLevel) level, pEntity.blockPosition(), false))
 		{
-			StackNBTHelper.setInt(stack, Constants.NBT.CHARGE_LEVEL, Mth.clamp(currCharge + Math.max(1, maxCharge / 10), 0, maxCharge));
+			store.insert(SandCharge.KEY, amount, false);
 		}
 	}
 
@@ -168,11 +159,6 @@ public class MiscHelper
 		return BlockPos.containing(eyePos);
 	}
 
-	public static boolean isActivatedAndActive(ISpiritweb data, Manifestation manifestation)
-	{
-		return (Keybindings.MANIFESTATION_USE_ACTIVE.isDown() && data.getSelectedManifestation() == manifestation.getManifestation());
-	}
-
 	public static int getChargeFromItemStack(ItemStack stack)
 	{
 		if (stack.isEmpty())
@@ -188,9 +174,9 @@ public class MiscHelper
 		{
 			return stack.getCount() * SandmasteryConstants.CHARGE_PER_SAND_LAYER * 8;
 		}
-		if (stack.getItem() == SandmasteryItems.SAND_JAR_ITEM.asItem())
+		if (stack.getItem() instanceof SandJarItem jar)
 		{
-			return StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0);
+			return SandCharge.toLayerTenths(jar.getStored(stack));
 		}
 		else
 		{
@@ -251,62 +237,9 @@ public class MiscHelper
 		return data.getLiving().level().isClientSide;
 	}
 
-	public static int getHotkeyFlags(ISpiritweb data)
-	{
-		final CompoundTag dataTag = data.getCompoundTag();
-		final CompoundTag sandmasteryTag = CompoundNBTHelper.getOrCreate(dataTag, Sandmastery.MODID);
-		return sandmasteryTag.getInt(SandmasteryConstants.HOTKEY_TAG);
-	}
-
-	public static boolean enabledViaHotkey(ISpiritweb data, int requiredFlag)
-	{
-		int hotkeyFlags = getHotkeyFlags(data);
-		boolean enabledViaHotkey = false;
-		if ((hotkeyFlags & requiredFlag) != 0)
-		{
-			enabledViaHotkey = true;
-		}
-		if ((hotkeyFlags & 1) != 0)
-		{
-			enabledViaHotkey = true;
-		}
-		return enabledViaHotkey;
-	}
-
 	public static int randomSlot(ItemStackHandler itemStackHandler)
 	{
 		return ThreadLocalRandom.current().nextInt(0, itemStackHandler.getSlots());
-	}
-
-	public static void spawnMasteredSandLine(ServerLevel level, Vec3 pos1, Vec3 pos2)
-	{
-		ParticleOptions particleOptions = new BlockParticleOption(ParticleTypes.FALLING_DUST, SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock().defaultBlockState());
-		int dist = Mth.floor(pos1.distanceTo(pos2));
-		for (Vec3 vector : vectorsBetweenPositions(pos1, pos2, dist))
-		{
-			level.sendParticles(particleOptions, vector.x, vector.y, vector.z, 2, 0, 0, 0, 1);
-		}
-	}
-
-	public static ArrayList<Vec3> vectorsBetweenPositions(Vec3 pos1, Vec3 pos2, int steps)
-	{
-		ArrayList<Vec3> array = new ArrayList<Vec3>();
-		double xDist = pos1.x - pos2.x;
-		double yDist = pos1.y - pos2.y;
-		double zDist = pos1.z - pos2.z;
-		double xStepSize = xDist / steps;
-		double yStepSize = yDist / steps;
-		double zStepSize = zDist / steps;
-
-		for (int i = 0; i < steps; i++)
-		{
-			double x = pos1.x - (xStepSize * i);
-			double y = pos1.y - (yStepSize * i);
-			double z = pos1.z - (zStepSize * i);
-			array.add(new Vec3(x, y, z));
-		}
-
-		return array;
 	}
 
 	public static boolean touchesLiquid(BlockGetter pLevel, BlockPos pPos, BlockState state)

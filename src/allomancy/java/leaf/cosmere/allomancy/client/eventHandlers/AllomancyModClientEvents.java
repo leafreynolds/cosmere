@@ -5,11 +5,16 @@
 package leaf.cosmere.allomancy.client.eventHandlers;
 
 import leaf.cosmere.allomancy.client.gui.CoinPouchContainerScreen;
+import leaf.cosmere.allomancy.client.mists.MistRenderer;
 import leaf.cosmere.allomancy.client.render.AllomancyLayerDefinitions;
 import leaf.cosmere.allomancy.client.render.AllomancyRenderers;
 import leaf.cosmere.allomancy.client.render.model.MistcloakModel;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.coinpouch.CoinPouchContainerMenu;
+import leaf.cosmere.allomancy.common.items.MetalVialItem;
+import leaf.cosmere.allomancy.common.registries.AllomancyItems;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import leaf.cosmere.allomancy.common.registries.AllomancyEntityTypes;
 import leaf.cosmere.allomancy.common.registries.AllomancyMenuTypes;
 import leaf.cosmere.api.CosmereAPI;
@@ -21,6 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 @EventBusSubscriber(modid = Allomancy.MODID, value = Dist.CLIENT)
 public class AllomancyModClientEvents
@@ -29,8 +35,22 @@ public class AllomancyModClientEvents
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		AllomancyRenderers.register();
+		//queued since client setup runs mods in parallel
+		event.enqueueWork(AllomancyRenderers::register);
+		event.enqueueWork(() -> ItemProperties.register(
+				AllomancyItems.METAL_VIAL.get(),
+				MetalVialItem.FILL,
+				(stack, level, entity, seed) -> MetalVialItem.fillSteps(stack)));
 		CosmereAPI.logger.info("Allomancy client setup complete!");
+	}
+
+	//tint 0 is the glass, tint n is the nth step of shavings from the bottom
+	@SubscribeEvent
+	public static void registerItemColors(RegisterColorHandlersEvent.Item event)
+	{
+		event.register(
+				(stack, tintIndex) -> MetalVialItem.stepColour(stack, tintIndex - 1),
+				AllomancyItems.METAL_VIAL.get());
 	}
 
 	@SubscribeEvent
@@ -51,6 +71,13 @@ public class AllomancyModClientEvents
 	{
 		//shardplate
 		evt.registerLayerDefinition(AllomancyLayerDefinitions.MISTCLOAK, MistcloakModel::createBodyLayer);
+	}
+
+	//mist shaders
+	@SubscribeEvent
+	public static void registerShaders(RegisterShadersEvent event)
+	{
+		MistRenderer.registerShaders(event);
 	}
 
 	/* todo - re setup power icon registration

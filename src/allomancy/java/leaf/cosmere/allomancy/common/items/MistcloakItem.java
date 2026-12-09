@@ -24,9 +24,6 @@ public class MistcloakItem extends Item implements ICurioItem
 		super( properties);
 	}
 
-	//todo increase dodge chance while in the mists
-	
-
 	@Override
 	public boolean isDamageable(ItemStack stack)
 	{

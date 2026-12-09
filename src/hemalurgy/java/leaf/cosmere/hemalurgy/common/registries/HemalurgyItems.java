@@ -18,8 +18,6 @@ import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class HemalurgyItems
 {
@@ -30,8 +28,8 @@ public class HemalurgyItems
 	public static final Map<Metals.MetalType, ItemRegistryObject<HemalurgicSpikeItem>> METAL_SPIKE =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasHemalurgicEffect)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.SPIKE,
 									() -> new HemalurgicSpikeItem(type)

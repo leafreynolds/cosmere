@@ -4,6 +4,8 @@
 
 package leaf.cosmere.sandmastery.common.registries;
 
+import leaf.cosmere.api.EnumUtils;
+import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.common.compat.dynamickeybinds.PowerKeybinds;
 import leaf.cosmere.common.registration.impl.ManifestationDeferredRegister;
@@ -14,8 +16,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static leaf.cosmere.api.Constants.Strings.KEYS_CATEGORY;
 import static leaf.cosmere.sandmastery.common.utils.SandmasteryConstants.*;
@@ -26,8 +26,8 @@ public class SandmasteryManifestations
 
 	public static final Map<Taldain.Mastery, ManifestationRegistryObject<SandmasteryManifestation>> SANDMASTERY_POWERS =
 			Arrays.stream(Taldain.Mastery.values())
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Taldain.Mastery.class,
 							investiture ->
 									MANIFESTATIONS.register(
 											investiture.getName(),
@@ -37,8 +37,10 @@ public class SandmasteryManifestations
 	// Keybinds, gated behind the matching power when DynamicKeybinds is installed
 	public static final PowerKeybinds.Def KEY_LAUNCH = key(KEY_SANDMASTERY_LAUNCH, Taldain.Mastery.LAUNCH);
 	public static final PowerKeybinds.Def KEY_ELEVATE = key(KEY_SANDMASTERY_ELEVATE, Taldain.Mastery.ELEVATE);
-	public static final PowerKeybinds.Def KEY_PROJECTILE = key(KEY_SANDMASTERY_PROJECTILE, Taldain.Mastery.PROJECTILE);
+	public static final PowerKeybinds.Def KEY_STRIKE = key(KEY_SANDMASTERY_STRIKE, Taldain.Mastery.STRIKE);
 	public static final PowerKeybinds.Def KEY_PLATFORM = key(KEY_SANDMASTERY_PLATFORM, Taldain.Mastery.PLATFORM);
+	public static final PowerKeybinds.Def KEY_BOOST = PowerKeybinds.add(KEY_SANDMASTERY_BOOST, GLFW.GLFW_KEY_UNKNOWN, KEYS_CATEGORY,
+			spiritweb -> spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.SANDMASTERY));
 
 	private static PowerKeybinds.Def key(String name, Taldain.Mastery mastery)
 	{
@@ -57,8 +59,8 @@ public class SandmasteryManifestations
 				return new MasteryElevate(mastery);
 			case CUSHION:
 				return new MasteryCushion(mastery);
-			case PROJECTILE:
-				return new MasteryProjectile(mastery);
+			case STRIKE:
+				return new MasteryStrike(mastery);
 			case PLATFORM:
 				return new MasteryPlatform(mastery);
 			default:

@@ -6,6 +6,7 @@ package leaf.cosmere.allomancy.common.network;
 
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.network.packets.EntityAllomancyActivateMessage;
+import leaf.cosmere.allomancy.common.network.packets.MistStateMessage;
 import leaf.cosmere.allomancy.common.network.packets.PlayerShootProjectileMessage;
 import leaf.cosmere.common.network.BasePacketHandler;
 import leaf.cosmere.common.network.ICosmerePacket;
@@ -34,6 +35,10 @@ public class AllomancyPacketHandler extends BasePacketHandler
 		registrar.playToServer(
 				EntityAllomancyActivateMessage.TYPE,
 				EntityAllomancyActivateMessage.STREAM_CODEC,
+				ICosmerePacket::handle);
+		registrar.playToClient(
+				MistStateMessage.TYPE,
+				MistStateMessage.STREAM_CODEC,
 				ICosmerePacket::handle);
 	}
 }

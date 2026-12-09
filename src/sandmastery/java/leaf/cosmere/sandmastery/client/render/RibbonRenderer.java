@@ -1,0 +1,402 @@
+package leaf.cosmere.sandmastery.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import leaf.cosmere.api.Taldain;
+import leaf.cosmere.common.cap.entity.SpiritwebCapability;
+import leaf.cosmere.sandmastery.common.Sandmastery;
+import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
+import leaf.cosmere.sandmastery.common.manifestation.MasteryLaunch;
+import leaf.cosmere.sandmastery.common.manifestation.MasteryStrike;
+import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
+import leaf.cosmere.sandmastery.common.utils.MiscHelper;
+import leaf.cosmere.sandmastery.common.utils.RibbonRules;
+import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+//draws every nearby master's ribbons, ours and other players' alike, from their synced ribbon state
+@EventBusSubscriber(modid = Sandmastery.MODID, value = Dist.CLIENT)
+public final class RibbonRenderer
+{
+	private static final ResourceLocation SAND = Sandmastery.rl("textures/block/glowing_sand.png");
+	private static final RenderType RIBBON = RenderType.entityTranslucent(SAND);
+	private static final int POINTS = 16;
+	private static final Vec3 UP = new Vec3(0, 1, 0);
+	private static final double RENDER_RANGE = 64;
+	//group a rope is shaped by: a power's ordinal, or the orbiting field
+	private static final int FIELD = -1;
+	private static final Map<Integer, Map<Integer, Rope>> ROPES = new HashMap<>();
+	private static long lastNanos = 0;
+
+	private RibbonRenderer()
+	{
+	}
+
+	@SubscribeEvent
+	public static void onRenderLevelStage(RenderLevelStageEvent event)
+	{
+		final Minecraft mc = Minecraft.getInstance();
+		final ClientLevel level = mc.level;
+		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || level == null)
+		{
+			return;
+		}
+		final long nanos = System.nanoTime();
+		//how far the ropes catch up with where they should be this frame, the same at any frame rate
+		final float dt = lastNanos == 0 ? 0 : Math.min(0.1F, (nanos - lastNanos) / 1.0e9F);
+		lastNanos = nanos;
+
+		final float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+		final double time = level.getGameTime() + partial;
+		final Camera camera = event.getCamera();
+		final Vec3 cam = camera.getPosition();
+
+		final PoseStack poseStack = event.getPoseStack();
+		poseStack.pushPose();
+		poseStack.translate(-cam.x, -cam.y, -cam.z);
+		final MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+		final Matrix4f pose = poseStack.last().pose();
+		final List<Drawn> drawn = new ArrayList<>();
+
+		final Set<Integer> seen = new HashSet<>();
+		for (Player player : level.players())
+		{
+			if (player.isInvisible() || player.isSpectator() || player.distanceToSqr(cam) > RENDER_RANGE * RENDER_RANGE)
+			{
+				continue;
+			}
+			SpiritwebCapability.get(player).ifPresent(spiritweb ->
+			{
+				final Map<Integer, Target> targets = targetCurves(player, SandmasterySpiritwebSubmodule.get(spiritweb), time, partial);
+				if (targets.isEmpty())
+				{
+					return;
+				}
+				seen.add(player.getId());
+				final Map<Integer, Rope> ropes = follow(ROPES.computeIfAbsent(player.getId(), id -> new HashMap<>()), targets, dt);
+				//in first person our own ribbons right by our eyes would fill the screen
+				final boolean ours = player == mc.player && !camera.isDetached();
+				final int light = mc.getEntityRenderDispatcher().getPackedLightCoords(player, partial);
+				for (Rope rope : ropes.values())
+				{
+					drawn.add(new Drawn(rope.points, ours, light));
+					shedDust(level, rope.points[POINTS - 1]);
+				}
+			});
+		}
+
+		//pale sand first, then the pearl sheen over the same strips, each as one batch
+		for (RenderType type : List.of(RIBBON, PearlRenderType.RIBBON_PEARL))
+		{
+			final VertexConsumer consumer = buffers.getBuffer(type);
+			for (Drawn ribbon : drawn)
+			{
+				draw(consumer, pose, ribbon.points(), cam, ribbon.skipNearEye(), ribbon.light(), type == PearlRenderType.RIBBON_PEARL ? time : Double.NaN);
+			}
+			buffers.endBatch(type);
+		}
+		poseStack.popPose();
+		ROPES.keySet().retainAll(seen);
+	}
+
+	@SubscribeEvent
+	public static void onLevelUnload(LevelEvent.Unload event)
+	{
+		if (event.getLevel().isClientSide())
+		{
+			ROPES.clear();
+		}
+	}
+
+	private record Drawn(Vec3[] points, boolean skipNearEye, int light)
+	{
+	}
+
+	private record Target(Vec3[] curve, int group)
+	{
+	}
+
+	private static final class Rope
+	{
+		private Vec3[] points;
+		private int group;
+	}
+
+	//rope keys stay with the ribbon, so a ribbon flows from the orbit to its power and back instead of the ropes swapping places
+	private static int reserveKey(int index)
+	{
+		return index;
+	}
+
+	private static int allocatedKey(Taldain.Mastery mastery, int index)
+	{
+		return 1000 * (mastery.ordinal() + 1) + index;
+	}
+
+	//where each visible ribbon should lie right now, by rope key
+	private static Map<Integer, Target> targetCurves(Player player, SandmasterySpiritwebSubmodule ribbons, double time, float partial)
+	{
+		final Map<Integer, Target> targets = new HashMap<>();
+		final Vec3 feet = player.getPosition(partial);
+		final float bodyYaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
+		final float height = player.getBbHeight();
+		final Vec3 right = Vec3.directionFromRotation(0, bodyYaw + 90);
+
+		final List<Integer> field = new ArrayList<>();
+		int nextReserve = 0;
+		for (Taldain.Mastery mastery : SandmasterySpiritwebSubmodule.POWERS)
+		{
+			final int allocated = ribbons.getAllocated(mastery);
+			if (!ribbons.isInUse(mastery))
+			{
+				for (int k = 0; k < allocated; k++)
+				{
+					field.add(allocatedKey(mastery, k));
+				}
+				continue;
+			}
+			//its own ribbons, then any reserve ribbons the booster lends it
+			final List<Integer> keys = new ArrayList<>();
+			for (int k = 0; k < allocated; k++)
+			{
+				keys.add(allocatedKey(mastery, k));
+			}
+			for (int lent = ribbons.ribbonsFor(mastery) - allocated; lent > 0 && nextReserve < ribbons.getReserve(); lent--)
+			{
+				keys.add(reserveKey(nextReserve++));
+			}
+			final double reach = reachFraction(ribbons, mastery, time);
+			final Vec3 end = powerTarget(player, ribbons, mastery, feet);
+			final Vec3 socket = RibbonRules.socket(feet, bodyYaw, height, mastery);
+			final int n = keys.size();
+			for (int k = 0; k < n; k++)
+			{
+				final Vec3[] curve = mastery == Taldain.Mastery.CUSHION
+				                     ? cushionCurve(end, feet, k, n, time)
+				                     : powerCurve(socket.add(right.scale((k - (n - 1) / 2.0) * 0.12)), end.add(right.scale((k - (n - 1) / 2.0) * 0.12)), reach, time + k * 7);
+				targets.put(keys.get(k), new Target(curve, mastery.ordinal()));
+			}
+		}
+		//reserve the booster didn't lend keeps guarding, unless boosting pulled it all out of the field
+		if (!ribbons.isBoosting() || nextReserve == 0)
+		{
+			for (int j = nextReserve; j < ribbons.getReserve(); j++)
+			{
+				field.add(0, reserveKey(j));
+			}
+		}
+
+		//fizzled ribbons are missing from the field until they re-form
+		final int shown = Math.max(0, field.size() - ribbons.getFizzled());
+		final Vec3 back = RibbonRules.socket(feet, bodyYaw, height, Taldain.Mastery.LAUNCH);
+		final Vec3 centre = feet.add(0, height * 0.55, 0);
+		for (int j = 0; j < shown; j++)
+		{
+			targets.put(field.get(j), new Target(orbitCurve(back, centre, j, shown, time), FIELD));
+		}
+		return targets;
+	}
+
+	//canon cushioning: a ribbon rises from the sand below and cups the falling master's feet
+	private static Vec3[] cushionCurve(Vec3 ground, Vec3 feet, int index, int count, double time)
+	{
+		final Vec3[] curve = new Vec3[POINTS];
+		final double angle = index * Math.PI * 2 / count;
+		final Vec3 base = ground.add(Math.cos(angle) * 0.5, 0, Math.sin(angle) * 0.5);
+		final Vec3 cup = feet.add(Math.cos(angle) * 0.25, -0.05, Math.sin(angle) * 0.25);
+		for (int i = 0; i < POINTS; i++)
+		{
+			final double along = i / (double) (POINTS - 1);
+			final double swirl = angle + along * 1.5 + time * 0.1;
+			final double bulge = Math.sin(along * Math.PI) * 0.15;
+			curve[i] = base.lerp(cup, along).add(Math.cos(swirl) * bulge, 0, Math.sin(swirl) * bulge);
+		}
+		return curve;
+	}
+
+	//how far out an action's ribbons are, 0 coiled at the socket to 1 reaching the target
+	private static double reachFraction(SandmasterySpiritwebSubmodule ribbons, Taldain.Mastery mastery, double time)
+	{
+		final double age = time - ribbons.getActionTick(mastery);
+		return switch (mastery)
+		{
+			case STRIKE -> age < MasteryStrike.EXTEND_TICKS
+			               ? age / MasteryStrike.EXTEND_TICKS
+			               : Mth.clamp(1 - (age - MasteryStrike.EXTEND_TICKS) / MasteryStrike.EXTEND_TICKS, 0, 1);
+			case LAUNCH -> age < 2 ? age / 2 : Mth.clamp(1 - (age - 2) / (MasteryLaunch.ACTION_TICKS - 2), 0, 1);
+			//held powers stay reaching while in use
+			default -> 1;
+		};
+	}
+
+	private static Vec3 powerTarget(Player player, SandmasterySpiritwebSubmodule ribbons, Taldain.Mastery mastery, Vec3 feet)
+	{
+		return switch (mastery)
+		{
+			case STRIKE, LAUNCH -> ribbons.getActionTarget(mastery);
+			case PLATFORM -> feet.add(0, -0.9, 0);
+			case CUSHION, ELEVATE -> new Vec3(feet.x, MiscHelper.blockPosAtGround(player).getY() + 1, feet.z);
+		};
+	}
+
+	private static Vec3[] powerCurve(Vec3 socket, Vec3 end, double reach, double phase)
+	{
+		final Vec3[] curve = new Vec3[POINTS];
+		final Vec3 reached = socket.lerp(end, reach);
+		for (int i = 0; i < POINTS; i++)
+		{
+			final double along = i / (double) (POINTS - 1);
+			//a little coil that unwinds as the ribbon reaches out
+			final double coil = 0.15 * (1 - reach) * along;
+			final double angle = along * 9 + phase * 0.2;
+			final double wiggle = Math.sin(along * 6 + phase * 0.3) * 0.05 * reach;
+			curve[i] = socket.lerp(reached, along).add(Math.cos(angle) * coil + wiggle, Math.sin(angle * 0.5) * coil, Math.sin(angle) * coil - wiggle);
+		}
+		return curve;
+	}
+
+	//rooted at the back, spiralling outwards around the master
+	private static Vec3[] orbitCurve(Vec3 back, Vec3 centre, int index, int count, double time)
+	{
+		final Vec3[] curve = new Vec3[POINTS];
+		final double phase = index * Math.PI * 2 / count;
+		final double tier = (index % 3 - 1) * 0.35;
+		for (int i = 0; i < POINTS; i++)
+		{
+			final double along = i / (double) (POINTS - 1);
+			final double angle = phase + time * 0.08 + along * 2.2;
+			final double radius = SandmasteryConstants.FIELD_RADIUS * (0.6 + 0.4 * along);
+			final Vec3 orbit = centre.add(Math.cos(angle) * radius, tier + Math.sin(phase * 2 + time * 0.05 + along * 3) * 0.3, Math.sin(angle) * radius);
+			curve[i] = back.lerp(orbit, Mth.smoothstep(Math.min(1, along * 4)));
+		}
+		return curve;
+	}
+
+	//ropes trail toward their target curves, the root stiff and the tip lagging, so ribbons flow when the master moves
+	private static Map<Integer, Rope> follow(Map<Integer, Rope> ropes, Map<Integer, Target> targets, float dt)
+	{
+		ropes.keySet().retainAll(targets.keySet());
+		for (Map.Entry<Integer, Target> entry : targets.entrySet())
+		{
+			final Target target = entry.getValue();
+			final Rope rope = ropes.computeIfAbsent(entry.getKey(), key -> new Rope());
+			//new ribbons, and ribbons turning into a cushion, grow out from their root instead of popping in
+			if (rope.points == null || (rope.group != target.group() && target.group() == Taldain.Mastery.CUSHION.ordinal()))
+			{
+				rope.points = new Vec3[POINTS];
+				Arrays.fill(rope.points, target.curve()[0]);
+			}
+			rope.group = target.group();
+			for (int i = 0; i < POINTS; i++)
+			{
+				final double rate = 40 - 28 * (i / (double) (POINTS - 1));
+				rope.points[i] = rope.points[i].lerp(target.curve()[i], 1 - Math.exp(-rate * dt));
+			}
+		}
+		return ropes;
+	}
+
+	//time is NaN for the plain sand pass, which is lit evenly. Only the sheen pass reads the twist
+	private static void draw(VertexConsumer consumer, Matrix4f pose, Vec3[] rope, Vec3 cam, boolean skipNearEye, int light, double time)
+	{
+		//one width vector per point, along the rope's direction there, so neighbouring segments meet at their joints
+		final Vec3[] sides = new Vec3[POINTS];
+		final Vec3[] normals = new Vec3[POINTS];
+		for (int i = 0; i < POINTS; i++)
+		{
+			final Vec3 before = rope[Math.max(0, i - 1)];
+			final Vec3 after = rope[Math.min(POINTS - 1, i + 1)];
+			sides[i] = side(before, after, rope[i], cam, width(i));
+			normals[i] = Double.isNaN(time) ? UP : twistNormal(after.subtract(before), i / (double) (POINTS - 1), time);
+		}
+		for (int i = 0; i < POINTS - 1; i++)
+		{
+			final Vec3 a = rope[i];
+			final Vec3 b = rope[i + 1];
+			if (skipNearEye && a.distanceToSqr(cam) < 0.36)
+			{
+				continue;
+			}
+			final float vA = i / (float) (POINTS - 1);
+			final float vB = (i + 1) / (float) (POINTS - 1);
+			vertex(consumer, pose, a.add(sides[i]), 0, vA, normals[i], alpha(i), light);
+			vertex(consumer, pose, a.subtract(sides[i]), 1, vA, normals[i], alpha(i), light);
+			vertex(consumer, pose, b.subtract(sides[i + 1]), 1, vB, normals[i + 1], alpha(i + 1), light);
+			vertex(consumer, pose, b.add(sides[i + 1]), 0, vB, normals[i + 1], alpha(i + 1), light);
+		}
+	}
+
+	//the strip always turns to face the camera, so the sheen reads off a flat ribbon twisting along its length instead
+	private static Vec3 twistNormal(Vec3 tangent, double along, double time)
+	{
+		if (tangent.lengthSqr() < 1.0e-8)
+		{
+			return new Vec3(0, 1, 0);
+		}
+		final Vec3 forward = tangent.normalize();
+		final Vec3 across = Math.abs(forward.y) > 0.95 ? forward.cross(new Vec3(1, 0, 0)).normalize() : forward.cross(new Vec3(0, 1, 0)).normalize();
+		final Vec3 flat = across.cross(forward);
+		final double twist = along * Math.PI * 1.5 + time * 0.05;
+		return flat.scale(Math.cos(twist)).add(across.scale(Math.sin(twist)));
+	}
+
+	//faces the camera, so the flat ribbon always shows its width
+	private static Vec3 side(Vec3 before, Vec3 after, Vec3 at, Vec3 cam, double halfWidth)
+	{
+		final Vec3 cross = after.subtract(before).cross(cam.subtract(at));
+		return cross.lengthSqr() < 1.0e-8 ? Vec3.ZERO : cross.normalize().scale(halfWidth);
+	}
+
+	private static double width(int i)
+	{
+		return 0.09 * (1 - 0.7 * i / (POINTS - 1));
+	}
+
+	private static int alpha(int i)
+	{
+		return (int) (235 * (1 - 0.8 * i / (POINTS - 1)));
+	}
+
+	private static void vertex(VertexConsumer consumer, Matrix4f pose, Vec3 at, float u, float v, Vec3 normal, int alpha, int light)
+	{
+		consumer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
+				.setColor(245, 242, 238, alpha)
+				.setUv(u, v)
+				.setOverlay(OverlayTexture.NO_OVERLAY)
+				.setLight(light)
+				.setNormal((float) normal.x, (float) normal.y, (float) normal.z);
+	}
+
+	private static void shedDust(ClientLevel level, Vec3 tip)
+	{
+		if (level.random.nextFloat() < 0.02F)
+		{
+			level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock().defaultBlockState()), tip.x, tip.y, tip.z, 0, 0, 0);
+		}
+	}
+}

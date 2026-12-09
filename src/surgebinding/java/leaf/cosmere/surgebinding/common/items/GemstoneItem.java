@@ -1,169 +1,81 @@
 /*
- * File updated ~ 20 - 12 - 2024 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.items;
 
 import leaf.cosmere.api.IHasGemType;
-import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Roshar;
-import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.items.ChargeableItemBase;
-import leaf.cosmere.common.properties.PropTypes;
-import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
-import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingDimensions;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
-import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
+import leaf.cosmere.api.investiture.InvestitureKey;
+import leaf.cosmere.common.items.InvestitureItemBase;
+import leaf.cosmere.surgebinding.common.gems.*;
+import leaf.cosmere.surgebinding.common.investiture.Stormlight;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-public class GemstoneItem extends ChargeableItemBase implements IHasGemType
+import java.util.List;
+
+//spheres, uncut stones and whole cut gems,
+//charging and drawing light live in GemEventHandler
+public class GemstoneItem extends InvestitureItemBase implements IHasGemType, IGemItem
 {
-	private final Roshar.Gemstone gemstone;
-	private final Roshar.GemSize gemSize;
+	private final GemData gemData;
 
-	public GemstoneItem(Roshar.Gemstone gemstone, Roshar.GemSize gemSize)
+	public GemstoneItem(GemData gemData, Properties properties)
 	{
-		super(PropTypes.Items.SIXTY_FOUR.get().rarity(Rarity.UNCOMMON));
-		this.gemstone = gemstone;
-		this.gemSize = gemSize;
+		super(properties);
+		this.gemData = gemData;
 	}
 
 	@Override
-	public int getMaxCharge(ItemStack itemStack)
+	public GemData getGemData()
 	{
-		return Mth.floor(10000 * getMaxChargeModifier()) * itemStack.getCount();
+		return gemData;
 	}
 
 	@Override
-	public float getMaxChargeModifier()
+	public long getInvestitureCapacity(ItemStack stack)
 	{
-		return gemSize.getChargeModifier();
+		return GemRules.INSTANCE.getInvestitureCapacity(stack);
 	}
 
+	@Override
+	public long getLeakTicks(ItemStack stack, InvestitureKey key)
+	{
+		return GemRules.INSTANCE.getLeakTicks(stack, key);
+	}
+
+	@Override
+	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
+	{
+		return Stormlight.isRosharan(key);
+	}
+
+	@Override
+	protected InvestitureKey getFilledKey(ItemStack stack)
+	{
+		return Stormlight.KEY;
+	}
 
 	@Override
 	public Roshar.Gemstone getGemType()
 	{
-		return gemstone;
-	}
-
-	public Roshar.GemSize getSize()
-	{
-		return this.gemSize;
+		return gemData.gem();
 	}
 
 	@Override
-	public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entityItem)
+	@OnlyIn(Dist.CLIENT)
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn)
 	{
-		if (entityItem.level().dimension().equals(SurgebindingDimensions.ROSHAR_DIM_KEY))
+		if (gemData.form() == GemForm.CUT)
 		{
-			if (entityItem.level().isRainingAt(entityItem.blockPosition()) && entityItem.level().isThundering())
-			{
-				if (getCharge(stack) < getMaxCharge(stack))
-				{
-					//gemstones charge faster in the world
-					this.increaseCurrentCharge(stack, 5);
-				}
-			}
+			String cut = Gems.cutOf(stack).getSerializedName();
+			tooltip.add(Component.translatable("tooltip.surgebinding.gem_cut." + cut).withStyle(ChatFormatting.GRAY));
 		}
-		return super.onEntityItemUpdate(stack, entityItem);
-	}
-
-	@Override
-	public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pItemSlot, boolean pIsSelected)
-	{
-		if (!pLevel.dimension().equals(SurgebindingDimensions.ROSHAR_DIM_KEY))
-		{
-			return;
-		}
-
-		if (pLevel.isRainingAt(pEntity.blockPosition()) && pLevel.isThundering())
-		{
-			if (pStack.getItem() instanceof GemstoneItem gemstoneItem)
-			{
-				gemstoneItem.increaseCurrentCharge(pStack);
-			}
-		}
-
-		super.inventoryTick(pStack, pLevel, pEntity, pItemSlot, pIsSelected);
-	}
-
-	@Override
-	public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand)
-	{
-		ItemStack itemStack = pPlayer.getItemInHand(pUsedHand);
-
-		if (pLevel.isClientSide)
-		{
-			return InteractionResultHolder.pass(itemStack);
-		}
-
-		SpiritwebCapability.get(pPlayer).ifPresent(spiritweb ->
-		{
-			SpiritwebCapability data = (SpiritwebCapability) spiritweb;
-
-			boolean hasAnySurgebinding = SurgebindingManifestations.SURGEBINDING_POWERS.values().stream().anyMatch((manifestation -> spiritweb.hasManifestation(manifestation.getManifestation())));
-
-			if (!hasAnySurgebinding)
-			{
-				return;
-			}
-
-			final int charge = getCharge(itemStack);
-
-			SurgebindingSpiritwebSubmodule sb = (SurgebindingSpiritwebSubmodule) data.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
-
-			int playerStormlight = sb.getStormlight();
-
-			final int maxPlayerStormlight = SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get();
-
-			//Get stormlight from gems
-			if (!pPlayer.isCrouching())
-			{
-				//if charge is less than max stormlight, put all charge into player.
-
-				final int attemptedTotal = charge + playerStormlight;
-				if (attemptedTotal <= maxPlayerStormlight)
-				{
-					sb.adjustStormlight(charge, true);
-					setCharge(itemStack, 0);
-				}
-				else
-				{
-					int remainder = attemptedTotal - maxPlayerStormlight;
-					final int chargeLevelUsed = charge - remainder;
-					sb.adjustStormlight(chargeLevelUsed, true);
-					adjustCharge(itemStack, -chargeLevelUsed);
-				}
-			}
-			//put remaining stormlight into gem.
-			else
-			{
-				if (playerStormlight > 0)
-				{
-					if ((charge + playerStormlight) > getMaxCharge(itemStack))
-					{
-						sb.adjustStormlight(-(getMaxCharge(itemStack) - charge), true);
-						setCharge(itemStack, getMaxCharge(itemStack));
-					}
-					else
-					{
-						sb.adjustStormlight(-playerStormlight, true);
-						setCharge(itemStack, (short) (playerStormlight + charge));
-					}
-				}
-			}
-		});
-
-
-		return InteractionResultHolder.consume(itemStack);
+		super.appendHoverText(stack, context, tooltip, flagIn);
 	}
 }

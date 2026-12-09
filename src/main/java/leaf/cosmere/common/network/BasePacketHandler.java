@@ -1,6 +1,7 @@
 package leaf.cosmere.common.network;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -48,5 +49,14 @@ public abstract class BasePacketHandler
 	public void sendToAllInWorld(ICosmerePacket mes, ServerLevel world)
 	{
 		PacketDistributor.sendToPlayersInDimension(world, mes);
+	}
+
+	/**
+	 * Send a packet to everyone who can see the entity, and to the entity if it is a player.<br>
+	 * Must be called Server side.
+	 */
+	public void sendToTrackingAndSelf(ICosmerePacket msg, Entity entity)
+	{
+		PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, msg);
 	}
 }

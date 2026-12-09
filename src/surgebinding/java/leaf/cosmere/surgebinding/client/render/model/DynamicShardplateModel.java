@@ -440,7 +440,7 @@ public class DynamicShardplateModel extends HumanoidModel<LivingEntity>
 		}
 
 		//Cracked Layer
-		if (item.getMaxCharge(pStack) - item.getCharge(pStack) > item.getMaxCharge(pStack) / 4)
+		if (item.getCapacity(pStack) - item.getStored(pStack) > item.getCapacity(pStack) / 4)
 		{
 			VertexConsumer cracksLayer = buffer.getBuffer(RenderType.armorCutoutNoCull(CRACKS1));
 			renderToBuffer(matrixStack, cracksLayer, 15728700, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(255, 255, 255, 255));

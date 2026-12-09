@@ -21,8 +21,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class SurgebindingBlocks
 {
@@ -31,8 +29,8 @@ public class SurgebindingBlocks
 	static Roshar.Gemstone[] gemstone = {Roshar.Gemstone.SAPPHIRE, Roshar.Gemstone.SMOKESTONE, Roshar.Gemstone.RUBY, Roshar.Gemstone.DIAMOND, Roshar.Gemstone.GARNET, Roshar.Gemstone.ZIRCON, Roshar.Gemstone.AMETHYST, Roshar.Gemstone.TOPAZ, Roshar.Gemstone.HELIODOR};
 	public static final Map<Roshar.Gemstone, BlockRegistryObject<GemBlock, BlockItem>> GEM_BLOCKS =
 			Arrays.stream(gemstone)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							gemstone -> BLOCKS.registerWithRarity(
 									gemstone == Roshar.Gemstone.DIAMOND ? "rosharan_diamond_block"
 									                                    : gemstone.getName() + Constants.RegNameStubs.BLOCK,
@@ -59,8 +57,8 @@ public class SurgebindingBlocks
 
 	public static final Map<Roshar.Gemstone, BlockRegistryObject<GemOreBlock, BlockItem>> GEM_ORE =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES_ORE)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							gemstone -> BLOCKS.registerWithRarity(
 									gemstone == Roshar.Gemstone.DIAMOND ? "rosharan_diamond_ore"
 									                                    : gemstone.getName() + Constants.RegNameStubs.ORE,
@@ -69,13 +67,16 @@ public class SurgebindingBlocks
 
 	public static final Map<Roshar.Gemstone, BlockRegistryObject<GemOreBlock, BlockItem>> GEM_ORE_DEEPSLATE =
 			Arrays.stream(EnumUtils.GEMSTONE_TYPES_ORE)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Gemstone.class,
 							gemstone -> BLOCKS.registerWithRarity(
 									gemstone == Roshar.Gemstone.DIAMOND ? "deepslate_rosharan_diamond_ore"
 									                                    : Constants.RegNameStubs.DEEPSLATE + gemstone.getName() + Constants.RegNameStubs.ORE,
 									() -> new GemOreBlock(gemstone),
 									Rarity.UNCOMMON)));
+
+	public static final BlockRegistryObject<GemCuttingStationBlock, BlockItem> GEM_CUTTING_STATION = BLOCKS.register("gem_cutting_station",
+			() -> new GemCuttingStationBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONECUTTER)));
 
 	public static final BlockRegistryObject<LavisPolypBlock, BlockItem> LAVIS_POLYP_BLOCK = BLOCKS.register("lavis_polyp", LavisPolypBlock::new);
 	public static final BlockRegistryObject<PrickletacBlock, BlockItem> PRICKLETAC_BLOCK = BLOCKS.register("prickletac", PrickletacBlock::new);

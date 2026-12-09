@@ -9,9 +9,10 @@ import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
 import leaf.cosmere.sandmastery.common.utils.MiscHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MasteryCushion extends SandmasteryManifestation
 {
@@ -20,51 +21,71 @@ public class MasteryCushion extends SandmasteryManifestation
 		super(mastery);
 	}
 
-	@Override
-	public boolean tick(ISpiritweb data)
+	private static final double LANDING_SPEED = 0.15;
+
+	public static int reach(int ribbons)
 	{
-		if (getMode(data) > 0)
+		return 2 + ribbons * 2;
+	}
+
+	public static double cushionBrake(double vy, double height, double landingSpeed)
+	{
+		if (vy >= -landingSpeed || height <= 0)
 		{
-			return performEffectServer(data);
+			return vy;
 		}
-		return false;
+		final double deceleration = (vy * vy - landingSpeed * landingSpeed) / (2 * height);
+		final double nextSpeed = Math.min(-landingSpeed, vy + deceleration);
+		return Math.min(0, nextSpeed / 0.98 + 0.08);
 	}
 
 	@Override
-	protected int getBaseCost()
+	public boolean isInUse(ISpiritweb data, SandmasterySpiritwebSubmodule submodule, long now)
 	{
-		return 1;
+		LivingEntity living = data.getLiving();
+		if (living.onGround())
+		{
+			return false;
+		}
+		int distFromGround = MiscHelper.distanceFromGround(living);
+		int reach = reach(submodule.getAllocated(mastery));
+		//once a catch starts the ribbon stays up until landing, braking only drops the speed below the start threshold
+		if (submodule.isInUse(mastery))
+		{
+			return distFromGround >= 0 && distFromGround <= reach;
+		}
+		return living.getDeltaMovement().y < -0.1 && distFromGround > 1 && distFromGround <= reach;
 	}
 
-	protected boolean performEffectServer(ISpiritweb data)
+	@Override
+	public void tickRibbons(ISpiritweb data, SandmasterySpiritwebSubmodule submodule, int n, long now)
 	{
-		SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(data);
-
+		if (!submodule.isInUse(mastery))
+		{
+			return;
+		}
 		LivingEntity living = data.getLiving();
 		Vec3 movement = living.getDeltaMovement();
-		if (movement.y > 0)
+		double braked = cushionBrake(movement.y, heightAboveGround(living), LANDING_SPEED);
+		if (braked > movement.y)
 		{
-			return false;
+			//pays for the speed the ribbon takes away, holding the master up against gravity included. Out of sand, the fall goes on
+			if (!submodule.spend(data, 2 * (braked - movement.y)))
+			{
+				return;
+			}
+			living.setDeltaMovement(movement.x, braked, movement.z);
+			living.hurtMarked = true;
 		}
-		double distFromGround = MiscHelper.distanceFromGround(living);
-		if (!(distFromGround > 1 && distFromGround < 10))
-		{
-			return false;
-		}
-
-		if (notEnoughChargedSand(data))
-		{
-			return false;
-		}
-
-		BlockPos groundPos = MiscHelper.blockPosAtGround(data.getLiving());
-		MiscHelper.spawnMasteredSandLine((ServerLevel) data.getLiving().level(), data.getLiving().getEyePosition(), new Vec3(groundPos.getX(), groundPos.getY(), groundPos.getZ()));
-
-		living.setDeltaMovement(movement.multiply(1, 0.05, 1));
-		living.hurtMarked = true;
 		living.resetFallDistance();
-		submodule.adjustHydration(-getHydrationCost(data), true, data);
-		useChargedSand(data);
-		return true;
+		submodule.touch(mastery, now);
+	}
+
+	//from the feet to the top of whatever is below, slabs and sand layers included
+	private static double heightAboveGround(LivingEntity living)
+	{
+		BlockPos ground = MiscHelper.blockPosAtGround(living);
+		VoxelShape shape = living.level().getBlockState(ground).getCollisionShape(living.level(), ground);
+		return living.getY() - (ground.getY() + (shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y)));
 	}
 }

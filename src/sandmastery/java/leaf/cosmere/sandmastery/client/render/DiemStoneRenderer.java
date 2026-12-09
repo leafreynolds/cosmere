@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
@@ -53,16 +54,29 @@ public class DiemStoneRenderer implements BlockEntityRenderer<DiemStoneBE>
 			return;
 		}
 
+		final BakedModel sand = Minecraft.getInstance().getModelManager().getModel(SAND_MODELS.get(look));
+		final int light = look == Look.GLOWING ? LightTexture.FULL_BRIGHT : packedLight;
 		blockRenderer.getModelRenderer().renderModel(
 				poseStack.last(),
 				buffers.getBuffer(RenderType.cutout()),
 				stone.getBlockState(),
-				Minecraft.getInstance().getModelManager().getModel(SAND_MODELS.get(look)),
+				sand,
 				1F, 1F, 1F,
-				look == Look.GLOWING ? LightTexture.FULL_BRIGHT : packedLight,
+				light,
 				packedOverlay,
 				ModelData.EMPTY,
 				RenderType.cutout());
+		//glowing sand shimmers like mother-of-pearl wherever it's drawn
+		blockRenderer.getModelRenderer().renderModel(
+				poseStack.last(),
+				buffers.getBuffer(PearlRenderType.PEARL),
+				stone.getBlockState(),
+				PearlModels.pearlOnly(sand),
+				1F, 1F, 1F,
+				light,
+				packedOverlay,
+				ModelData.EMPTY,
+				null);
 	}
 
 	// charged sand waits for a player who can take a trial, spent sand while they're on cooldown, nothing otherwise

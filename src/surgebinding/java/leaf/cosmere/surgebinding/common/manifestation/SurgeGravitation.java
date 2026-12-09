@@ -1,5 +1,5 @@
 /*
- * File updated ~ 10 - 8 - 2024 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.manifestation;
@@ -7,10 +7,14 @@ package leaf.cosmere.surgebinding.common.manifestation;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Roshar;
+import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -26,6 +30,29 @@ public class SurgeGravitation extends SurgebindingManifestation
 
 	//gravitational attraction
 
+	//server side, every tick while active
+	@Override
+	public boolean tick(ISpiritweb data)
+	{
+		LivingEntity entity = data.getLiving();
+		boolean lashing = (entity.isFallFlying() && !hasWorkingElytra(entity))
+				|| (entity instanceof Player player && player.getAbilities().flying && !player.isCreative() && !player.isSpectator());
+		if (lashing)
+		{
+			SurgebindingSpiritwebSubmodule submodule = SurgebindingSpiritwebSubmodule.getSubmodule(data);
+			if (!submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.GRAVITATION_FLIGHT_BEU_PER_TICK), true))
+			{
+				//out of light, the lashing ends and the radiant falls
+				data.setMode(this, 0);
+				if (entity instanceof Player player)
+				{
+					player.getAbilities().flying = false;
+					player.onUpdateAbilities();
+				}
+			}
+		}
+		return super.tick(data);
+	}
 
 	public static void onLivingAttackEvent(LivingIncomingDamageEvent event)
 	{
@@ -40,7 +67,7 @@ public class SurgeGravitation extends SurgebindingManifestation
 
 					SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) iSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 
-					if (submodule.adjustStormlight(-20, true))
+					if (submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.GRAVITATION_LASH_BEU), true))
 					{
 						final LivingEntity entity = event.getEntity();
 						CosmereAPI.logger.info("%s has launched %s into the sky".formatted(player.getName().getString(), entity.getName().getString()));
@@ -78,12 +105,19 @@ public class SurgeGravitation extends SurgebindingManifestation
 	}
 
 
+	//use elytra item instead if they have it
+	//todo may need to check the elytra curio that some mods have
+	private static boolean hasWorkingElytra(LivingEntity entity)
+	{
+		return entity.getItemBySlot(EquipmentSlot.CHEST).canElytraFly(entity);
+	}
+
 	/**
 	 * gravitation version of {@link FireworkRocketEntity#tick()}.
 	 */
 	public static boolean flyTick(LivingEntity entity)
 	{
-		if (!entity.isFallFlying() || !canFly(entity))
+		if (!entity.isFallFlying() || hasWorkingElytra(entity) || !canFly(entity))
 		{
 			//if we aren't flying, everything else is irrelevant
 			return false;

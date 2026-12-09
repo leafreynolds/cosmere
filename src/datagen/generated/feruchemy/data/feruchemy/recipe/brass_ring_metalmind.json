@@ -3,14 +3,14 @@
   "category": "equipment",
   "group": "ring",
   "key": {
-    "X": {
-      "tag": "c:ingots/brass"
+    "N": {
+      "tag": "c:nuggets/brass"
     }
   },
   "pattern": [
-    " X ",
-    "X X",
-    " X "
+    "NNN",
+    "N N",
+    "NNN"
   ],
   "result": {
     "count": 1,

@@ -8,6 +8,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import leaf.cosmere.common.commands.CosmereCommand;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.commands.subcommands.HeraldCommand;
+import leaf.cosmere.surgebinding.common.commands.subcommands.TestKitCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -18,6 +19,7 @@ public class SurgebindingCommands
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher)
 	{
 		dispatcher.register(CosmereCommand.debug(Commands.literal(Surgebinding.MODID)
-				.then(HeraldCommand.register(dispatcher))));
+				.then(HeraldCommand.register(dispatcher))
+				.then(TestKitCommand.register(dispatcher))));
 	}
 }

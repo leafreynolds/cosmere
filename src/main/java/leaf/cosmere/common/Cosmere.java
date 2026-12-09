@@ -1,5 +1,5 @@
 /*
- * File updated ~ 20 - 12 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.common;
@@ -21,6 +21,7 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,7 @@ public class Cosmere
 		HeightProviderTypesRegistry.HEIGHT_PROVIDER_TYPES.register(modBus);
 
 		CosmereAttachmentsRegistry.ATTACHMENTS.register(modBus);
+		CosmereDataComponents.DATA_COMPONENTS.register(modBus);
 
 		DimensionRegistry.register();
 
@@ -113,7 +115,7 @@ public class Cosmere
 
 	public static Map<Manifestations.ManifestationTypes, ISpiritwebSubmodule> makeSpiritwebSubmodules()
 	{
-		Map<Manifestations.ManifestationTypes, ISpiritwebSubmodule> spiritwebSubmoduleMap = new HashMap<>();
+		Map<Manifestations.ManifestationTypes, ISpiritwebSubmodule> spiritwebSubmoduleMap = new EnumMap<>(Manifestations.ManifestationTypes.class);
 
 		for (IModModule iModModule : modulesLoaded.values())
 		{
@@ -146,7 +148,11 @@ public class Cosmere
 						break;
 				}
 
-				spiritwebSubmoduleMap.put(maniType, iSpiritwebSubmodule);
+				//tools has no manifestation type
+				if (maniType != null)
+				{
+					spiritwebSubmoduleMap.put(maniType, iSpiritwebSubmodule);
+				}
 			}
 		}
 

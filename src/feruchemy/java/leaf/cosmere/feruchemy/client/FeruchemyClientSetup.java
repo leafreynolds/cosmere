@@ -35,7 +35,8 @@ public class FeruchemyClientSetup
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		FeruchemyRenderers.register();
+		//queued since client setup runs mods in parallel
+		event.enqueueWork(FeruchemyRenderers::register);
 
 		CosmereAPI.logger.info("Feruchemy client setup complete!");
 	}

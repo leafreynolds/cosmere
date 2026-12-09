@@ -15,8 +15,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static leaf.cosmere.api.Constants.Strings.*;
 
@@ -29,8 +27,8 @@ public class FeruchemyManifestations
 	public static final Map<Metals.MetalType, ManifestationRegistryObject<FeruchemyManifestation>> FERUCHEMY_POWERS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasAssociatedManifestation)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							metalType ->
 									MANIFESTATIONS.register(
 											metalType.getName(),
@@ -40,8 +38,8 @@ public class FeruchemyManifestations
 	// Keybinds, gated behind the matching power when DynamicKeybinds is installed
 	public static final Map<Metals.MetalType, PowerKeybinds.Def> KEY_ACTIVATORS =
 			FERUCHEMY_POWERS.keySet().stream()
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							metalType -> PowerKeybinds.add(KEY_FERUCHEMY + metalType.getName(), GLFW.GLFW_KEY_UNKNOWN, KEYS_ACTIVATE_CATEGORY,
 									spiritweb -> spiritweb.hasManifestation(FERUCHEMY_POWERS.get(metalType).getManifestation()))
 					));

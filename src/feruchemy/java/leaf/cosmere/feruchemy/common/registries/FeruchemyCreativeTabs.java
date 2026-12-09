@@ -10,6 +10,7 @@ import leaf.cosmere.common.registration.impl.CreativeTabDeferredRegister;
 import leaf.cosmere.common.registration.impl.CreativeTabRegistryObject;
 import leaf.cosmere.feruchemy.common.Feruchemy;
 import leaf.cosmere.feruchemy.common.items.BraceletMetalmindItem;
+import leaf.cosmere.feruchemy.common.items.MedallionMetalmindItem;
 import leaf.cosmere.feruchemy.common.items.NecklaceMetalmindItem;
 import leaf.cosmere.feruchemy.common.items.RingMetalmindItem;
 import net.minecraft.network.chat.Component;
@@ -62,6 +63,14 @@ public class FeruchemyCreativeTabs
 			if (metalType.hasFeruchemicalEffect() && metalType != Metals.MetalType.NICROSIL)
 			{
 				final NecklaceMetalmindItem item = (NecklaceMetalmindItem) FeruchemyItems.METAL_NECKLACES.get(metalType).get();
+				item.addFilled(output);
+			}
+		}
+		for (Metals.MetalType metalType : EnumUtils.METAL_TYPES)
+		{
+			if (metalType.hasFeruchemicalEffect() && metalType != Metals.MetalType.NICROSIL)
+			{
+				final MedallionMetalmindItem item = (MedallionMetalmindItem) FeruchemyItems.METAL_MEDALLIONS.get(metalType).get();
 				item.addFilled(output);
 			}
 		}

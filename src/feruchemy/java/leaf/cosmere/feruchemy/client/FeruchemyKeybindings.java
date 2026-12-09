@@ -14,7 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import static leaf.cosmere.feruchemy.common.registries.FeruchemyManifestations.FERUCHEMY_POWERS;
@@ -22,7 +22,7 @@ import static leaf.cosmere.feruchemy.common.registries.FeruchemyManifestations.F
 @EventBusSubscriber(value = Dist.CLIENT, modid = Feruchemy.MODID)
 public class FeruchemyKeybindings
 {
-	public static final Map<Metals.MetalType, KeyMapping> FERUCHEMY_POWER = new HashMap<>();
+	public static final Map<Metals.MetalType, KeyMapping> FERUCHEMY_POWER = new EnumMap<>(Metals.MetalType.class);
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event)

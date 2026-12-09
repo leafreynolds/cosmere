@@ -1,13 +1,15 @@
 /*
- * File updated ~ 30 - 7 - 2023 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.hemalurgy.common.eventHandlers;
 
+import leaf.cosmere.api.investiture.IInvestitureItem;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
-import leaf.cosmere.common.charge.IChargeable;
+import leaf.cosmere.common.cap.item.DataMapItemCapabilities;
 import leaf.cosmere.common.datamaps.CosmereDataMaps;
 import leaf.cosmere.common.datamaps.SpikeProperties;
+import leaf.cosmere.common.investiture.ItemInvestitureStore;
 import leaf.cosmere.hemalurgy.common.Hemalurgy;
 import leaf.cosmere.hemalurgy.common.capabilities.HemalurgyItemCapabilities;
 import leaf.cosmere.hemalurgy.common.entity.Koloss;
@@ -16,13 +18,11 @@ import leaf.cosmere.hemalurgy.common.items.IHemalurgicInfo;
 import leaf.cosmere.hemalurgy.common.items.SpikeCurio;
 import leaf.cosmere.hemalurgy.common.registries.HemalurgyAttributes;
 import leaf.cosmere.hemalurgy.common.registries.HemalurgyEntityTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
@@ -55,56 +55,42 @@ public class HemalurgyModBusEventHandler
 		event.register(CosmereDataMaps.SPIKE);
 	}
 
-	@SubscribeEvent
-	public static void registerCapabilities(RegisterCapabilitiesEvent event)
+	//data map spikes get the spike cap, a store for feruchemical charge, and a curio slot
+	public static void addDataMapCapabilities()
 	{
-		//the data map is empty until datapacks load, so register every item and check for an
-		//entry at query time. item caps aren't cached, so /reload is picked up straight away
-		for (Item item : BuiltInRegistries.ITEM)
-		{
-			if (item instanceof IHemalurgicInfo)
-			{
-				event.registerItem(
-						HemalurgyItemCapabilities.SPIKE,
-						(stack, context) -> (IHemalurgicInfo) stack.getItem(),
-						item);
-				continue;
-			}
-
-			event.registerItem(
-					HemalurgyItemCapabilities.SPIKE,
-					(stack, context) ->
+		DataMapItemCapabilities.add(
+				HemalurgyItemCapabilities.SPIKE,
+				item -> true,
+				stack ->
+				{
+					if (stack.getItem() instanceof IHemalurgicInfo spike)
 					{
-						SpikeProperties properties = HemalurgyItemCapabilities.getSpikeProperties(stack.getItem());
-						return properties != null ? new DataMapSpikeBehavior(properties) : null;
-					},
-					item);
+						return spike;
+					}
+					SpikeProperties properties = HemalurgyItemCapabilities.getSpikeProperties(stack.getItem());
+					return properties != null ? new DataMapSpikeBehavior(properties) : null;
+				});
 
-			//data-map spikes hold charge too. IChargeable items are covered by main
-			if (!(item instanceof IChargeable))
-			{
-				event.registerItem(
-						CosmereItemCapabilities.CHARGEABLE,
-						(stack, context) ->
-						{
-							SpikeProperties properties = HemalurgyItemCapabilities.getSpikeProperties(stack.getItem());
-							return properties != null ? new DataMapSpikeBehavior(properties) : null;
-						},
-						item);
-			}
+		DataMapItemCapabilities.add(
+				CosmereItemCapabilities.INVESTITURE_STORE,
+				item -> !(item instanceof IInvestitureItem),
+				stack ->
+				{
+					SpikeProperties properties = HemalurgyItemCapabilities.getSpikeProperties(stack.getItem());
+					return properties != null
+					       ? new ItemInvestitureStore(stack, new DataMapSpikeBehavior(properties))
+					       : null;
+				});
 
-			//curios wrapper for data-map spikes. Curios covers ICurioItem items itself
-			if (!(item instanceof ICurioItem))
-			{
-				event.registerItem(
-						CuriosCapability.ITEM,
-						(stack, context) ->
-						{
-							SpikeProperties properties = HemalurgyItemCapabilities.getSpikeProperties(stack.getItem());
-							return properties != null ? new SpikeCurio(stack, new DataMapSpikeBehavior(properties)) : null;
-						},
-						item);
-			}
-		}
+		DataMapItemCapabilities.add(
+				CuriosCapability.ITEM,
+				item -> !(item instanceof ICurioItem),
+				stack ->
+				{
+					SpikeProperties properties = HemalurgyItemCapabilities.getSpikeProperties(stack.getItem());
+					return properties != null
+					       ? new SpikeCurio(stack, new DataMapSpikeBehavior(properties))
+					       : null;
+				});
 	}
 }

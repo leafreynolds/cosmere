@@ -18,7 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import static leaf.cosmere.api.Constants.Strings.KEY_SHARDBLADE;
@@ -34,7 +34,7 @@ public class SurgebindingKeybindings
 	public static KeyMapping REQUEST_STORMLIGHT;
 	public static KeyMapping DISPATCH_STORMLIGHT;
 
-	public static final Map<Roshar.Surges, KeyMapping> SURGEBINDING_POWER = new HashMap<>();
+	public static final Map<Roshar.Surges, KeyMapping> SURGEBINDING_POWER = new EnumMap<>(Roshar.Surges.class);
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event)

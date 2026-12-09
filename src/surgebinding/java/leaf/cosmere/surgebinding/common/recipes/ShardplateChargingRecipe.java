@@ -1,14 +1,24 @@
+/*
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
+ */
+
 package leaf.cosmere.surgebinding.common.recipes;
 
 import leaf.cosmere.api.CosmereTags;
-import leaf.cosmere.surgebinding.common.items.GemstoneItem;
+import leaf.cosmere.api.investiture.IInvestitureStore;
+import leaf.cosmere.api.investiture.StoredInvestiture;
+import leaf.cosmere.surgebinding.common.gems.Gems;
+import leaf.cosmere.surgebinding.common.investiture.Stormlight;
+import leaf.cosmere.surgebinding.common.items.HeatrialItem;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDataComponents;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingRecipes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
@@ -30,10 +40,6 @@ public class ShardplateChargingRecipe extends CustomRecipe
 	{
 		boolean hasGem = false;
 		ItemStack shardplate = null;
-		int plateCharge = 0;
-		int totalStormlight = 0;
-		int gems = 0;
-		ShardplateCurioItem shardplateCurioItem = null;
 
 		for (int i = 0; i < inv.size(); i++)
 		{
@@ -43,7 +49,7 @@ public class ShardplateChargingRecipe extends CustomRecipe
 				continue;
 			}
 
-			if (SHARDPLATE.test(stack))
+			if (isChargeTarget(stack))
 			{
 				//only one allowed
 				if (shardplate != null)
@@ -52,18 +58,13 @@ public class ShardplateChargingRecipe extends CustomRecipe
 				}
 
 				shardplate = stack;
-				shardplateCurioItem = (ShardplateCurioItem) shardplate.getItem();
-				//if is vial and not bottle, check it for contained metals.
-				plateCharge = shardplateCurioItem.getCharge(stack);
 			}
-			else if (stack.getItem() instanceof GemstoneItem gemstoneItem)
+			else if (Gems.isGem(stack))
 			{
 				if (stack.getCount() == 1)
 				{
-					//but multiple nuggets allowed
+					//but multiple gems allowed
 					hasGem = true;
-					gems++;
-					totalStormlight += gemstoneItem.getCharge(stack);
 				}
 				else
 				{
@@ -87,51 +88,71 @@ public class ShardplateChargingRecipe extends CustomRecipe
 			return false;
 		}
 		//Returns true if there is a gem AND if there is space to charge
-		return hasGem && shardplateCurioItem.getMaxCharge(shardplate) > plateCharge;
+		return hasGem && Stormlight.space(shardplate) > 0;
 	}
 
+
+	//shardplate, or a fabrial like a heatrial that holds light
+	private static boolean isChargeTarget(ItemStack stack)
+	{
+		return SHARDPLATE.test(stack) || stack.getItem() instanceof HeatrialItem;
+	}
 
 	@Override
 	public ItemStack assemble(CraftingInput inv, HolderLookup.Provider pRegistryAccess)
 	{
+		for (ItemStack item : inv.items())
+		{
+			if (item.getItem() instanceof HeatrialItem)
+			{
+				ItemStack heatrial = item.copyWithCount(1);
+				IInvestitureStore store = Stormlight.store(heatrial);
+				if (store != null)
+				{
+					store.insert(Stormlight.KEY, transferAmount(inv), false);
+				}
+				return heatrial;
+			}
+		}
+
 		//Determine what kind of plate it is
 		ShardplateCurioItem shardplateItem = null;
 		CompoundTag dataTag = null;
+		CustomData owner = null;
+		IInvestitureStore plate = null;
 		for (ItemStack item : inv.items())
 		{
 			if (item.is(CosmereTags.Items.CURIO_SHARDPLATE))
 			{
 				shardplateItem = (ShardplateCurioItem) item.getItem();
 				dataTag = item.get(SurgebindingDataComponents.SHARD_DATA.get());
+				//the owning radiant lives in custom data, same as the plate's attuned player
+				owner = item.get(DataComponents.CUSTOM_DATA);
+				plate = Stormlight.store(item);
 			}
 		}
 
 		ItemStack itemstack = new ItemStack(shardplateItem);
+		if (owner != null)
+		{
+			itemstack.set(DataComponents.CUSTOM_DATA, owner);
+		}
 		if (dataTag != null && !dataTag.isEmpty())
 		{
 			//copy so the result doesn't share the input's tag
 			itemstack.set(SurgebindingDataComponents.SHARD_DATA.get(), dataTag.copy());
 		}
 
-		for (int i = 0; i < inv.size(); ++i)
-		{
-			ItemStack stackInSlot = inv.getItem(i);
-			if (stackInSlot.isEmpty())
-			{
-				continue;
-			}
+		IInvestitureStore result = Stormlight.store(itemstack);
 
-			if (stackInSlot.getItem() instanceof GemstoneItem gemstoneItem)
+		if (result != null && plate != null)
+		{
+			//keep what the plate already held, then top it up from the gems
+			for (StoredInvestiture stored : plate.contents())
 			{
-				shardplateItem.adjustCharge(itemstack,
-						Math.min(gemstoneItem.getCharge(stackInSlot),
-								shardplateItem.getMaxCharge(itemstack) - shardplateItem.getCharge(itemstack)));
-				break;
+				result.insert(stored.key(), stored.amount(), false);
 			}
-			else if (stackInSlot.is(shardplateItem))
-			{
-				shardplateItem.adjustCharge(itemstack, shardplateItem.getCharge(stackInSlot));
-			}
+			result.insert(Stormlight.KEY, transferAmount(inv), false);
 		}
 
 		return itemstack;
@@ -144,67 +165,73 @@ public class ShardplateChargingRecipe extends CustomRecipe
 
 		List<ItemStack> gemstones = new ArrayList<>();
 		List<Integer> gemstoneIndices = new ArrayList<>();
-		List<Integer> gemstoneCharges = new ArrayList<>();
+		List<Long> gemstoneCharges = new ArrayList<>();
 
-		ItemStack armor = ItemStack.EMPTY;
-		int missing = 0;
-
-		// Step 1: Identify armor and gemstones
 		for (int i = 0; i < inv.size(); i++)
 		{
 			ItemStack stack = inv.getItem(i);
-			if (stack.isEmpty())
+			if (Gems.isGem(stack))
 			{
-				continue;
-			}
-
-			if (stack.is(CosmereTags.Items.CURIO_SHARDPLATE))
-			{
-				armor = stack;
-				ShardplateCurioItem sp = (ShardplateCurioItem) stack.getItem();
-				missing = sp.getMaxCharge(stack) - sp.getCharge(stack);
-			}
-			if (stack.getItem() instanceof GemstoneItem gemstoneItem)
-			{
+				IInvestitureStore store = Stormlight.store(stack);
 				gemstones.add(stack.copy());
 				gemstoneIndices.add(i);
-				gemstoneCharges.add(gemstoneItem.getCharge(stack));
+				gemstoneCharges.add(store == null ? 0L : store.amountOf(Stormlight.KEY));
 			}
 		}
 
-		if (armor.isEmpty() || gemstones.isEmpty() || missing <= 0)
-		{
-			return remaining;
-		}
+		long toTransfer = transferAmount(inv);
+		long totalAvailable = gemstoneCharges.stream().mapToLong(Long::longValue).sum();
 
-		int totalAvailable = gemstoneCharges.stream().mapToInt(Integer::intValue).sum();
-		int toTransfer = Math.min(missing, totalAvailable);
 
-		// Step 2: Weighted drain
-		int transferred = 0;
+		long transferred = 0;
 		for (int j = 0; j < gemstones.size(); j++)
 		{
-			int available = gemstoneCharges.get(j);
-			double ratio = (double) available / totalAvailable;
-			int amountToDrain = (int) Math.floor(toTransfer * ratio);
-
-			// If last donor, absorb remainder
+			long available = gemstoneCharges.get(j);
+			long amountToDrain = 0;
 			if (j == gemstones.size() - 1)
 			{
 				amountToDrain = toTransfer - transferred;
 			}
+			else if (totalAvailable > 0)
+			{
+				amountToDrain = (long) Math.floor(toTransfer * ((double) available / totalAvailable));
+			}
 
-			int newCharge = Math.max(0, available - amountToDrain);
-			GemstoneItem gi = (GemstoneItem) gemstones.get(j).getItem();
-			gi.setCharge(gemstones.get(j), newCharge);
-			remaining.set(gemstoneIndices.get(j), gemstones.get(j));
-
-			transferred += amountToDrain;
+			ItemStack gem = gemstones.get(j);
+			IInvestitureStore store = Stormlight.store(gem);
+			if (store != null && amountToDrain > 0)
+			{
+				transferred += store.extract(Stormlight.KEY, Math.min(available, amountToDrain), false);
+			}
+			remaining.set(gemstoneIndices.get(j), gem);
 		}
 
 		return remaining;
 	}
 
+
+	private static long transferAmount(CraftingInput inv)
+	{
+		long space = 0;
+		long available = 0;
+		for (ItemStack stack : inv.items())
+		{
+			IInvestitureStore store = Stormlight.store(stack);
+			if (store == null)
+			{
+				continue;
+			}
+			if (isChargeTarget(stack))
+			{
+				space = store.insert(Stormlight.KEY, Long.MAX_VALUE / 2, true);
+			}
+			else if (Gems.isGem(stack))
+			{
+				available += store.amountOf(Stormlight.KEY);
+			}
+		}
+		return Math.min(space, available);
+	}
 
 	@Override
 	public boolean canCraftInDimensions(int width, int height)

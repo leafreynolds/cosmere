@@ -13,8 +13,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class SurgebindingAttributes
 {
@@ -22,8 +20,8 @@ public class SurgebindingAttributes
 
 	public static final Map<Roshar.Surges, AttributeRegistryObject<Attribute>> SURGEBINDING_ATTRIBUTES =
 			Arrays.stream(EnumUtils.SURGES)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Roshar.Surges.class,
 							surge ->
 									ATTRIBUTES.register(
 											surge.getName(),

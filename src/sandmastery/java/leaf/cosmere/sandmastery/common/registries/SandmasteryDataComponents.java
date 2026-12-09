@@ -1,5 +1,5 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.common.registries;
@@ -24,7 +24,7 @@ public class SandmasteryDataComponents
 					builder -> builder
 							.persistent(Codec.INT)
 							.networkSynchronized(ByteBufCodecs.VAR_INT));
-	
+
 	// the charged layer count
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGED_SAND_LAYERS =
 			DATA_COMPONENTS.registerComponentType(
@@ -33,11 +33,19 @@ public class SandmasteryDataComponents
 							.persistent(Codec.INT)
 							.networkSynchronized(ByteBufCodecs.VAR_INT));
 
+	//the water in a qido, which is plain water and not investiture
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> QIDO_WATER =
+			DATA_COMPONENTS.registerComponentType(
+					"qido_water",
+					builder -> builder
+							.persistent(Codec.INT)
+							.networkSynchronized(ByteBufCodecs.VAR_INT));
+
 	// Should the pouch display black sand in the output slots first? If false, white sand is prioritized.
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> DISPLAYING_BLACK_SAND =
 			DATA_COMPONENTS.registerComponentType(
-				"displaying_black_sand",
-				builder -> builder
-					.persistent(Codec.BOOL)
-					.networkSynchronized(ByteBufCodecs.BOOL));
+					"displaying_black_sand",
+					builder -> builder
+							.persistent(Codec.BOOL)
+							.networkSynchronized(ByteBufCodecs.BOOL));
 }

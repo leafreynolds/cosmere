@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "medallion",
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "X": {
+      "tag": "c:ingots/bendalloy"
+    }
+  },
+  "pattern": [
+    " S ",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "feruchemy:bendalloy_medallion_metalmind"
+  }
+}

@@ -1,8 +1,10 @@
 package leaf.cosmere.sandmastery.common.eventHandlers;
 
+import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.blocks.entities.SandSpreaderBE;
 import leaf.cosmere.sandmastery.common.datamaps.SandmasteryDataMaps;
+import leaf.cosmere.sandmastery.common.investiture.SandPouchInvestitureStore;
 import leaf.cosmere.sandmastery.common.items.sandpouch.SandpouchItemHandler;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryAttributes;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlockEntitiesRegistry;
@@ -43,6 +45,12 @@ public class SandmasteryModBusEventHandler
 		event.registerItem(
 				Capabilities.ItemHandler.ITEM,
 				(stack, context) -> new SandpouchItemHandler(stack),
+				SandmasteryItems.SAND_POUCH_ITEM.get());
+
+		//the pouch keeps its charge in layer counts rather than main's component, so it brings its own store
+		event.registerItem(
+				CosmereItemCapabilities.INVESTITURE_STORE,
+				(stack, context) -> new SandPouchInvestitureStore(stack),
 				SandmasteryItems.SAND_POUCH_ITEM.get());
 	}
 }

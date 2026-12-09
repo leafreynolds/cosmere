@@ -3,14 +3,14 @@
   "category": "equipment",
   "group": "ring",
   "key": {
-    "X": {
-      "tag": "c:ingots/chromium"
+    "N": {
+      "tag": "c:nuggets/chromium"
     }
   },
   "pattern": [
-    " X ",
-    "X X",
-    " X "
+    "NNN",
+    "N N",
+    "NNN"
   ],
   "result": {
     "count": 1,

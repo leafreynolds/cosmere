@@ -1,26 +1,20 @@
 /*
- * File updated ~ 7 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.client.eventHandlers;
 
-import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.CosmereAPI;
-import leaf.cosmere.api.helpers.StackNBTHelper;
 import leaf.cosmere.sandmastery.client.gui.SandPouchContainerScreen;
 import leaf.cosmere.sandmastery.client.gui.SandSpreaderScreen;
 import leaf.cosmere.sandmastery.client.render.DiemCheckpointRenderer;
 import leaf.cosmere.sandmastery.client.render.DiemStoneRenderer;
 import leaf.cosmere.sandmastery.client.render.DiemTargetRenderer;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryBlockEntitiesRegistry;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.blocks.entities.SandSpreader.SandSpreaderMenu;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
 import leaf.cosmere.sandmastery.common.items.sandpouch.SandPouchContainerMenu;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryEntityTypes;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryMenuTypes;
-import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
+import leaf.cosmere.sandmastery.common.registries.*;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -29,6 +23,13 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.renderer.ShaderInstance;
+import leaf.cosmere.sandmastery.client.render.PearlModels;
+import leaf.cosmere.sandmastery.client.render.PearlRenderType;
+import leaf.cosmere.sandmastery.client.render.PearlSandRenderer;
+import java.io.IOException;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -46,9 +47,9 @@ public class SandmasteryModClientEvents
 		event.enqueueWork(() ->
 		{
 			ItemProperties.register(
-				SandmasteryItems.SAND_JAR_ITEM.asItem(),
-				ResourceLocation.fromNamespaceAndPath("cosmere", "charge_level"),
-				(stack, level, entity, seed) -> 100f * StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0) / SandmasteryConstants.CHARGE_PER_SAND_LAYER);
+					SandmasteryItems.SAND_JAR_ITEM.asItem(),
+					ResourceLocation.fromNamespaceAndPath("cosmere", "charge_level"),
+					(stack, level, entity, seed) -> 100f * SandmasteryItems.SAND_JAR_ITEM.get().getStored(stack) / SandCharge.UNITS_PER_LAYER);
 		});
 
 
@@ -88,6 +89,21 @@ public class SandmasteryModClientEvents
 		event.registerEntityRenderer(SandmasteryEntityTypes.DIEM_TARGET.get(), DiemTargetRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.DIEM_CHECKPOINT_BE.get(), DiemCheckpointRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.DIEM_STONE_BE.get(), DiemStoneRenderer::new);
+		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.TEMPORARY_SAND_BE.get(), PearlSandRenderer::new);
+		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.GLOWING_SAND_BE.get(), PearlSandRenderer::new);
+		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.SAND_JAR_BE.get(), PearlSandRenderer::new);
+	}
+
+	@SubscribeEvent
+	public static void addPearlToItems(ModelEvent.ModifyBakingResult event)
+	{
+		PearlModels.wrapItemModels(event);
+	}
+
+	@SubscribeEvent
+	public static void registerShaders(RegisterShadersEvent event) throws IOException
+	{
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), Sandmastery.rl("rendertype_pearl"), DefaultVertexFormat.NEW_ENTITY), PearlRenderType::setShader);
 	}
 
 	// models that no block uses directly, so they aren't loaded unless asked for

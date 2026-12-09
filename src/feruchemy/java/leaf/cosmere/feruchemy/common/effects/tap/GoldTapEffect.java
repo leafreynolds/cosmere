@@ -1,13 +1,14 @@
 /*
- * File updated ~ 21 - 02 - 2024 ~ Gerbagel
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.feruchemy.common.effects.tap;
 
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.EntityHelper;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.common.charge.MetalmindChargeHelper;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import leaf.cosmere.common.registry.AttributesRegistry;
 import leaf.cosmere.feruchemy.common.effects.FeruchemyEffectBase;
 import leaf.cosmere.feruchemy.common.manifestation.FeruchemyGold;
@@ -16,7 +17,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 
@@ -86,7 +86,6 @@ public class GoldTapEffect extends FeruchemyEffectBase
 	}
 
 
-
 	public static void onLivingHurtEvent(LivingIncomingDamageEvent event)
 	{
 		if (event.isCanceled())
@@ -101,11 +100,8 @@ public class GoldTapEffect extends FeruchemyEffectBase
 			//take less damage when tapping
 			if (strength > 6 && event.getEntity() instanceof Player player)
 			{
-				// the cost of not dying should be all the extra damage * 50
-				int amount = (int) (event.getAmount() - player.getHealth()) * 50;
-				final ItemStack metalmind = MetalmindChargeHelper.adjustMetalmindChargeExact(player, Metals.MetalType.GOLD, -amount, true, true);
-
-				if (!metalmind.isEmpty())
+				long amount = InvestitureUnits.fromBeu((int) (event.getAmount() - player.getHealth()) * 50 * FeruchemyCharge.BEU_PER_MODE_SECOND);
+				if (FeruchemyCharge.adjust(player, Metals.MetalType.GOLD, -amount, true))
 				{
 					event.setAmount((float) Math.floor(player.getHealth() - 1));
 				}

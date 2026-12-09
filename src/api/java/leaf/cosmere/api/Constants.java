@@ -37,7 +37,6 @@ public class Constants
 	public static class NBT
 	{
 
-		public static final String CHARGE_LEVEL = "charge_level";
 
 		public static final String ATTUNED_PLAYER = "attuned_player";
 		public static final String ATTUNED_PLAYER_NAME = "attuned_player_name";
@@ -61,6 +60,7 @@ public class Constants
 		public static final String BRACELET = "_bracelet";
 		public static final String RING = "_ring";
 		public static final String NECKLACE = "_necklace";
+		public static final String MEDALLION = "_medallion";
 		public static final String INGOT = "_ingot";
 		public static final String NUGGET = "_nugget";
 		public static final String SPIKE = "_spike";

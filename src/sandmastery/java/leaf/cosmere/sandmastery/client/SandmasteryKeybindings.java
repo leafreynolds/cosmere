@@ -15,15 +15,17 @@ public class SandmasteryKeybindings
 
 	public static KeyMapping SANDMASTERY_LAUNCH;
 	public static KeyMapping SANDMASTERY_ELEVATE;
-	public static KeyMapping SANDMASTERY_PROJECTILE;
+	public static KeyMapping SANDMASTERY_STRIKE;
 	public static KeyMapping SANDMASTERY_PLATFORM;
+	public static KeyMapping SANDMASTERY_BOOST;
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event)
 	{
 		SANDMASTERY_LAUNCH = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_LAUNCH);
 		SANDMASTERY_ELEVATE = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_ELEVATE);
-		SANDMASTERY_PROJECTILE = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_PROJECTILE);
+		SANDMASTERY_STRIKE = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_STRIKE);
 		SANDMASTERY_PLATFORM = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_PLATFORM);
+		SANDMASTERY_BOOST = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_BOOST);
 	}
 }

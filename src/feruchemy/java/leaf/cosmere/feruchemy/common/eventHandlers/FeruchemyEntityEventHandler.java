@@ -1,11 +1,14 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.feruchemy.common.eventHandlers;
 
+import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.EntityHelper;
+import leaf.cosmere.api.investiture.InvestitureAccessEvent;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import leaf.cosmere.common.items.GodMetalAlloyNuggetItem;
 import leaf.cosmere.common.items.GodMetalNuggetItem;
 import leaf.cosmere.common.items.MetalNuggetItem;
@@ -34,6 +37,17 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 @EventBusSubscriber(modid = Feruchemy.MODID)
 public class FeruchemyEntityEventHandler
 {
+	//a feruchemist storing all their identity can tap anyone's metalminds
+	//https://coppermind.net/wiki/Summary:The_Bands_of_Mourning#Chapter_3
+	@SubscribeEvent
+	public static void onInvestitureAccess(InvestitureAccessEvent event)
+	{
+		if (event.getEntity() instanceof Player player && FeruchemyCharge.isStoringIdentity(player))
+		{
+			event.getAccess().allowAnyIdentityFor(Manifestations.ManifestationTypes.FERUCHEMY.getName());
+		}
+	}
+
 	@SubscribeEvent
 	public static void onEntityInteract(PlayerInteractEvent.EntityInteract event)
 	{
