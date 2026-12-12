@@ -22,6 +22,7 @@ public class SandmasteryServerConfig implements ICosmereConfig
 	public final ModConfigSpec.DoubleValue MAX_ABSORB;
 	public final ModConfigSpec.IntValue FIZZLE_XP_SCALE;
 	public final ModConfigSpec.IntValue FIZZLE_REFORM_TICKS;
+	public final ModConfigSpec.DoubleValue SHIELD_PASSIVE_FACTOR;
 	public final ModConfigSpec.IntValue STARTING_HYDRATION;
 	public final ModConfigSpec.IntValue MAX_HYDRATION;
 	public final ModConfigSpec.IntValue OVERMASTERY_DURATION;
@@ -54,6 +55,8 @@ public class SandmasteryServerConfig implements ICosmereConfig
 		FIZZLE_XP_SCALE = builder.comment("Mastery xp gap at which a head-on ribbon clash is most likely to fizzle only the weaker master's ribbon").defineInRange("fizzleXpScale", 20000, 1, 10000000);
 
 		FIZZLE_REFORM_TICKS = builder.comment("Ticks a fizzled ribbon takes to re-form").defineInRange("fizzleReformTicks", 60, 0, 6000);
+
+		SHIELD_PASSIVE_FACTOR = builder.comment("How well the rest of the ribbon field still guards while the master focuses on holding a shield, 1 being as well as ever").defineInRange("shieldPassiveFactor", 0.25, 0.0, 1.0);
 
 		STARTING_HYDRATION = builder.comment("Starting hydration a player has when they spawn into the world for the first time").defineInRange("startingHydration", 10000, 1, 100000);
 		MAX_HYDRATION = builder.comment("Max hydration a player can have").defineInRange("maxHydration", 10000, 1, 100000);
@@ -106,6 +109,7 @@ public class SandmasteryServerConfig implements ICosmereConfig
 		MAX_ABSORB.clearCache();
 		FIZZLE_XP_SCALE.clearCache();
 		FIZZLE_REFORM_TICKS.clearCache();
+		SHIELD_PASSIVE_FACTOR.clearCache();
 		GIVE_QIDO_ON_FIRST_LOGIN.clearCache();
 		QIDO_MAX_FILL.clearCache();
 		STARTING_HYDRATION.clearCache();

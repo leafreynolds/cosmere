@@ -1,5 +1,11 @@
 package leaf.cosmere.sandmastery.client.render;
 
+import leaf.cosmere.sandmastery.common.manifestation.MasteryBuilding;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.LevelRenderer;
+import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import leaf.cosmere.api.Taldain;
@@ -29,6 +35,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -48,6 +55,7 @@ public final class RibbonRenderer
 	private static final int POINTS = 16;
 	private static final Vec3 UP = new Vec3(0, 1, 0);
 	private static final double RENDER_RANGE = 64;
+	private static final double RIBBON_SHEEN = 0.55;
 	//group a rope is shaped by: a power's ordinal, or the orbiting field
 	private static final int FIELD = -1;
 	private static final Map<Integer, Map<Integer, Rope>> ROPES = new HashMap<>();
@@ -82,6 +90,7 @@ public final class RibbonRenderer
 		final MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
 		final Matrix4f pose = poseStack.last().pose();
 		final List<Drawn> drawn = new ArrayList<>();
+		final List<Carried> carried = new ArrayList<>();
 
 		final Set<Integer> seen = new HashSet<>();
 		for (Player player : level.players())
@@ -92,7 +101,8 @@ public final class RibbonRenderer
 			}
 			SpiritwebCapability.get(player).ifPresent(spiritweb ->
 			{
-				final Map<Integer, Target> targets = targetCurves(player, SandmasterySpiritwebSubmodule.get(spiritweb), time, partial);
+				final SandmasterySpiritwebSubmodule ribbons = SandmasterySpiritwebSubmodule.get(spiritweb);
+				final Map<Integer, Target> targets = ribbons.ribbonsFormed() ? targetCurves(player, ribbons, time, partial) : Map.of();
 				if (targets.isEmpty())
 				{
 					return;
@@ -104,7 +114,11 @@ public final class RibbonRenderer
 				final int light = mc.getEntityRenderDispatcher().getPackedLightCoords(player, partial);
 				for (Rope rope : ropes.values())
 				{
-					drawn.add(new Drawn(rope.points, ours, light));
+					drawn.add(new Drawn(rope.points, ours, light, rope.widthScale, rope.tabNormal));
+					if (rope.carried != null)
+					{
+						carried.add(new Carried(rope.points[POINTS - 1], rope.carried));
+					}
 					shedDust(level, rope.points[POINTS - 1]);
 				}
 			});
@@ -116,10 +130,11 @@ public final class RibbonRenderer
 			final VertexConsumer consumer = buffers.getBuffer(type);
 			for (Drawn ribbon : drawn)
 			{
-				draw(consumer, pose, ribbon.points(), cam, ribbon.skipNearEye(), ribbon.light(), type == PearlRenderType.RIBBON_PEARL ? time : Double.NaN);
+				draw(consumer, pose, ribbon, cam, type == PearlRenderType.RIBBON_PEARL ? time : Double.NaN);
 			}
 			buffers.endBatch(type);
 		}
+		drawCarried(poseStack, buffers, level, carried, time);
 		poseStack.popPose();
 		ROPES.keySet().retainAll(seen);
 	}
@@ -133,18 +148,59 @@ public final class RibbonRenderer
 		}
 	}
 
-	private record Drawn(Vec3[] points, boolean skipNearEye, int light)
+	//blocks the building ribbons are carrying, held at their tips
+	private record Carried(Vec3 at, BlockState block)
 	{
 	}
 
-	private record Target(Vec3[] curve, int group)
+	private static void drawCarried(PoseStack poseStack, MultiBufferSource.BufferSource buffers, ClientLevel level, List<Carried> carried, double time)
 	{
+		if (carried.isEmpty())
+		{
+			return;
+		}
+		final BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
+		for (Carried block : carried)
+		{
+			poseStack.pushPose();
+			poseStack.translate(block.at().x, block.at().y, block.at().z);
+			//a slow tumble, so it reads as held by the ribbon rather than placed
+			poseStack.mulPose(Axis.YP.rotationDegrees((float) (time * 6 % 360)));
+			poseStack.scale(0.6F, 0.6F, 0.6F);
+			poseStack.translate(-0.5, -0.5, -0.5);
+			blocks.renderSingleBlock(block.block(), poseStack, buffers, LevelRenderer.getLightColor(level, BlockPos.containing(block.at())), OverlayTexture.NO_OVERLAY);
+			poseStack.popPose();
+		}
+		buffers.endBatch();
+	}
+
+	private record Drawn(Vec3[] points, boolean skipNearEye, int light, double widthScale, @Nullable Vec3 tabNormal)
+	{
+	}
+
+	//tabNormal, when set, gives the ribbon small foothold tabs sticking out that way
+	private record Target(Vec3[] curve, int group, double widthScale, @Nullable Vec3 tabNormal, @Nullable BlockState carried)
+	{
+		private Target(Vec3[] curve, int group)
+		{
+			this(curve, group, 1, null, null);
+		}
+
+		private Target(Vec3[] curve, int group, double widthScale, @Nullable Vec3 tabNormal)
+		{
+			this(curve, group, widthScale, tabNormal, null);
+		}
 	}
 
 	private static final class Rope
 	{
 		private Vec3[] points;
 		private int group;
+		private double widthScale = 1;
+		@Nullable
+		private Vec3 tabNormal;
+		@Nullable
+		private BlockState carried;
 	}
 
 	//rope keys stay with the ribbon, so a ribbon flows from the orbit to its power and back instead of the ropes swapping places
@@ -196,10 +252,20 @@ public final class RibbonRenderer
 			final int n = keys.size();
 			for (int k = 0; k < n; k++)
 			{
-				final Vec3[] curve = mastery == Taldain.Mastery.CUSHION
-				                     ? cushionCurve(end, feet, k, n, time)
-				                     : powerCurve(socket.add(right.scale((k - (n - 1) / 2.0) * 0.12)), end.add(right.scale((k - (n - 1) / 2.0) * 0.12)), reach, time + k * 7);
-				targets.put(keys.get(k), new Target(curve, mastery.ordinal()));
+				final Vec3 spread = right.scale((k - (n - 1) / 2.0) * 0.12);
+				targets.put(keys.get(k), switch (mastery)
+				{
+					case CUSHION -> new Target(cushionCurve(end, feet, k, n, time), mastery.ordinal());
+					case STAIR ->
+					{
+						final Vec3 face = Vec3.atLowerCornerOf(ribbons.getStairFace().getNormal());
+						yield new Target(stairCurve(end, face, k, n), mastery.ordinal(), 0.35, face);
+					}
+					case SHIELD -> new Target(shieldCurve(feet.add(0, height * 0.7, 0), player.getViewVector(partial), k, n, time), mastery.ordinal());
+					case BUILDING -> buildingTarget(ribbons.getCarry(k), socket.add(spread), end.add(spread), time, time + k * 7);
+					case DECOY -> new Target(powerCurve(socket.add(spread), end.add(spread), reach, time + k * 7), mastery.ordinal(), 0.35, null);
+					default -> new Target(powerCurve(socket.add(spread), end.add(spread), reach, time + k * 7), mastery.ordinal());
+				});
 			}
 		}
 		//reserve the booster didn't lend keeps guarding, unless boosting pulled it all out of the field
@@ -222,6 +288,26 @@ public final class RibbonRenderer
 		return targets;
 	}
 
+	//a ribbon carrying a block reaches out with it from the shoulder, sets it down as it lands, and coils back for the next.
+	//Between blocks it stays coiled; with none carried lately it reaches to where the guide was placed
+	private static Target buildingTarget(@Nullable SandmasterySpiritwebSubmodule.Carry carry, Vec3 socket, Vec3 placed, double time, double phase)
+	{
+		final int group = Taldain.Mastery.BUILDING.ordinal();
+		if (carry == null || time >= carry.start() + MasteryBuilding.CARRY_LINGER)
+		{
+			return new Target(powerCurve(socket, placed, 1, phase), group);
+		}
+		final Vec3 cell = Vec3.atCenterOf(carry.pos());
+		final double out = carry.land() - carry.start();
+		final double age = time - carry.start();
+		if (age < out)
+		{
+			return new Target(powerCurve(socket, cell, Mth.smoothstep(age / out), phase), group, 1, null, carry.block());
+		}
+		final double back = Mth.clamp((age - out) / (MasteryBuilding.CARRY_CYCLE - out), 0, 1);
+		return new Target(powerCurve(socket, cell, 1 - Mth.smoothstep(back), phase), group);
+	}
+
 	//canon cushioning: a ribbon rises from the sand below and cups the falling master's feet
 	private static Vec3[] cushionCurve(Vec3 ground, Vec3 feet, int index, int count, double time)
 	{
@@ -235,6 +321,40 @@ public final class RibbonRenderer
 			final double swirl = angle + along * 1.5 + time * 0.1;
 			final double bulge = Math.sin(along * Math.PI) * 0.15;
 			curve[i] = base.lerp(cup, along).add(Math.cos(swirl) * bulge, 0, Math.sin(swirl) * bulge);
+		}
+		return curve;
+	}
+
+	//a thin ribbon pressed flat up the face of the block stepped onto, from its foot to the top edge
+	private static Vec3[] stairCurve(Vec3 topEdge, Vec3 face, int index, int count)
+	{
+		final Vec3[] curve = new Vec3[POINTS];
+		final Vec3 across = face.cross(UP).normalize();
+		final Vec3 top = topEdge.add(face.scale(0.02)).add(across.scale((index - (count - 1) / 2.0) * 0.2));
+		final Vec3 bottom = top.subtract(0, 1, 0);
+		for (int i = 0; i < POINTS; i++)
+		{
+			final double along = i / (double) (POINTS - 1);
+			curve[i] = bottom.lerp(top, along).add(across.scale(Math.sin(along * Math.PI * 2) * 0.08));
+		}
+		return curve;
+	}
+
+	//concentric arcs spinning in a disc before the chest, facing where the master looks
+	private static Vec3[] shieldCurve(Vec3 chest, Vec3 look, int index, int count, double time)
+	{
+		final Vec3[] curve = new Vec3[POINTS];
+		final Vec3 facing = look.normalize();
+		final Vec3 u = Math.abs(facing.y) > 0.95 ? facing.cross(new Vec3(1, 0, 0)).normalize() : facing.cross(UP).normalize();
+		final Vec3 v = u.cross(facing);
+		final Vec3 centre = chest.add(facing);
+		final double radius = 0.35 + 0.55 * (index + 1) / count;
+		final double spin = time * 0.15 * (index % 2 == 0 ? 1 : -1) + index * 1.3;
+		for (int i = 0; i < POINTS; i++)
+		{
+			//most of the way round, so each ring reads as a ribbon rather than a hoop
+			final double angle = spin + i / (double) (POINTS - 1) * Math.PI * 1.7;
+			curve[i] = centre.add(u.scale(Math.cos(angle) * radius)).add(v.scale(Math.sin(angle) * radius));
 		}
 		return curve;
 	}
@@ -258,7 +378,9 @@ public final class RibbonRenderer
 	{
 		return switch (mastery)
 		{
-			case STRIKE, LAUNCH -> ribbons.getActionTarget(mastery);
+			case STRIKE, LAUNCH, STAIR, WALL, BUILDING, DECOY -> ribbons.getActionTarget(mastery);
+			//the shield draws its own disc
+			case SHIELD -> feet;
 			case PLATFORM -> feet.add(0, -0.9, 0);
 			case CUSHION, ELEVATE -> new Vec3(feet.x, MiscHelper.blockPosAtGround(player).getY() + 1, feet.z);
 		};
@@ -306,12 +428,16 @@ public final class RibbonRenderer
 			final Target target = entry.getValue();
 			final Rope rope = ropes.computeIfAbsent(entry.getKey(), key -> new Rope());
 			//new ribbons, and ribbons turning into a cushion, grow out from their root instead of popping in
-			if (rope.points == null || (rope.group != target.group() && target.group() == Taldain.Mastery.CUSHION.ordinal()))
+			final boolean growsFromRoot = target.group() == Taldain.Mastery.CUSHION.ordinal() || target.group() == Taldain.Mastery.STAIR.ordinal();
+			if (rope.points == null || (rope.group != target.group() && growsFromRoot))
 			{
 				rope.points = new Vec3[POINTS];
 				Arrays.fill(rope.points, target.curve()[0]);
 			}
 			rope.group = target.group();
+			rope.widthScale = target.widthScale();
+			rope.tabNormal = target.tabNormal();
+			rope.carried = target.carried();
 			for (int i = 0; i < POINTS; i++)
 			{
 				final double rate = 40 - 28 * (i / (double) (POINTS - 1));
@@ -322,8 +448,11 @@ public final class RibbonRenderer
 	}
 
 	//time is NaN for the plain sand pass, which is lit evenly. Only the sheen pass reads the twist
-	private static void draw(VertexConsumer consumer, Matrix4f pose, Vec3[] rope, Vec3 cam, boolean skipNearEye, int light, double time)
+	private static void draw(VertexConsumer consumer, Matrix4f pose, Drawn ribbon, Vec3 cam, double time)
 	{
+		final Vec3[] rope = ribbon.points();
+		final boolean skipNearEye = ribbon.skipNearEye();
+		final int light = ribbon.light();
 		//one width vector per point, along the rope's direction there, so neighbouring segments meet at their joints
 		final Vec3[] sides = new Vec3[POINTS];
 		final Vec3[] normals = new Vec3[POINTS];
@@ -331,9 +460,10 @@ public final class RibbonRenderer
 		{
 			final Vec3 before = rope[Math.max(0, i - 1)];
 			final Vec3 after = rope[Math.min(POINTS - 1, i + 1)];
-			sides[i] = side(before, after, rope[i], cam, width(i));
+			sides[i] = side(before, after, rope[i], cam, width(i) * ribbon.widthScale());
 			normals[i] = Double.isNaN(time) ? UP : twistNormal(after.subtract(before), i / (double) (POINTS - 1), time);
 		}
+		final double sheen = Double.isNaN(time) ? 1 : RIBBON_SHEEN;
 		for (int i = 0; i < POINTS - 1; i++)
 		{
 			final Vec3 a = rope[i];
@@ -344,10 +474,29 @@ public final class RibbonRenderer
 			}
 			final float vA = i / (float) (POINTS - 1);
 			final float vB = (i + 1) / (float) (POINTS - 1);
-			vertex(consumer, pose, a.add(sides[i]), 0, vA, normals[i], alpha(i), light);
-			vertex(consumer, pose, a.subtract(sides[i]), 1, vA, normals[i], alpha(i), light);
-			vertex(consumer, pose, b.subtract(sides[i + 1]), 1, vB, normals[i + 1], alpha(i + 1), light);
-			vertex(consumer, pose, b.add(sides[i + 1]), 0, vB, normals[i + 1], alpha(i + 1), light);
+			vertex(consumer, pose, a.add(sides[i]), 0, vA, normals[i], alpha(i, sheen), light);
+			vertex(consumer, pose, a.subtract(sides[i]), 1, vA, normals[i], alpha(i, sheen), light);
+			vertex(consumer, pose, b.subtract(sides[i + 1]), 1, vB, normals[i + 1], alpha(i + 1, sheen), light);
+			vertex(consumer, pose, b.add(sides[i + 1]), 0, vB, normals[i + 1], alpha(i + 1, sheen), light);
+		}
+		if (ribbon.tabNormal() != null)
+		{
+			drawFootholds(consumer, pose, rope, ribbon.tabNormal(), light, (int) (230 * sheen));
+		}
+	}
+
+	//small shelves sticking out of the block face, for the stair's footholds
+	private static void drawFootholds(VertexConsumer consumer, Matrix4f pose, Vec3[] rope, Vec3 face, int light, int alpha)
+	{
+		final Vec3 across = face.cross(UP).normalize().scale(0.12);
+		final Vec3 out = face.scale(0.15);
+		for (int i : new int[]{4, 8, 12})
+		{
+			final Vec3 at = rope[i];
+			vertex(consumer, pose, at.add(across), 0, 0, UP, alpha, light);
+			vertex(consumer, pose, at.subtract(across), 1, 0, UP, alpha, light);
+			vertex(consumer, pose, at.subtract(across).add(out), 1, 1, UP, alpha, light);
+			vertex(consumer, pose, at.add(across).add(out), 0, 1, UP, alpha, light);
 		}
 	}
 
@@ -377,9 +526,9 @@ public final class RibbonRenderer
 		return 0.09 * (1 - 0.7 * i / (POINTS - 1));
 	}
 
-	private static int alpha(int i)
+	private static int alpha(int i, double strength)
 	{
-		return (int) (235 * (1 - 0.8 * i / (POINTS - 1)));
+		return (int) (235 * strength * (1 - 0.8 * i / (POINTS - 1)));
 	}
 
 	private static void vertex(VertexConsumer consumer, Matrix4f pose, Vec3 at, float u, float v, Vec3 normal, int alpha, int light)

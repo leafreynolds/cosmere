@@ -10,6 +10,12 @@ public final class RibbonRules
 	{
 	}
 
+	//building: blocks the ribbons carry from the offhand, one a second per ribbon, spread evenly over the ticks
+	public static int carriedBlocksThisTick(int ribbons, long tick)
+	{
+		return (int) (ribbons * tick / 20 - ribbons * (tick - 1) / 20);
+	}
+
 	//booster: spare reserve ribbons split evenly between the powers in use, the leftover going to the one used last
 	public static int boostShare(int pool, int powersInUse, boolean usedMostRecently)
 	{
@@ -43,6 +49,12 @@ public final class RibbonRules
 		return Mth.clamp(Math.abs(xpA - xpB) / (double) xpScale, 0, 0.9);
 	}
 
+	//stair footholds: a full block with one ribbon, half a block more per extra ribbon, up to two blocks
+	public static float stairStepHeight(int ribbons)
+	{
+		return ribbons <= 0 ? 0 : Math.min(2.0F, 1.0F + 0.5F * (ribbons - 1));
+	}
+
 	//where a power's ribbons anchor on the body, from the feet position and body yaw
 	public static Vec3 socket(Vec3 feet, float bodyYaw, float height, Taldain.Mastery mastery)
 	{
@@ -54,7 +66,10 @@ public final class RibbonRules
 			case STRIKE -> feet.add(0, height * 0.8, 0).add(right.scale(0.35));
 			case PLATFORM -> feet.add(0, height * 0.8, 0).subtract(right.scale(0.35));
 			case CUSHION -> feet.add(0, height * 0.5, 0);
-			case ELEVATE -> feet.add(0, height * 0.25, 0);
+			case ELEVATE, STAIR -> feet.add(0, height * 0.25, 0);
+			case WALL, DECOY -> feet.add(0, height * 0.5, 0);
+			case SHIELD -> feet.add(0, height * 0.7, 0).add(forward.scale(0.3));
+			case BUILDING -> feet.add(0, height * 0.8, 0).add(right.scale(0.35));
 		};
 	}
 }

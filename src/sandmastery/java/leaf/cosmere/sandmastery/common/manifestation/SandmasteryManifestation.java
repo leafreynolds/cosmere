@@ -52,6 +52,11 @@ public class SandmasteryManifestation extends Manifestation
 	{
 	}
 
+	// runs every tick whether or not ribbons are allocated, so a power can tidy up after its ribbons are taken away
+	public void tickAlways(ISpiritweb data, SandmasterySpiritwebSubmodule submodule, long now)
+	{
+	}
+
 	@Override
 	public Holder<Attribute> getAttribute()
 	{

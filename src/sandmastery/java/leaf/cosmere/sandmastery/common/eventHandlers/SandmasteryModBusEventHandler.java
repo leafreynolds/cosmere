@@ -13,6 +13,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import leaf.cosmere.sandmastery.common.entities.SandDecoyEntity;
+import leaf.cosmere.sandmastery.common.registries.SandmasteryEntityTypes;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -26,6 +29,12 @@ public class SandmasteryModBusEventHandler
 	public static void onEntityAttributeModificationEvent(EntityAttributeModificationEvent event)
 	{
 		event.add(EntityType.PLAYER, SandmasteryAttributes.RIBBONS.getHolder());
+	}
+
+	@SubscribeEvent
+	public static void registerEntityAttributes(EntityAttributeCreationEvent event)
+	{
+		event.put(SandmasteryEntityTypes.SAND_DECOY.get(), SandDecoyEntity.createAttributes().build());
 	}
 
 	@SubscribeEvent

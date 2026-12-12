@@ -10,6 +10,7 @@ import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.network.packets.AllocateRibbonsMessage;
 import leaf.cosmere.sandmastery.common.network.packets.DiemCheckpointsMessage;
 import leaf.cosmere.sandmastery.common.network.packets.OpenDiemTrialScreenMessage;
+import leaf.cosmere.sandmastery.common.network.packets.SetBuildGuideMessage;
 import leaf.cosmere.sandmastery.common.network.packets.StartDiemTrialMessage;
 import leaf.cosmere.sandmastery.common.network.packets.SyncMasteryBindsMessage;
 import leaf.cosmere.sandmastery.common.network.packets.SyncRibbonsMessage;
@@ -29,6 +30,10 @@ public class SandmasteryPacketHandler extends BasePacketHandler
 		registrar.playToServer(
 				SyncMasteryBindsMessage.TYPE,
 				SyncMasteryBindsMessage.STREAM_CODEC,
+				ICosmerePacket::handle);
+		registrar.playToServer(
+				SetBuildGuideMessage.TYPE,
+				SetBuildGuideMessage.STREAM_CODEC,
 				ICosmerePacket::handle);
 		registrar.playToServer(
 				AllocateRibbonsMessage.TYPE,

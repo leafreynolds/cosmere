@@ -14,13 +14,13 @@ public class Taldain
 	{
 		ELEVATE(0),
 		PLATFORM(1),
-//		STAIR(2),
+		STAIR(2),
 		LAUNCH(3),
 		STRIKE(4),
-//		WALL(5),
-//		SHIELD(6),
-//		BUILDING(7),
-//		DECOY(8),
+		WALL(5),
+		SHIELD(6),
+		BUILDING(7),
+		DECOY(8),
 		CUSHION(9);
 
 		private final int id;

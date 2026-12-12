@@ -21,7 +21,8 @@ import org.lwjgl.glfw.GLFW;
 public class SandmasteryRibbonScreen extends CosmereScreen
 {
 	private static final ResourceLocation ICON = Sandmastery.rl("textures/icon/sandmastery/.png");
-	private static final int BANNER_WIDTH = 46;
+	private static final int MAX_BANNER_WIDTH = 46;
+	private static final int MIN_BANNER_WIDTH = 30;
 	private static final int GAP = 8;
 	private static final int ROD_Y = 44;
 	private static final int HEADER_HEIGHT = 30;
@@ -55,10 +56,16 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 		return SandmasterySpiritwebSubmodule.POWERS.length + 1;
 	}
 
+	//every banner across the screen, narrower when there are many
+	private int bannerWidth()
+	{
+		return Math.clamp((width - 16) / bannerCount() - GAP, MIN_BANNER_WIDTH, MAX_BANNER_WIDTH);
+	}
+
 	private int bannerLeft(int banner)
 	{
-		final int total = bannerCount() * BANNER_WIDTH + (bannerCount() - 1) * GAP;
-		return width / 2 - total / 2 + banner * (BANNER_WIDTH + GAP);
+		final int total = bannerCount() * bannerWidth() + (bannerCount() - 1) * GAP;
+		return width / 2 - total / 2 + banner * (bannerWidth() + GAP);
 	}
 
 	//keeps the longest banner clear of the bars at the bottom
@@ -82,7 +89,7 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 			final int total = SandmasterySpiritwebSubmodule.getTotalRibbons(player);
 			repeatHeldClick(ribbons, mouseX, mouseY);
 
-			graphics.fill(bannerLeft(0) - 8, ROD_Y - 4, bannerLeft(bannerCount() - 1) + BANNER_WIDTH + 8, ROD_Y, ROD_COLOUR);
+			graphics.fill(bannerLeft(0) - 8, ROD_Y - 4, bannerLeft(bannerCount() - 1) + bannerWidth() + 8, ROD_Y, ROD_COLOUR);
 			for (int banner = 0; banner < bannerCount(); banner++)
 			{
 				drawBanner(graphics, ribbons, banner, mouseX, mouseY);
@@ -108,7 +115,7 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 	private void drawBanner(GuiGraphics graphics, SandmasterySpiritwebSubmodule ribbons, int banner, int mouseX, int mouseY)
 	{
 		final int left = bannerLeft(banner);
-		final int right = left + BANNER_WIDTH;
+		final int right = left + bannerWidth();
 		final Taldain.Mastery mastery = banner == 0 ? null : SandmasterySpiritwebSubmodule.POWERS[banner - 1];
 		final int count = mastery == null ? ribbons.getReserve() : ribbons.getAllocated(mastery);
 		final boolean hovered = mouseX >= left && mouseX < right && mouseY >= ROD_Y && mouseY < bannerBottom(count);
@@ -116,11 +123,12 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 
 		//header with the power's icon and name
 		graphics.fill(left, ROD_Y, right, ROD_Y + HEADER_HEIGHT, darken(colour));
-		graphics.blit(ICON, left + BANNER_WIDTH / 2 - 8, ROD_Y + 2, 0, 0, 16, 16, 16, 16);
+		graphics.blit(ICON, left + bannerWidth() / 2 - 8, ROD_Y + 2, 0, 0, 16, 16, 16, 16);
 		final Component name = Component.translatable(mastery == null ? "gui.sandmastery.in_reserve" : "gui.sandmastery.banner." + mastery.getName());
 		graphics.pose().pushPose();
-		graphics.pose().translate(left + BANNER_WIDTH / 2f, ROD_Y + 20, 0);
-		graphics.pose().scale(0.75f, 0.75f, 1);
+		graphics.pose().translate(left + bannerWidth() / 2f, ROD_Y + 20, 0);
+		final float labelScale = bannerWidth() < 40 ? 0.6f : 0.75f;
+		graphics.pose().scale(labelScale, labelScale, 1);
 		graphics.drawCenteredString(font, name, 0, 0, TEXT_COLOUR);
 		graphics.pose().popPose();
 
@@ -140,11 +148,11 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 		}
 		if (count > shown)
 		{
-			graphics.drawCenteredString(font, "+" + (count - shown), left + BANNER_WIDTH / 2, y - SEGMENT_HEIGHT, TEXT_COLOUR);
+			graphics.drawCenteredString(font, "+" + (count - shown), left + bannerWidth() / 2, y - SEGMENT_HEIGHT, TEXT_COLOUR);
 		}
 
 		//forked swallowtail end
-		final int middle = left + BANNER_WIDTH / 2;
+		final int middle = left + bannerWidth() / 2;
 		for (int row = 0; row < TAIL_HEIGHT; row++)
 		{
 			graphics.fill(left + 3, y + row, middle - row - 1, y + row + 1, colour);
@@ -225,7 +233,7 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 			final int left = bannerLeft(banner);
 			final Taldain.Mastery mastery = banner == 0 ? null : SandmasterySpiritwebSubmodule.POWERS[banner - 1];
 			final int count = mastery == null ? ribbons.getReserve() : ribbons.getAllocated(mastery);
-			if (mouseX >= left && mouseX < left + BANNER_WIDTH && mouseY >= ROD_Y && mouseY < bannerBottom(count))
+			if (mouseX >= left && mouseX < left + bannerWidth() && mouseY >= ROD_Y && mouseY < bannerBottom(count))
 			{
 				return banner;
 			}
@@ -246,6 +254,11 @@ public class SandmasteryRibbonScreen extends CosmereScreen
 			case LAUNCH -> 0xFFD08A3E;
 			case PLATFORM -> 0xFFE3D5B0;
 			case STRIKE -> 0xFFB0623B;
+			case STAIR -> 0xFFCDBB8E;
+			case SHIELD -> 0xFFE8DCC0;
+			case WALL -> 0xFFB89E6A;
+			case BUILDING -> 0xFFD6C48F;
+			case DECOY -> 0xFFC7A982;
 		};
 	}
 

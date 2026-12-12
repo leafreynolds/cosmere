@@ -34,6 +34,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -261,5 +262,26 @@ public class MiscHelper
 			}
 		}
 		return touching;
+	}
+
+	//whether something is in front of a shield raised along look: within about 70 degrees either side
+	public static boolean inShieldCone(Vec3 look, Vec3 toSource)
+	{
+		return toSource.lengthSqr() > 1.0e-8 && look.normalize().dot(toSource.normalize()) > 0.3;
+	}
+
+	//a wall standing on centre, running across facing, rows listed bottom first so it can rise
+	public static List<BlockPos> wallBlocks(BlockPos centre, Direction facing, int width, int height)
+	{
+		final Direction across = facing.getClockWise();
+		final List<BlockPos> blocks = new ArrayList<>();
+		for (int y = 0; y < height; y++)
+		{
+			for (int i = 0; i < width; i++)
+			{
+				blocks.add(centre.relative(across, i - width / 2).above(y));
+			}
+		}
+		return blocks;
 	}
 }

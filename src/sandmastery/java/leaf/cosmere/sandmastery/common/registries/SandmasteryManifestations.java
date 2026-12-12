@@ -39,6 +39,10 @@ public class SandmasteryManifestations
 	public static final PowerKeybinds.Def KEY_ELEVATE = key(KEY_SANDMASTERY_ELEVATE, Taldain.Mastery.ELEVATE);
 	public static final PowerKeybinds.Def KEY_STRIKE = key(KEY_SANDMASTERY_STRIKE, Taldain.Mastery.STRIKE);
 	public static final PowerKeybinds.Def KEY_PLATFORM = key(KEY_SANDMASTERY_PLATFORM, Taldain.Mastery.PLATFORM);
+	public static final PowerKeybinds.Def KEY_WALL = key(KEY_SANDMASTERY_WALL, Taldain.Mastery.WALL);
+	public static final PowerKeybinds.Def KEY_SHIELD = key(KEY_SANDMASTERY_SHIELD, Taldain.Mastery.SHIELD);
+	public static final PowerKeybinds.Def KEY_BUILDING = key(KEY_SANDMASTERY_BUILDING, Taldain.Mastery.BUILDING);
+	public static final PowerKeybinds.Def KEY_DECOY = key(KEY_SANDMASTERY_DECOY, Taldain.Mastery.DECOY);
 	public static final PowerKeybinds.Def KEY_BOOST = PowerKeybinds.add(KEY_SANDMASTERY_BOOST, GLFW.GLFW_KEY_UNKNOWN, KEYS_CATEGORY,
 			spiritweb -> spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.SANDMASTERY));
 
@@ -63,6 +67,16 @@ public class SandmasteryManifestations
 				return new MasteryStrike(mastery);
 			case PLATFORM:
 				return new MasteryPlatform(mastery);
+			case STAIR:
+				return new MasteryStair(mastery);
+			case SHIELD:
+				return new MasteryShield(mastery);
+			case WALL:
+				return new MasteryWall(mastery);
+			case BUILDING:
+				return new MasteryBuilding(mastery);
+			case DECOY:
+				return new MasteryDecoy(mastery);
 			default:
 				return new SandmasteryManifestation(mastery);
 		}

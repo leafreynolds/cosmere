@@ -16,6 +16,8 @@ import leaf.cosmere.gametest.HarnessGameTests;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.investiture.SandCharge;
 import leaf.cosmere.sandmastery.common.items.QidoItem;
+import leaf.cosmere.sandmastery.common.items.sandpouch.SandpouchItemHandler;
+import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryDataComponents;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
 import net.minecraft.gametest.framework.GameTest;
@@ -52,6 +54,20 @@ public class SandInvestitureGameTests
 		IInvestitureStore jarStore = CosmereItemCapabilities.getInvestitureStore(jar);
 		jar.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - SandCharge.LEAK_TICKS);
 		helper.assertTrue(jarStore.totalAmount() == 0, "jar sand still charged after two days");
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void pouchMenuAgreesWithTheLeak(GameTestHelper helper)
+	{
+		ItemStack pouch = pouch(16, 16);
+		SandpouchItemHandler handler = new SandpouchItemHandler(pouch);
+		pouch.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), InvestitureClock.now() - SandCharge.LEAK_TICKS);
+		helper.assertTrue(handler.getChargedLayers() == 0, "the pouch menu still shows charge that leaked away");
+
+		handler.insertItem(SandpouchItemHandler.SLOT_INPUT, new ItemStack(SandmasteryBlocks.TALDAIN_WHITE_SAND_LAYER.asItem(), 2), false);
+		helper.assertTrue(handler.getChargedLayers() == 2, "fresh charged sand should count, has " + handler.getChargedLayers());
+		helper.assertTrue(CosmereItemCapabilities.getInvestitureStore(pouch).totalAmount() == 2 * LAYER, "ribbons can't draw the fresh charge");
 		helper.succeed();
 	}
 

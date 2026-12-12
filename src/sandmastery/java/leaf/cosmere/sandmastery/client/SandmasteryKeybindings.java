@@ -18,6 +18,10 @@ public class SandmasteryKeybindings
 	public static KeyMapping SANDMASTERY_STRIKE;
 	public static KeyMapping SANDMASTERY_PLATFORM;
 	public static KeyMapping SANDMASTERY_BOOST;
+	public static KeyMapping SANDMASTERY_WALL;
+	public static KeyMapping SANDMASTERY_SHIELD;
+	public static KeyMapping SANDMASTERY_BUILDING;
+	public static KeyMapping SANDMASTERY_DECOY;
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event)
@@ -27,5 +31,9 @@ public class SandmasteryKeybindings
 		SANDMASTERY_STRIKE = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_STRIKE);
 		SANDMASTERY_PLATFORM = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_PLATFORM);
 		SANDMASTERY_BOOST = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_BOOST);
+		SANDMASTERY_WALL = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_WALL);
+		SANDMASTERY_SHIELD = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_SHIELD);
+		SANDMASTERY_BUILDING = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_BUILDING);
+		SANDMASTERY_DECOY = PowerKeyMappings.register(event, SandmasteryManifestations.KEY_DECOY);
 	}
 }

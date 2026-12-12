@@ -4,6 +4,7 @@
 
 package leaf.cosmere.sandmastery.common.eventHandlers;
 
+import leaf.cosmere.sandmastery.common.utils.MiscHelper;
 import leaf.cosmere.sandmastery.common.utils.RibbonRules;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -156,7 +157,13 @@ public class SandmasteryCommonEventHandler
 		SpiritwebCapability.get(target).ifPresent(spiritweb ->
 		{
 			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(spiritweb);
-			final double chance = RibbonRules.deflectChance(submodule.fieldCount(), projectile.getDeltaMovement().length(), SandmasteryConfigs.SERVER.MAX_DEFLECT_SPEED.get());
+			final double speed = projectile.getDeltaMovement().length();
+			final double maxSpeed = SandmasteryConfigs.SERVER.MAX_DEFLECT_SPEED.get();
+			//a raised shield catches what comes at its front, the rest of the field barely guards while the master holds it
+			final boolean shielded = submodule.isShieldRaised() && MiscHelper.inShieldCone(target.getLookAngle(), projectile.getDeltaMovement().reverse());
+			final double chance = shielded
+			                      ? RibbonRules.deflectChance(2 * submodule.getShieldRibbons(), speed, maxSpeed * 2)
+			                      : RibbonRules.deflectChance(submodule.fieldCount(), speed, maxSpeed) * passiveFactor(submodule);
 			if (chance <= 0 || target.getRandom().nextDouble() >= chance || !submodule.spend(spiritweb, 1))
 			{
 				return;
@@ -184,14 +191,23 @@ public class SandmasteryCommonEventHandler
 		SpiritwebCapability.get(target).ifPresent(spiritweb ->
 		{
 			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(spiritweb);
-			final int field = submodule.fieldCount();
-			final float absorbed = RibbonRules.meleeAbsorbed(event.getAmount(), field, SandmasteryConfigs.SERVER.MAX_ABSORB.get());
+			final boolean shielded = submodule.isShieldRaised() && MiscHelper.inShieldCone(target.getLookAngle(), attacker.position().subtract(target.position()));
+			final int field = shielded ? 2 * submodule.getShieldRibbons() : submodule.fieldCount();
+			final double maxAbsorb = SandmasteryConfigs.SERVER.MAX_ABSORB.get() * (shielded ? 1.5 : 1);
+			final double factor = shielded ? 1 : passiveFactor(submodule);
+			final float absorbed = (float) (RibbonRules.meleeAbsorbed(event.getAmount(), field, maxAbsorb) * factor);
 			if (absorbed <= 0 || !submodule.spend(spiritweb, absorbed * 0.5))
 			{
 				return;
 			}
 			event.setAmount(event.getAmount() - absorbed);
-			attacker.knockback(0.2 * Math.sqrt(field), target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
+			attacker.knockback(0.2 * Math.sqrt(field) * factor, target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
 		});
+	}
+
+	//holding a shield takes the master's focus off the rest of the field
+	private static double passiveFactor(SandmasterySpiritwebSubmodule submodule)
+	{
+		return submodule.isShieldRaised() ? SandmasteryConfigs.SERVER.SHIELD_PASSIVE_FACTOR.get() : 1;
 	}
 }

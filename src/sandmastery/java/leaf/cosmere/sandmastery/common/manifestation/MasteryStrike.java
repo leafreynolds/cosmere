@@ -7,6 +7,7 @@ import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodul
 import leaf.cosmere.sandmastery.common.config.SandmasteryConfigs;
 import leaf.cosmere.sandmastery.common.diem.trial.DiemTrials;
 import leaf.cosmere.sandmastery.common.entities.DiemTargetEntity;
+import leaf.cosmere.sandmastery.common.utils.MiscHelper;
 import leaf.cosmere.sandmastery.common.utils.RibbonRules;
 import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.server.level.ServerPlayer;
@@ -102,8 +103,14 @@ public class MasteryStrike extends SandmasteryManifestation
 				clash(living, submodule, other, theirs, tip, now);
 				return;
 			}
-			//from the side: the tip touches a ribbon in their field, which fizzles and stops the strike
 			Vec3 middle = other.position().add(0, other.getBbHeight() / 2, 0);
+			//a raised shield meets the strike like another tip, and holds the advantage
+			if (theirs.isShieldRaised() && tip.distanceTo(middle) < SandmasteryConstants.FIELD_RADIUS + 0.5 && MiscHelper.inShieldCone(other.getLookAngle(), tip.subtract(other.getEyePosition())))
+			{
+				shieldClash(living, submodule, other, theirs, tip, now);
+				return;
+			}
+			//from the side: the tip touches a ribbon in their field, which fizzles and stops the strike
 			if (theirs.fieldCount() > 0 && tip.distanceTo(middle) < SandmasteryConstants.FIELD_RADIUS)
 			{
 				theirs.fizzle(other, tip);
@@ -147,5 +154,23 @@ public class MasteryStrike extends SandmasteryManifestation
 			theirs.fizzle(them, at);
 			theirs.endStrike(now, EXTEND_TICKS);
 		}
+	}
+
+	//like a head-on clash with the shield's master counted as more practised; the strike is stopped either way
+	private static void shieldClash(LivingEntity us, SandmasterySpiritwebSubmodule ours, Player them, SandmasterySpiritwebSubmodule theirs, Vec3 at, long now)
+	{
+		int scale = SandmasteryConfigs.SERVER.FIZZLE_XP_SCALE.get();
+		int shieldXp = theirs.getMasteryXp() + scale / 2;
+		boolean onlyWeaker = us.getRandom().nextDouble() < RibbonRules.onlyWeakerFizzlesChance(ours.getMasteryXp(), shieldXp, scale);
+		boolean weAreWeaker = ours.getMasteryXp() < shieldXp;
+		if (!onlyWeaker || weAreWeaker)
+		{
+			ours.fizzle(us, at);
+		}
+		if (!onlyWeaker || !weAreWeaker)
+		{
+			theirs.fizzle(them, at);
+		}
+		ours.endStrike(now, EXTEND_TICKS);
 	}
 }

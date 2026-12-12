@@ -8,6 +8,7 @@ import leaf.cosmere.common.registration.impl.EntityTypeDeferredRegister;
 import leaf.cosmere.common.registration.impl.EntityTypeRegistryObject;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.entities.DiemTargetEntity;
+import leaf.cosmere.sandmastery.common.entities.SandDecoyEntity;
 import leaf.cosmere.sandmastery.common.entities.SandProjectile;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -32,4 +33,13 @@ public class SandmasteryEntityTypes
 							.noSave()
 							.clientTrackingRange(8)
 							.updateInterval(1));
+
+	public static final EntityTypeRegistryObject<SandDecoyEntity> SAND_DECOY =
+			ENTITY_TYPES.register(
+					"sand_decoy",
+					EntityType.Builder.<SandDecoyEntity>of(SandDecoyEntity::new, MobCategory.MISC)
+							.sized(0.6F, 1.8F)
+							.noSave()
+							.clientTrackingRange(8)
+							.updateInterval(2));
 }

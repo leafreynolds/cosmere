@@ -17,6 +17,7 @@ import leaf.cosmere.client.PowerKeyMappings;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.sandmastery.client.SandmasteryKeybindings;
+import leaf.cosmere.sandmastery.client.gui.BuildGuideScreen;
 import leaf.cosmere.sandmastery.client.gui.SandmasteryRibbonScreen;
 import leaf.cosmere.sandmastery.common.Sandmastery;
 import leaf.cosmere.sandmastery.common.config.SandmasteryConfigs;
@@ -32,14 +33,21 @@ import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryEffects;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryManifestations;
+import leaf.cosmere.sandmastery.common.utils.BuildGuide;
 import leaf.cosmere.sandmastery.common.utils.RibbonRules;
 import leaf.cosmere.sandmastery.common.utils.RibbonSand;
 import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,6 +70,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 
 public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 {
@@ -75,6 +85,8 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	private int launchCooldown = 0;
 	private int launchesSinceLeftGround = 0;
 	private int hotkeyFlags = 0;
+	//last tick's keys, so a press can be told from a hold
+	private int lastHotkeyFlags = 0;
 
 	private int diemRank = DiemRank.UNTESTED;
 	private int masteryXp = 0;
@@ -97,6 +109,34 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	private boolean strikeLive = false;
 	private Vec3 strikeFrom = Vec3.ZERO;
 	private Vec3 strikeTip = Vec3.ZERO;
+
+	//where the master was last tick, to spot a stair step up, and the face of the block stepped onto
+	private Vec3 lastPos = Vec3.ZERO;
+	private boolean lastOnGround = false;
+	private Direction stairFace = Direction.NORTH;
+
+	private boolean shieldRaised = false;
+	private int shieldRibbons = 0;
+
+	//the wall's blocks bottom row first. Not saved: an unrefreshed wall crumbles on its own
+	@Nullable
+	private List<BlockPos> wall = null;
+	private int wallWidth = 0;
+	private int wallRows = 0;
+
+	@Nullable
+	private UUID decoy = null;
+
+	private BuildGuide.Guide buildGuide = BuildGuide.Guide.EMPTY;
+	private int buildingHeldTicks = 0;
+	//one block in flight per building ribbon, by ribbon index. Only the server holds the item
+	// shortcut: carries aren't saved, so blocks still in flight when the server stops are lost; save them if that bites
+	private Carry[] carries = new Carry[0];
+	//working out a guide's cells is too slow to do every tick, so they're kept until the guide changes
+	@Nullable
+	private BuildGuide.Guide cellsFor = null;
+	private Set<BlockPos> guideCells = Set.of();
+	private Set<BlockPos> guideScaffold = Set.of();
 
 	// fractions of a hydration point and of a tenth of a layer, waiting until they are whole
 	private double waterDebt = 0;
@@ -137,6 +177,18 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_STRIKE) ? SandmasteryConstants.STRIKE_HOTKEY_FLAG : 0;
 			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_PLATFORM) ? SandmasteryConstants.PLATFORM_HOTKEY_FLAG : 0;
 			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_BOOST) ? SandmasteryConstants.BOOST_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_WALL) ? SandmasteryConstants.WALL_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_SHIELD) ? SandmasteryConstants.SHIELD_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_BUILDING) ? SandmasteryConstants.BUILDING_HOTKEY_FLAG : 0;
+			flags |= PowerKeyMappings.isDown(SandmasteryKeybindings.SANDMASTERY_DECOY) ? SandmasteryConstants.DECOY_HOTKEY_FLAG : 0;
+		}
+
+		//crouch and press the Building key to edit the build guide
+		final int building = SandmasteryConstants.BUILDING_HOTKEY_FLAG;
+		if ((flags & building) != 0 && (hotkeyFlags & building) == 0 && spiritweb.getLiving().isCrouching()
+				&& spiritweb.hasManifestation(power(Taldain.Mastery.BUILDING)))
+		{
+			BuildGuideScreen.open();
 		}
 
 		if (hotkeyFlags != flags)
@@ -188,7 +240,9 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 			{
 				power(mastery).tickRibbons(spiritweb, this, ribbonsFor(mastery), now);
 			}
+			power(mastery).tickAlways(spiritweb, this, now);
 		}
+		lastHotkeyFlags = hotkeyFlags;
 
 		if (getUsedRibbons() > 0 && living.tickCount % 4 == 0 && ribbonCharge < chargeCapacity(total))
 		{
@@ -243,6 +297,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		masteryXp = sandmasteryTag.getInt(SandmasteryConstants.MASTERY_XP_TAG);
 		trialCooldownUntil = sandmasteryTag.getLong(SandmasteryConstants.TRIAL_COOLDOWN_TAG);
 		ribbonCharge = sandmasteryTag.getLong(SandmasteryConstants.RIBBON_CHARGE_TAG);
+		buildGuide = BuildGuide.Guide.load(sandmasteryTag.getCompound(SandmasteryConstants.BUILD_GUIDE_TAG));
 
 		if (sandmasteryTag.contains(SandmasteryConstants.RESERVE_TAG))
 		{
@@ -295,6 +350,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		sandmasteryTag.putInt(SandmasteryConstants.RESERVE_TAG, reserve);
 		sandmasteryTag.put(SandmasteryConstants.ALLOCATED_TAG, writeAllocations());
 		sandmasteryTag.putLong(SandmasteryConstants.RIBBON_CHARGE_TAG, ribbonCharge);
+		sandmasteryTag.put(SandmasteryConstants.BUILD_GUIDE_TAG, buildGuide.save());
 
 		//this shouldn't be necessary, as the spiritweb tag should already have the reference
 		//but we are hunting a null ref, so maybe something gets unassigned somewhere
@@ -322,6 +378,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		tag.putInt("in_use", inUseMask);
 		tag.putBoolean("boosting", boosting);
 		tag.putInt("fizzled", fizzledUntil.size());
+		tag.putInt("stair_face", stairFace.get3DDataValue());
 		tag.putLongArray("action_tick", actionTick);
 		final CompoundTag targets = new CompoundTag();
 		for (Taldain.Mastery mastery : POWERS)
@@ -334,6 +391,22 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 			targets.put(mastery.getName(), pos);
 		}
 		tag.put("action_target", targets);
+		final ListTag carried = new ListTag();
+		for (int k = 0; k < carries.length; k++)
+		{
+			final Carry carry = carries[k];
+			if (carry != null)
+			{
+				final CompoundTag entry = new CompoundTag();
+				entry.putInt("ribbon", k);
+				entry.putLong("pos", carry.pos().asLong());
+				entry.putInt("block", Block.getId(carry.block()));
+				entry.putLong("start", carry.start());
+				entry.putLong("land", carry.land());
+				carried.add(entry);
+			}
+		}
+		tag.put("carries", carried);
 		return tag;
 	}
 
@@ -363,6 +436,13 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		{
 			fizzledUntil.add(Long.MAX_VALUE);
 		}
+		stairFace = Direction.from3DDataValue(tag.getInt("stair_face"));
+		carries = new Carry[0];
+		for (Tag entry : tag.getList("carries", Tag.TAG_COMPOUND))
+		{
+			final CompoundTag carry = (CompoundTag) entry;
+			setCarry(carry.getInt("ribbon"), new Carry(BlockPos.of(carry.getLong("pos")), Block.stateById(carry.getInt("block")), ItemStack.EMPTY, carry.getLong("start"), carry.getLong("land")));
+		}
 	}
 
 	@Override
@@ -371,6 +451,7 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		hydrationLevel = SandmasteryConfigs.SERVER.STARTING_HYDRATION.get();
 		//the sand in the ribbons falls when the master does
 		ribbonCharge = 0;
+		wall = null;
 	}
 
 	@Override
@@ -489,6 +570,10 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	//ribbons orbiting as the defensive field: the reserve, unless boosting into a power, and allocated ones whose power is idle
 	public int fieldCount()
 	{
+		if (!ribbonsFormed())
+		{
+			return 0;
+		}
 		int field = boosting && inUseMask != 0 ? 0 : reserve;
 		for (Taldain.Mastery mastery : POWERS)
 		{
@@ -508,6 +593,12 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	public long getRibbonCharge()
 	{
 		return ribbonCharge;
+	}
+
+	//ribbons are made of sand: with none in them they fall apart until more is drawn
+	public boolean ribbonsFormed()
+	{
+		return ribbonCharge > 0;
 	}
 
 	public void setRibbonCharge(long ribbonCharge)
@@ -590,6 +681,160 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 		actionTick[mastery.ordinal()] = now;
 	}
 
+	public Vec3 getLastPos()
+	{
+		return lastPos;
+	}
+
+	public boolean wasOnGround()
+	{
+		return lastOnGround;
+	}
+
+	public void rememberPosition(Vec3 pos, boolean onGround)
+	{
+		lastPos = pos;
+		lastOnGround = onGround;
+	}
+
+	public Direction getStairFace()
+	{
+		return stairFace;
+	}
+
+	public void setStairFace(Direction face)
+	{
+		stairFace = face;
+	}
+
+	public boolean isShieldRaised()
+	{
+		return shieldRaised;
+	}
+
+	public int getShieldRibbons()
+	{
+		return shieldRibbons;
+	}
+
+	public void setShield(boolean raised, int ribbons)
+	{
+		shieldRaised = raised;
+		shieldRibbons = raised ? ribbons : 0;
+	}
+
+	public boolean hasWall()
+	{
+		return wall != null;
+	}
+
+	@Nullable
+	public List<BlockPos> getWall()
+	{
+		return wall;
+	}
+
+	public int getWallWidth()
+	{
+		return wallWidth;
+	}
+
+	public int getWallRows()
+	{
+		return wallRows;
+	}
+
+	public void setWall(@Nullable List<BlockPos> blocks, int width)
+	{
+		wall = blocks;
+		wallWidth = width;
+		wallRows = 0;
+		stateDirty = true;
+	}
+
+	public void addWallRow()
+	{
+		wallRows++;
+	}
+
+	@Nullable
+	public UUID getDecoy()
+	{
+		return decoy;
+	}
+
+	public void setDecoy(@Nullable UUID decoy)
+	{
+		this.decoy = decoy;
+	}
+
+	public BuildGuide.Guide getBuildGuide()
+	{
+		return buildGuide;
+	}
+
+	public void setBuildGuide(BuildGuide.Guide guide)
+	{
+		buildGuide = guide;
+	}
+
+	public Set<BlockPos> getGuideCells()
+	{
+		refreshGuideCells();
+		return guideCells;
+	}
+
+	public Set<BlockPos> getGuideScaffold()
+	{
+		refreshGuideCells();
+		return guideScaffold;
+	}
+
+	private void refreshGuideCells()
+	{
+		if (cellsFor != buildGuide)
+		{
+			cellsFor = buildGuide;
+			guideCells = BuildGuide.cells(buildGuide.parts());
+			guideScaffold = BuildGuide.scaffold(buildGuide.parts());
+		}
+	}
+
+	// a block a ribbon is carrying out from the offhand: it lands, and is placed, at the land tick
+	public record Carry(BlockPos pos, BlockState block, ItemStack item, long start, long land)
+	{
+	}
+
+	@Nullable
+	public Carry getCarry(int ribbon)
+	{
+		return ribbon < carries.length ? carries[ribbon] : null;
+	}
+
+	public int carrySlots()
+	{
+		return carries.length;
+	}
+
+	public void setCarry(int ribbon, @Nullable Carry carry)
+	{
+		if (ribbon >= carries.length)
+		{
+			carries = Arrays.copyOf(carries, ribbon + 1);
+		}
+		carries[ribbon] = carry;
+		stateDirty = true;
+	}
+
+	public int getBuildingHeldTicks()
+	{
+		return buildingHeldTicks;
+	}
+
+	public void setBuildingHeldTicks(int ticks)
+	{
+		buildingHeldTicks = ticks;
+	}
 
 	public boolean isStrikeLive()
 	{
@@ -629,6 +874,12 @@ public class SandmasterySpiritwebSubmodule implements ISpiritwebSubmodule
 	public boolean isHotkeyDown(int flag)
 	{
 		return (hotkeyFlags & flag) != 0;
+	}
+
+	//true only on the tick the key went down
+	public boolean wasPressed(int flag)
+	{
+		return isHotkeyDown(flag) && (lastHotkeyFlags & flag) == 0;
 	}
 
 	public void updateFlags(int flags)

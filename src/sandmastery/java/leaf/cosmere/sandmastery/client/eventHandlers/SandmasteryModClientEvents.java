@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import leaf.cosmere.sandmastery.client.render.PearlModels;
 import leaf.cosmere.sandmastery.client.render.PearlRenderType;
 import leaf.cosmere.sandmastery.client.render.PearlSandRenderer;
+import leaf.cosmere.sandmastery.client.render.SandDecoyRenderer;
 import java.io.IOException;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -87,6 +88,7 @@ public class SandmasteryModClientEvents
 	{
 		event.registerEntityRenderer(SandmasteryEntityTypes.SAND_PROJECTILE.get(), ThrownItemRenderer::new);
 		event.registerEntityRenderer(SandmasteryEntityTypes.DIEM_TARGET.get(), DiemTargetRenderer::new);
+		event.registerEntityRenderer(SandmasteryEntityTypes.SAND_DECOY.get(), SandDecoyRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.DIEM_CHECKPOINT_BE.get(), DiemCheckpointRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.DIEM_STONE_BE.get(), DiemStoneRenderer::new);
 		event.registerBlockEntityRenderer(SandmasteryBlockEntitiesRegistry.TEMPORARY_SAND_BE.get(), PearlSandRenderer::new);
