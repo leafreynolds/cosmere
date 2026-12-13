@@ -27,7 +27,10 @@ import leaf.cosmere.surgebinding.common.network.packets.SummonShardblade;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingAttributes;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingItems;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -36,14 +39,17 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -193,6 +199,20 @@ public class RadiantPlayerGameTests
 	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
 	public static void activeGravitationLetsYouTakeOff(GameTestHelper helper)
 	{
+		boolean oldSwitch = SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.get();
+		SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.set(true);
+		try
+		{
+			activeGravitationLetsYouTakeOffWithLegacyFlight(helper);
+		}
+		finally
+		{
+			SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.set(oldSwitch);
+		}
+	}
+
+	private static void activeGravitationLetsYouTakeOffWithLegacyFlight(GameTestHelper helper)
+	{
 		FakePlayer player = TestPlayers.standingAt(helper, STAND);
 		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
 		ISpiritweb spiritweb = SpiritwebCapability.get(player).orElseThrow();
@@ -216,6 +236,20 @@ public class RadiantPlayerGameTests
 
 	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
 	public static void lashedFlightCostsButElytraFlightDoesNot(GameTestHelper helper)
+	{
+		boolean oldSwitch = SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.get();
+		SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.set(true);
+		try
+		{
+			legacyFlightCostsButElytraFlightDoesNot(helper);
+		}
+		finally
+		{
+			SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.set(oldSwitch);
+		}
+	}
+
+	private static void legacyFlightCostsButElytraFlightDoesNot(GameTestHelper helper)
 	{
 		FakePlayer player = TestPlayers.standingAt(helper, STAND);
 		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
@@ -304,6 +338,192 @@ public class RadiantPlayerGameTests
 		PacketTestHelper.assertRoundTrips(helper, SummonShardblade.STREAM_CODEC, SummonShardblade.PRESS);
 		PacketTestHelper.assertRoundTrips(helper, SummonShardblade.STREAM_CODEC, SummonShardblade.RELEASE);
 		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void legacyFlightIsOffByDefault(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = SpiritwebCapability.get(player).orElseThrow();
+		Manifestation gravitation = SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).getManifestation();
+		spiritweb.giveManifestation(gravitation, 1);
+		spiritweb.setMode(gravitation, 1);
+		radiant.setStormlight(beu(100));
+		player.setOnGround(false);
+
+		boolean oldSwitch = SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.get();
+		SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.set(false);
+		try
+		{
+			helper.assertFalse(SurgeGravitation.canFly(player), "canFly said yes with legacy flight off");
+			helper.assertFalse(player.tryToStartFallFlying(), "took off without an elytra with legacy flight off");
+		}
+		finally
+		{
+			SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.set(oldSwitch);
+		}
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void lashingsAddUpLikeTheBooks(GameTestHelper helper)
+	{
+		Vec3 down = new Vec3(0, -1, 0);
+		Vec3 up = new Vec3(0, 1, 0);
+		Vec3 north = new Vec3(0, 0, -1);
+
+		Vec3 hover = SurgeGravitation.netPull(List.of(new SurgeGravitation.Lashing(up, 0.5)), down);
+		helper.assertTrue(hover.length() < 1e-9, "a half lashing up should cancel gravity, pull is " + hover);
+
+		Vec3 skyward = SurgeGravitation.netPull(List.of(new SurgeGravitation.Lashing(up, 1)), down);
+		helper.assertTrue(skyward.distanceTo(up) < 1e-9, "a full lashing up should pull up at 1g, pull is " + skyward);
+
+		//just off an axis snaps onto it, further off stays where it was aimed
+		Vec3 nearlyUp = new Vec3(0, Math.cos(Math.toRadians(14)), Math.sin(Math.toRadians(14)));
+		helper.assertTrue(SurgeGravitation.snapToAxis(nearlyUp).equals(up), "14 degrees off up should snap to up, got " + SurgeGravitation.snapToAxis(nearlyUp));
+		Vec3 tilted = new Vec3(0, Math.cos(Math.toRadians(16)), Math.sin(Math.toRadians(16)));
+		helper.assertTrue(SurgeGravitation.snapToAxis(tilted).equals(tilted), "16 degrees off up should stay free, got " + SurgeGravitation.snapToAxis(tilted));
+
+		Vec3 corner = SurgeGravitation.netPull(List.of(new SurgeGravitation.Lashing(up, 1), new SurgeGravitation.Lashing(north, 1)), down);
+		helper.assertTrue(Math.abs(corner.length() - Math.sqrt(2)) < 1e-9, "two full lashings at right angles should pull at root 2, pull is " + corner.length());
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void lashingYourselfAimsStacksAndReleases(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = lashingRadiant(player, radiant);
+
+		lookUp(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
+		helper.assertTrue(SurgeGravitation.hasSelfLashing(player), "lashing yourself added no gravity");
+		helper.assertTrue(GravityChangerAPI.getGravityDirection(player) == Direction.UP, "lashing while looking up should make up down, gravity is " + GravityChangerAPI.getGravityDirection(player));
+
+		//every lashing turns the view with it, so aim again before each one
+		lookNorth(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
+		lookNorth(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
+		//with the cap at 3, even a half lashing more is refused
+		double oldCap = SurgebindingConfigs.SERVER.GRAVITATION_MAX_SELF_LASHINGS.get();
+		SurgebindingConfigs.SERVER.GRAVITATION_MAX_SELF_LASHINGS.set(3.0);
+		try
+		{
+			lookNorth(player);
+			SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.HALF);
+		}
+		finally
+		{
+			SurgebindingConfigs.SERVER.GRAVITATION_MAX_SELF_LASHINGS.set(oldCap);
+		}
+		helper.assertTrue(SurgeGravitation.totalWeight(radiant.selfLashings()) == 3, "the cap let lashings reach " + SurgeGravitation.totalWeight(radiant.selfLashings()));
+
+		//looking up, the closest lashing is the up one
+		lookUp(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_CLOSEST);
+		helper.assertTrue(radiant.selfLashings().stream().allMatch(lashing -> lashing.direction().z < -0.99), "releasing while looking up should leave the north lashings, left " + radiant.selfLashings());
+		helper.assertTrue(GravityChangerAPI.getGravityDirection(player) == Direction.NORTH, "two lashings north should make north down, gravity is " + GravityChangerAPI.getGravityDirection(player));
+
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
+		helper.assertTrue(radiant.selfLashings().isEmpty(), "releasing all left lashings");
+		helper.assertFalse(SurgeGravitation.hasSelfLashing(player), "releasing all left our gravity behind");
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void lashingsCostPerLashingAndEndWithTheLight(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = lashingRadiant(player, radiant);
+
+		lookUp(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.HALF);
+		long before = radiant.getStormlight();
+		SurgeGravitation.tickSelfLashings(spiritweb, radiant);
+		long cost = (long) Math.ceil(beu(0.025 * 1.5) / SurgebindingConfigs.SERVER.HONORBLADE_EFFICIENCY.get());
+		helper.assertTrue(before - radiant.getStormlight() == cost, "a lashing and a half should cost " + InvestitureUnits.format(cost) + " a tick, cost " + InvestitureUnits.format(before - radiant.getStormlight()));
+
+		radiant.setStormlight(0);
+		SurgeGravitation.tickSelfLashings(spiritweb, radiant);
+		helper.assertTrue(radiant.selfLashings().isEmpty(), "running out of light should end the lashings");
+		helper.assertFalse(SurgeGravitation.hasSelfLashing(player), "running out of light left our gravity behind");
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void lettingGoOfGravitationEndsTheLashings(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = lashingRadiant(player, radiant);
+
+		lookUp(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
+		spiritweb.setMode(gravitationPower(), 0);
+		SurgeGravitation.tickSelfLashings(spiritweb, radiant);
+		helper.assertTrue(radiant.selfLashings().isEmpty(), "turning gravitation off should end the lashings");
+		helper.assertFalse(SurgeGravitation.hasSelfLashing(player), "turning gravitation off left our gravity behind");
+		helper.succeed();
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void heldLightSurvivesAHardLanding(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		lashingRadiant(player, radiant);
+		player.setHealth(player.getMaxHealth());
+
+		long before = radiant.getStormlight();
+		LivingDamageEvent.Pre landing = new LivingDamageEvent.Pre(player, new DamageContainer(player.damageSources().fall(), 100f));
+		SurgeGravitation.onLivingDamage(landing);
+		helper.assertTrue(landing.getNewDamage() == player.getHealth() - 1, "a deadly landing should leave half a heart, damage is " + landing.getNewDamage());
+		long cost = (long) Math.ceil(beu(5) / SurgebindingConfigs.SERVER.HONORBLADE_EFFICIENCY.get());
+		helper.assertTrue(before - radiant.getStormlight() == cost, "surviving the landing should cost 5 BEU, cost " + InvestitureUnits.format(before - radiant.getStormlight()));
+
+		//no light, no saving
+		radiant.setStormlight(0);
+		LivingDamageEvent.Pre unlit = new LivingDamageEvent.Pre(player, new DamageContainer(player.damageSources().fall(), 100f));
+		SurgeGravitation.onLivingDamage(unlit);
+		helper.assertTrue(unlit.getNewDamage() == 100f, "a landing with no light was softened to " + unlit.getNewDamage());
+		helper.succeed();
+	}
+
+	private static Manifestation gravitationPower()
+	{
+		return SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).getManifestation();
+	}
+
+	private static ISpiritweb lashingRadiant(FakePlayer player, SurgebindingSpiritwebSubmodule radiant)
+	{
+		ISpiritweb spiritweb = SpiritwebCapability.get(player).orElseThrow();
+		spiritweb.giveManifestation(gravitationPower(), 1);
+		spiritweb.setMode(gravitationPower(), 1);
+		radiant.setStormlight(beu(1000));
+		return spiritweb;
+	}
+
+	private static void lookUp(FakePlayer player)
+	{
+		lookAt(player, new Vec3(0, 1, 0));
+	}
+
+	private static void lookNorth(FakePlayer player)
+	{
+		lookAt(player, new Vec3(0, 0, -1));
+	}
+
+	//yaw and pitch are in the player's own frame, so a lashed player has to turn differently to face a world direction
+	private static void lookAt(FakePlayer player, Vec3 worldDirection)
+	{
+		Vec3 local = RotationUtil.viewWorldToPlayer(worldDirection, player);
+		player.setYRot((float) Math.toDegrees(Math.atan2(-local.x, local.z)));
+		player.setXRot((float) Math.toDegrees(-Math.asin(Math.clamp(local.y, -1, 1))));
 	}
 
 	private static SurgebindingSpiritwebSubmodule radiant(GameTestHelper helper, FakePlayer player)

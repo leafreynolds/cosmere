@@ -20,6 +20,7 @@ import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.gems.Gems;
 import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
+import leaf.cosmere.surgebinding.common.manifestation.SurgeGravitation;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDimensions;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.client.Minecraft;
@@ -51,6 +52,9 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 
 	private boolean herald = false;
 
+	//Lashings on ourselves, not saved: gravitation clears the leftover gravity after a relog
+	private final List<SurgeGravitation.Lashing> selfLashings = new ArrayList<>();
+
 	//a little ew, I'd rather this in an enum utils, but it's the only place that needs it
 	RadiantStateManager idealsManager = new RadiantStateManager();
 	private ISpiritweb spiritweb;
@@ -58,6 +62,11 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	public static SurgebindingSpiritwebSubmodule getSubmodule(ISpiritweb data)
 	{
 		return (SurgebindingSpiritwebSubmodule) data.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
+	}
+
+	public List<SurgeGravitation.Lashing> selfLashings()
+	{
+		return selfLashings;
 	}
 
 	public boolean isHerald()
@@ -136,6 +145,8 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		this.spiritweb = spiritweb;
 		final LivingEntity livingEntity = spiritweb.getLiving();
 		final boolean surgebindingActiveTick = (livingEntity.tickCount + Manifestations.ManifestationTypes.SURGEBINDING.getID()) % 20 == 0;
+
+		SurgeGravitation.tickSelfLashings(spiritweb, this);
 
 		//healing has its own pace, can't wait for the once a second tick
 		//no healing through death

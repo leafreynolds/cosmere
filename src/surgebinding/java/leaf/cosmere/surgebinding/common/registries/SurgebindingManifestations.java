@@ -50,6 +50,15 @@ public class SurgebindingManifestations
 	public static final PowerKeybinds.Def KEY_REQUEST_STORMLIGHT_DEF = PowerKeybinds.add(KEY_REQUEST_STORMLIGHT, GLFW.GLFW_KEY_Z, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasAnySurge);
 	public static final PowerKeybinds.Def KEY_DISPATCH_STORMLIGHT_DEF = PowerKeybinds.add(KEY_DISPATCH_STORMLIGHT, GLFW.GLFW_KEY_Y, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasAnySurge);
 
+	public static final PowerKeybinds.Def KEY_LASH_DEF = PowerKeybinds.add(KEY_LASH, GLFW.GLFW_KEY_H, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
+	public static final PowerKeybinds.Def KEY_UNLASH_DEF = PowerKeybinds.add(KEY_UNLASH, GLFW.GLFW_KEY_J, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
+	public static final PowerKeybinds.Def KEY_LASH_MODIFIER_DEF = PowerKeybinds.add(KEY_LASH_MODIFIER, GLFW.GLFW_KEY_LEFT_SHIFT, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
+
+	private static boolean hasGravitation(ISpiritweb spiritweb)
+	{
+		return spiritweb.hasManifestation(SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).getManifestation());
+	}
+
 	private static boolean hasAnySurge(ISpiritweb spiritweb)
 	{
 		return spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.SURGEBINDING);

@@ -9,6 +9,7 @@ import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import leaf.cosmere.api.Taldain;
+import leaf.cosmere.api.helpers.LashPose;
 import leaf.cosmere.api.helpers.RotationHelper;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.sandmastery.common.Sandmastery;
@@ -258,7 +259,7 @@ public final class RibbonRenderer
 			}
 			final double reach = reachFraction(ribbons, mastery, time);
 			final Vec3 end = powerTarget(player, ribbons, mastery, feet, body);
-			final Vec3 socket = feet.add(turn(body, RibbonRules.socket(bodyYaw, height, mastery)));
+			final Vec3 socket = feet.add(turn(body, LashPose.posed(player, partial, RibbonRules.socket(bodyYaw, height, mastery))));
 			final int n = keys.size();
 			for (int k = 0; k < n; k++)
 			{
@@ -271,7 +272,7 @@ public final class RibbonRenderer
 						final Tabs tabs = new Tabs(Vec3.atLowerCornerOf(ribbons.getStairFace().getNormal()), up);
 						yield new Target(stairCurve(end, tabs, k, n), mastery.ordinal(), 0.35, tabs);
 					}
-					case SHIELD -> new Target(shieldCurve(RotationHelper.bodyPoint(feet, body, 0, height * 0.7, 0), player.getViewVector(partial), body, k, n, time), mastery.ordinal());
+					case SHIELD -> new Target(shieldCurve(feet.add(turn(body, LashPose.posed(player, partial, new Vec3(0, height * 0.7, 0)))), player.getViewVector(partial), body, k, n, time), mastery.ordinal());
 					case BUILDING -> buildingTarget(ribbons.getCarry(k), socket.add(spread), end.add(spread), time, time + k * 7);
 					case DECOY -> new Target(powerCurve(socket.add(spread), end.add(spread), reach, time + k * 7), mastery.ordinal(), 0.35, null);
 					default -> new Target(powerCurve(socket.add(spread), end.add(spread), reach, time + k * 7), mastery.ordinal());
@@ -289,8 +290,8 @@ public final class RibbonRenderer
 
 		//fizzled ribbons are missing from the field until they re-form
 		final int shown = Math.max(0, field.size() - ribbons.getFizzled());
-		final Vec3 back = feet.add(turn(body, RibbonRules.socket(bodyYaw, height, Taldain.Mastery.LAUNCH)));
-		final Vec3 centre = RotationHelper.bodyPoint(feet, body, 0, height * 0.55, 0);
+		final Vec3 back = feet.add(turn(body, LashPose.posed(player, partial, RibbonRules.socket(bodyYaw, height, Taldain.Mastery.LAUNCH))));
+		final Vec3 centre = feet.add(turn(body, LashPose.posed(player, partial, new Vec3(0, height * 0.55, 0))));
 		for (int j = 0; j < shown; j++)
 		{
 			targets.put(field.get(j), new Target(orbitCurve(back, centre, body, j, shown, time), FIELD));

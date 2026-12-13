@@ -4,22 +4,38 @@
 
 package leaf.cosmere.surgebinding.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.Gravity;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Roshar;
+import leaf.cosmere.api.helpers.LashPose;
+import leaf.cosmere.api.investiture.InvestitureUnits;
+import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
+import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
 import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
+import leaf.cosmere.surgebinding.common.network.packets.SyncSelfLashings;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class SurgeGravitation extends SurgebindingManifestation
 {
@@ -35,8 +51,8 @@ public class SurgeGravitation extends SurgebindingManifestation
 	public boolean tick(ISpiritweb data)
 	{
 		LivingEntity entity = data.getLiving();
-		boolean lashing = (entity.isFallFlying() && !hasWorkingElytra(entity))
-				|| (entity instanceof Player player && player.getAbilities().flying && !player.isCreative() && !player.isSpectator());
+		boolean lashing = SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.get() && ((entity.isFallFlying() && !hasWorkingElytra(entity))
+				|| (entity instanceof Player player && player.getAbilities().flying && !player.isCreative() && !player.isSpectator()));
 		if (lashing)
 		{
 			SurgebindingSpiritwebSubmodule submodule = SurgebindingSpiritwebSubmodule.getSubmodule(data);
@@ -53,6 +69,9 @@ public class SurgeGravitation extends SurgebindingManifestation
 		}
 		return super.tick(data);
 	}
+
+	private static final String LASH_SOURCE = "cosmere:lashed";
+	private static final int LASH_PRIORITY = 10;
 
 	public static void onLivingAttackEvent(LivingIncomingDamageEvent event)
 	{
@@ -73,18 +92,170 @@ public class SurgeGravitation extends SurgebindingManifestation
 						CosmereAPI.logger.info("%s has launched %s into the sky".formatted(player.getName().getString(), entity.getName().getString()));
 
 						entity.stopRiding();
-						entity.setPos(event.getEntity().getX(), event.getEntity().getY() + 0.1d, event.getEntity().getZ());
-						entity.setOnGround(false);
-						entity.setJumping(true);
-
-						entity.setDeltaMovement(0, 50, 0);
-
-
-						entity.hurtMarked = true;
+						GravityChangerAPI.addGravity(entity, new Gravity(Direction.UP, LASH_PRIORITY, 1, SurgebindingConfigs.SERVER.GRAVITATION_LASH_TICKS.get(), LASH_SOURCE));
 					}
 				}
 			});
 		}
+	}
+
+
+	//a Basic Lashing on yourself: weight 1 is a Full Lashing, 0.5 a Half Lashing
+	public record Lashing(Vec3 direction, double weight)
+	{
+	}
+
+	public enum LashAction
+	{
+		FULL, HALF, REMOVE_CLOSEST, REMOVE_ALL
+	}
+
+	public static final String SELF_LASH_SOURCE = LashPose.SELF_LASH_SOURCE;
+	private static final int SELF_LASH_PRIORITY = 10;
+
+	private static Manifestation gravitation()
+	{
+		return SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).get();
+	}
+
+	public static void lashSelf(ISpiritweb data, LashAction action)
+	{
+		if (!gravitation().isActive(data))
+		{
+			return;
+		}
+		LivingEntity entity = data.getLiving();
+		List<Lashing> lashings = SurgebindingSpiritwebSubmodule.getSubmodule(data).selfLashings();
+		Vec3 look = entity.getLookAngle();
+		switch (action)
+		{
+			case FULL, HALF ->
+			{
+				double weight = action == LashAction.FULL ? 1 : 0.5;
+				if (totalWeight(lashings) + weight > SurgebindingConfigs.SERVER.GRAVITATION_MAX_SELF_LASHINGS.get() + 1e-9)
+				{
+					return;
+				}
+				lashings.add(new Lashing(snapToAxis(look), weight));
+			}
+			case REMOVE_CLOSEST -> lashings.stream()
+					.max(Comparator.comparingDouble(lashing -> lashing.direction().dot(look)))
+					.ifPresent(lashings::remove);
+			case REMOVE_ALL -> lashings.clear();
+		}
+		applySelfLashings(entity, lashings);
+		syncSelfLashings(entity, lashings);
+	}
+
+	//the owner's client marks their Lashings on screen
+	private static void syncSelfLashings(LivingEntity entity, List<Lashing> lashings)
+	{
+		if (entity instanceof ServerPlayer player)
+		{
+			Surgebinding.packetHandler().sendTo(new SyncSelfLashings(List.copyOf(lashings)), player);
+		}
+	}
+
+	private static final double AXIS_SNAP_COS = Math.cos(Math.toRadians(15));
+
+	public static Vec3 snapToAxis(Vec3 direction)
+	{
+		Vec3 axis = Vec3.atLowerCornerOf(Direction.getNearest(direction.x, direction.y, direction.z).getNormal());
+		return direction.dot(axis) >= AXIS_SNAP_COS ? axis : direction;
+	}
+
+	public static double totalWeight(List<Lashing> lashings)
+	{
+		return lashings.stream().mapToDouble(Lashing::weight).sum();
+	}
+
+	//whatever weight isn't lashed somewhere else still falls the usual way, so a Half Lashing up hovers
+	public static Vec3 netPull(List<Lashing> lashings, Vec3 usualDown)
+	{
+		Vec3 pull = usualDown.scale(Math.max(0, 1 - totalWeight(lashings)));
+		for (Lashing lashing : lashings)
+		{
+			pull = pull.add(lashing.direction().scale(lashing.weight()));
+		}
+		return pull;
+	}
+
+	private static void applySelfLashings(LivingEntity entity, List<Lashing> lashings)
+	{
+		if (lashings.isEmpty())
+		{
+			removeSelfLashing(entity);
+			return;
+		}
+		Vec3 pull = netPull(lashings, Vec3.atLowerCornerOf(GravityChangerAPI.getDefaultGravityDirection(entity).getNormal()));
+		double strength = pull.length();
+		//balanced Lashings have no direction of their own, so keep facing the way we were
+		boolean hovering = strength < 1e-3;
+		Vec3 direction = hovering ? GravityChangerAPI.getGravityVector(entity) : pull;
+		GravityChangerAPI.addGravity(entity, new Gravity(direction, SELF_LASH_PRIORITY, hovering ? 0 : strength, -1, SELF_LASH_SOURCE));
+	}
+
+	public static boolean hasSelfLashing(LivingEntity entity)
+	{
+		return LashPose.hasSelfLashing(entity);
+	}
+
+	//only takes off our own entry, gravity from commands or other mods stays
+	private static void removeSelfLashing(LivingEntity entity)
+	{
+		if (hasSelfLashing(entity))
+		{
+			ArrayList<Gravity> kept = new ArrayList<>(GravityChangerAPI.getGravityList(entity));
+			kept.removeIf(gravity -> SELF_LASH_SOURCE.equals(gravity.source()));
+			GravityChangerAPI.setGravity(entity, kept);
+		}
+	}
+
+	//server side, every tick, active or not, so Lashings can't outlive the light or the surge
+	public static void tickSelfLashings(ISpiritweb data, SurgebindingSpiritwebSubmodule submodule)
+	{
+		LivingEntity entity = data.getLiving();
+		List<Lashing> lashings = submodule.selfLashings();
+		if (lashings.isEmpty())
+		{
+			//Lashings aren't saved, so after a relog or respawn the leftover gravity goes
+			removeSelfLashing(entity);
+			return;
+		}
+		if (!hasSelfLashing(entity))
+		{
+			//something else cleared our gravity, like a command
+			lashings.clear();
+			syncSelfLashings(entity, lashings);
+			return;
+		}
+		long cost = InvestitureUnits.fromBeu(SurgebindingConfigs.SERVER.GRAVITATION_FLIGHT_BEU_PER_TICK.get() * totalWeight(lashings));
+		if (!entity.isAlive() || !gravitation().isActive(data) || !submodule.spendStormlight(cost, true))
+		{
+			//out of light or the surge let go, the radiant falls
+			lashings.clear();
+			removeSelfLashing(entity);
+			syncSelfLashings(entity, lashings);
+		}
+	}
+
+	//held light lets a radiant walk away from any landing with half a heart, if they can pay for it
+	public static void onLivingDamage(LivingDamageEvent.Pre event)
+	{
+		LivingEntity entity = event.getEntity();
+		float survivable = Math.max(0, entity.getHealth() - 1);
+		if (entity.level().isClientSide || !event.getSource().is(DamageTypes.FALL) || event.getNewDamage() <= survivable)
+		{
+			return;
+		}
+		SpiritwebCapability.get(entity).ifPresent(data ->
+		{
+			if (gravitation().isActive(data)
+					&& SurgebindingSpiritwebSubmodule.getSubmodule(data).spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.GRAVITATION_LANDING_BEU), true))
+			{
+				event.setNewDamage(survivable);
+			}
+		});
 	}
 
 	public static boolean canFly(LivingEntity entity)
@@ -93,7 +264,8 @@ public class SurgeGravitation extends SurgebindingManifestation
 		var spiritwebCapability = SpiritwebCapability.get(entity);
 		if (spiritwebCapability.isPresent() && spiritwebCapability.get() instanceof SpiritwebCapability data)
 		{
-			canFly = SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).get().isActive(data);
+			//the old elytra style flight is opt in, self Lashings replace it
+			canFly = SurgebindingConfigs.SERVER.GRAVITATION_LEGACY_FLIGHT.get() && gravitation().isActive(data);
 		}
 
 		if (entity instanceof Player player)
@@ -127,7 +299,7 @@ public class SurgeGravitation extends SurgebindingManifestation
 			var spiritwebCapability = SpiritwebCapability.get(entity);
 			if (spiritwebCapability.isPresent() && spiritwebCapability.get() instanceof SpiritwebCapability data)
 			{
-				Vec3 lookAngle = entity.getLookAngle();
+				Vec3 lookAngle = RotationUtil.vecWorldToPlayer(entity.getLookAngle(), GravityChangerAPI.getGravityDirection(entity));
 				Vec3 deltaMovement = entity.getDeltaMovement();
 				entity.setDeltaMovement(deltaMovement.add(lookAngle.x * 0.1D + (lookAngle.x * 1.5D - deltaMovement.x) * 0.5D, lookAngle.y * 0.1D + (lookAngle.y * 1.5D - deltaMovement.y) * 0.5D, lookAngle.z * 0.1D + (lookAngle.z * 1.5D - deltaMovement.z) * 0.5D));
 				return true;

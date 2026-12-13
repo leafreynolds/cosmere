@@ -41,6 +41,10 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	public final ModConfigSpec.DoubleValue TRANSPORTATION_GLOW_BEU_PER_ENTITY;
 	public final ModConfigSpec.DoubleValue GRAVITATION_FLIGHT_BEU_PER_TICK;
 	public final ModConfigSpec.DoubleValue GRAVITATION_LASH_BEU;
+	public final ModConfigSpec.IntValue GRAVITATION_LASH_TICKS;
+	public final ModConfigSpec.DoubleValue GRAVITATION_MAX_SELF_LASHINGS;
+	public final ModConfigSpec.DoubleValue GRAVITATION_LANDING_BEU;
+	public final ModConfigSpec.BooleanValue GRAVITATION_LEGACY_FLIGHT;
 	public final ModConfigSpec.DoubleValue ADHESION_LASH_BEU;
 	public final ModConfigSpec.DoubleValue ADHESION_REFUND_BEU_PER_SECOND;
 	public final ModConfigSpec.DoubleValue COHESION_BREAK_BEU;
@@ -98,8 +102,12 @@ public class SurgebindingServerConfig implements ICosmereConfig
 		TENSION_BEU_PER_TICK_PER_LEVEL = builder.comment("BEU per tick per mode level for tension").defineInRange("tensionBeuPerTickPerLevel", 0.005, 0.0, 100.0);
 		ILLUMINATION_BEU_PER_TICK = builder.comment("BEU per tick for illumination").defineInRange("illuminationBeuPerTick", 0.004, 0.0, 100.0);
 		TRANSPORTATION_GLOW_BEU_PER_ENTITY = builder.comment("BEU per entity transportation marks with glowing").defineInRange("transportationGlowBeuPerEntity", 0.1, 0.0, 1000.0);
-		GRAVITATION_FLIGHT_BEU_PER_TICK = builder.comment("BEU per tick spent flying with gravitation").defineInRange("gravitationFlightBeuPerTick", 0.025, 0.0, 100.0);
+		GRAVITATION_FLIGHT_BEU_PER_TICK = builder.comment("BEU per tick spent flying with gravitation, per full Lashing when lashing yourself").defineInRange("gravitationFlightBeuPerTick", 0.025, 0.0, 100.0);
 		GRAVITATION_LASH_BEU = builder.comment("BEU per hit to lash a target into the sky").defineInRange("gravitationLashBeu", 2.0, 0.0, 1000.0);
+		GRAVITATION_LASH_TICKS = builder.comment("Ticks a target lashed by a gravitation punch falls toward the sky before its gravity returns").defineInRange("gravitationLashTicks", 60, 1, 1200);
+		GRAVITATION_MAX_SELF_LASHINGS = builder.comment("Most Lashings a radiant can hold on themselves at once, a Half Lashing counts as 0.5").defineInRange("gravitationMaxSelfLashings", 10.0, 0.5, 100.0);
+		GRAVITATION_LANDING_BEU = builder.comment("BEU to survive a landing that would kill, leaving half a heart").defineInRange("gravitationLandingBeu", 5.0, 0.0, 1000.0);
+		GRAVITATION_LEGACY_FLIGHT = builder.comment("Also allow the old gravitation flight: gliding without an elytra and double jump flight").define("gravitationLegacyFlight", false);
 		ADHESION_LASH_BEU = builder.comment("BEU per hit for a full lashing").defineInRange("adhesionLashBeu", 3.0, 0.0, 1000.0);
 		ADHESION_REFUND_BEU_PER_SECOND = builder.comment("BEU refunded per second left when a full lashing is released").defineInRange("adhesionRefundBeuPerSecond", 0.05, 0.0, 1000.0);
 		COHESION_BREAK_BEU = builder.comment("BEU per stone block broken with cohesion").defineInRange("cohesionBreakBeu", 1.0, 0.0, 1000.0);
@@ -224,7 +232,8 @@ public class SurgebindingServerConfig implements ICosmereConfig
 				HEAL_LEVEL_BY_TIER, DAMAGE_RESISTANCE_PER_TIER,
 				COMBAT_BUFF_BEU_PER_SECOND, IDLE_BUFF_BEU_PER_SECOND, WATER_BREATHING_BEU_PER_SECOND, PLATE_LEECH_BEU_PER_SECOND,
 				ABRASION_BEU_PER_TICK_PER_LEVEL, TENSION_BEU_PER_TICK_PER_LEVEL, ILLUMINATION_BEU_PER_TICK,
-				TRANSPORTATION_GLOW_BEU_PER_ENTITY, GRAVITATION_FLIGHT_BEU_PER_TICK, GRAVITATION_LASH_BEU,
+				TRANSPORTATION_GLOW_BEU_PER_ENTITY, GRAVITATION_FLIGHT_BEU_PER_TICK, GRAVITATION_LASH_BEU, GRAVITATION_LASH_TICKS,
+				GRAVITATION_MAX_SELF_LASHINGS, GRAVITATION_LANDING_BEU, GRAVITATION_LEGACY_FLIGHT,
 				ADHESION_LASH_BEU, ADHESION_REFUND_BEU_PER_SECOND, COHESION_BREAK_BEU, DIVISION_IGNITE_BEU,
 				DIVISION_DESTROY_BEU, DIVISION_WITHER_BEU, SOULCAST_BEU, SOULCAST_METAL_BEU,
 				PROGRESSION_BONEMEAL_COST, PROGRESSION_HEAL_COST, PROGRESSION_AGE_UP_COST,

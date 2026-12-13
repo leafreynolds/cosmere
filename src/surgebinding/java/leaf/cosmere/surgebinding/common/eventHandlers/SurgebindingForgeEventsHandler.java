@@ -38,6 +38,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import top.theillusivec4.curios.api.SlotResult;
@@ -149,6 +150,13 @@ public class SurgebindingForgeEventsHandler
 		SurgeGravitation.onLivingAttackEvent(event);
 		SurgeDivision.onLivingAttackEvent(event);
 		SurgeAdhesion.onLivingAttackEvent(event);
+	}
+
+	//after armour, enchantments and held light toughness, so it sees the damage that would really land
+	@SubscribeEvent
+	public static void onLivingDamage(LivingDamageEvent.Pre event)
+	{
+		SurgeGravitation.onLivingDamage(event);
 	}
 
 	@SubscribeEvent

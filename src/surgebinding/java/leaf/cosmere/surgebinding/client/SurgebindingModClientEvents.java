@@ -35,6 +35,11 @@ public class SurgebindingModClientEvents
 				Surgebinding.rl("hud"),
 				(guiGraphics, deltaTracker) -> HUDHandler.onDrawScreenPost(guiGraphics)
 		);
+		guiOverlaysEvent.registerAbove(
+				VanillaGuiLayers.CROSSHAIR,
+				Surgebinding.rl("lashing_markers"),
+				(guiGraphics, deltaTracker) -> LashingMarkers.render(guiGraphics)
+		);
 	}
 
 	@SubscribeEvent

@@ -12,7 +12,9 @@
   ],
   "client": [
     "GuiMixin",
-    "LocalPlayerMixin"
+    "HumanoidModelMixin",
+    "LocalPlayerMixin",
+    "PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -4,18 +4,22 @@
 
 package leaf.cosmere.surgebinding.client;
 
+import leaf.cosmere.api.helpers.LashPose;
 import leaf.cosmere.client.PowerKeyMappings;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.client.render.BridgeCarryPose;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.entity.bridge.BridgeEntity;
+import leaf.cosmere.surgebinding.common.manifestation.SurgeGravitation;
 import leaf.cosmere.surgebinding.common.network.packets.DispatchStormlight;
+import leaf.cosmere.surgebinding.common.network.packets.LashSelf;
 import leaf.cosmere.surgebinding.common.network.packets.RequestStormlight;
 import leaf.cosmere.surgebinding.common.network.packets.SummonShardblade;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -58,6 +62,29 @@ public class SurgebindingForgeClientEvents
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event)
 	{
+		final LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null)
+		{
+			//every player in view eases in and out of the head first pose, not just us
+			for (Player other : player.clientLevel.players())
+			{
+				LashPose.tick(other);
+			}
+
+			if (SpiritwebCapability.get(player).isPresent())
+			{
+				final boolean modified = PowerKeyMappings.isDown(SurgebindingKeybindings.LASH_MODIFIER);
+				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.LASH))
+				{
+					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.HALF : SurgeGravitation.LashAction.FULL));
+				}
+				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.UNLASH))
+				{
+					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.REMOVE_ALL : SurgeGravitation.LashAction.REMOVE_CLOSEST));
+				}
+			}
+		}
+
 		final KeyMapping key = PowerKeyMappings.get(SurgebindingKeybindings.SHARDBLADE);
 		if (key == null || Minecraft.getInstance().player == null)
 		{

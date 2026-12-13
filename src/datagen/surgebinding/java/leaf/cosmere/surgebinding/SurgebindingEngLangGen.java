@@ -231,6 +231,9 @@ public class SurgebindingEngLangGen extends LanguageProvider
 		add(KEY_SHARDBLADE, "Summon/Dismiss Shardblade");
 		add(KEY_REQUEST_STORMLIGHT, "Request Stormlight");
 		add(KEY_DISPATCH_STORMLIGHT, "Dispatch Stormlight");
+		add(KEY_LASH, "Lash Self");
+		add(KEY_UNLASH, "Release Lashing");
+		add(KEY_LASH_MODIFIER, "Lashing Modifier (Half / Release All)");
 		add(KEYS_SURGEBINDING_CATEGORY, "Surgebinding");
 	}
 

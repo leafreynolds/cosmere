@@ -54,7 +54,7 @@ public class ClientNeoForgeEvents
 	}
 
 	@SubscribeEvent
-	public static void onInput(InputEvent.Key event)
+	public static void onInput(ClientTickEvent.Post event)
 	{
 		final LocalPlayer player = Minecraft.getInstance().player;
 
@@ -152,29 +152,38 @@ public class ClientNeoForgeEvents
 					}
 				}
 			}
+		});
+	}
 
-			//PowerSaveActivator/Saver
-			boolean activateSave = Keybindings.ACTIVATE_POWER_SAVE.isDown();
-			boolean savePowerState = Keybindings.SAVE_POWER_SAVE.isDown();
-			if (activateSave || savePowerState)
+	@SubscribeEvent
+	public static void onPowerSaveInput(ClientTickEvent.Pre event)
+	{
+		if (Minecraft.getInstance().player == null || SpiritwebCapability.get(Minecraft.getInstance().player).isEmpty())
+		{
+			return;
+		}
+
+		//PowerSaveActivator/Saver
+		boolean activateSave = Keybindings.ACTIVATE_POWER_SAVE.isDown();
+		boolean savePowerState = Keybindings.SAVE_POWER_SAVE.isDown();
+		if (activateSave || savePowerState)
+		{
+			for (ClientPowerSaveState.PowerSaves powerSave : ClientPowerSaveState.PowerSaves.values())
 			{
-				for (ClientPowerSaveState.PowerSaves powerSave : ClientPowerSaveState.PowerSaves.values())
+				boolean numKeyPressed = Keybindings.getKey(powerSave.getNum()).consumeClick();
+				if (numKeyPressed)
 				{
-					boolean numKeyPressed = Keybindings.getKey(powerSave.getNum()).consumeClick();
-					if (numKeyPressed)
+					if (activateSave)
 					{
-						if (activateSave)
-						{
-							Cosmere.packetHandler().sendToServer(new TogglePowerStateMessage(powerSave.getNum()));
-						}
-						else if (savePowerState)
-						{
-							Cosmere.packetHandler().sendToServer(new SavePowerStateMessage(powerSave.getNum()));
-						}
+						Cosmere.packetHandler().sendToServer(new TogglePowerStateMessage(powerSave.getNum()));
+					}
+					else if (savePowerState)
+					{
+						Cosmere.packetHandler().sendToServer(new SavePowerStateMessage(powerSave.getNum()));
 					}
 				}
 			}
-		});
+		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)

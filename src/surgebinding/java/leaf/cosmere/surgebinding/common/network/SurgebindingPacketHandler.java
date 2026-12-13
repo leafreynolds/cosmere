@@ -8,9 +8,11 @@ import leaf.cosmere.common.network.BasePacketHandler;
 import leaf.cosmere.common.network.ICosmerePacket;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.network.packets.DispatchStormlight;
+import leaf.cosmere.surgebinding.common.network.packets.LashSelf;
 import leaf.cosmere.surgebinding.common.network.packets.RequestStormlight;
 import leaf.cosmere.surgebinding.common.network.packets.ShardbladeHeartbeatMessage;
 import leaf.cosmere.surgebinding.common.network.packets.SummonShardblade;
+import leaf.cosmere.surgebinding.common.network.packets.SyncSelfLashings;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class SurgebindingPacketHandler extends BasePacketHandler
@@ -36,11 +38,19 @@ public class SurgebindingPacketHandler extends BasePacketHandler
 				RequestStormlight.TYPE,
 				RequestStormlight.STREAM_CODEC,
 				ICosmerePacket::handle);
+		registrar.playToServer(
+				LashSelf.TYPE,
+				LashSelf.STREAM_CODEC,
+				ICosmerePacket::handle);
 
 		//server to client
 		registrar.playToClient(
 				ShardbladeHeartbeatMessage.TYPE,
 				ShardbladeHeartbeatMessage.STREAM_CODEC,
+				ICosmerePacket::handle);
+		registrar.playToClient(
+				SyncSelfLashings.TYPE,
+				SyncSelfLashings.STREAM_CODEC,
 				ICosmerePacket::handle);
 	}
 }

@@ -22,6 +22,7 @@ import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
 import leaf.cosmere.api.helpers.DrawHelper;
+import leaf.cosmere.api.helpers.LashPose;
 import leaf.cosmere.api.helpers.PlayerHelper;
 import leaf.cosmere.api.helpers.RotationHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
@@ -277,7 +278,10 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 
 				float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
 				LivingEntity living = spiritweb.getLiving();
-				Vec3 originPoint = RotationHelper.bodyPoint(living.getLightProbePosition(partial), RotationHelper.bodyRotation(living, partial), 0, -0.6, 0);
+				//a chest point under the eyes, moved with the body when a lashed radiant flies head first
+				Vec3 eyes = new Vec3(0, living.getEyeHeight(), 0);
+				Vec3 chest = LashPose.posed(living, partial, eyes.add(0, -0.6, 0)).subtract(eyes);
+				Vec3 originPoint = RotationHelper.bodyPoint(living.getLightProbePosition(partial), RotationHelper.bodyRotation(living, partial), chest.x, chest.y, chest.z);
 
 				final Boolean drawMetalLines = AllomancyConfigs.CLIENT.drawMetalLines.get();
 				if (drawMetalLines && !scanResult.foundEntities.isEmpty())

@@ -33,6 +33,9 @@ public class SurgebindingKeybindings
 	public static KeyMapping SHARDBLADE;
 	public static KeyMapping REQUEST_STORMLIGHT;
 	public static KeyMapping DISPATCH_STORMLIGHT;
+	public static KeyMapping LASH;
+	public static KeyMapping UNLASH;
+	public static KeyMapping LASH_MODIFIER;
 
 	public static final Map<Roshar.Surges, KeyMapping> SURGEBINDING_POWER = new EnumMap<>(Roshar.Surges.class);
 
@@ -53,6 +56,9 @@ public class SurgebindingKeybindings
 		event.register(SHARDBLADE = new KeyMapping(KEY_SHARDBLADE, GLFW.GLFW_KEY_X, KEYS_SURGEBINDING_CATEGORY));
 		REQUEST_STORMLIGHT = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_REQUEST_STORMLIGHT_DEF);
 		DISPATCH_STORMLIGHT = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_DISPATCH_STORMLIGHT_DEF);
+		LASH = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_LASH_DEF);
+		UNLASH = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_UNLASH_DEF);
+		LASH_MODIFIER = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_LASH_MODIFIER_DEF);
 	}
 
 }

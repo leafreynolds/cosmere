@@ -11,11 +11,13 @@ import net.neoforged.fml.ModLoadingContext;
 public class SurgebindingConfigs
 {
 	public static final SurgebindingServerConfig SERVER = new SurgebindingServerConfig();
+	public static final SurgebindingClientConfig CLIENT = new SurgebindingClientConfig();
 
 	public static void registerConfigs(ModLoadingContext modLoadingContext)
 	{
 		ModContainer modContainer = modLoadingContext.getActiveContainer();
 		CosmereConfigHelper.registerConfig(modContainer, SERVER);
+		CosmereConfigHelper.registerConfig(modContainer, CLIENT);
 	}
 
 }
