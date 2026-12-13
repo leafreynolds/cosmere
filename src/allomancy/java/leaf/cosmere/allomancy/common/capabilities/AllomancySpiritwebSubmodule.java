@@ -23,6 +23,7 @@ import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
 import leaf.cosmere.api.helpers.DrawHelper;
 import leaf.cosmere.api.helpers.PlayerHelper;
+import leaf.cosmere.api.helpers.RotationHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
@@ -31,6 +32,7 @@ import leaf.cosmere.common.registration.impl.AttributeRegistryObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -273,7 +275,9 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 				ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
 				Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
 
-				Vec3 originPoint = spiritweb.getLiving().getLightProbePosition(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)).add(0, -1, 0);
+				float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+				LivingEntity living = spiritweb.getLiving();
+				Vec3 originPoint = RotationHelper.bodyPoint(living.getLightProbePosition(partial), RotationHelper.bodyRotation(living, partial), 0, -0.6, 0);
 
 				final Boolean drawMetalLines = AllomancyConfigs.CLIENT.drawMetalLines.get();
 				if (drawMetalLines && !scanResult.foundEntities.isEmpty())

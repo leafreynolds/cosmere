@@ -4,6 +4,8 @@
 
 package leaf.cosmere.surgebinding.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Roshar;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.HashMap;
@@ -101,15 +104,7 @@ public class SurgeProgression extends SurgebindingManifestation
 
 		if (livingEntity.level() instanceof ServerLevel serverLevel)
 		{
-			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-					livingEntity.getX(),
-					livingEntity.getY() + livingEntity.getBbHeight() / 2.0D,
-					livingEntity.getZ(),
-					20,
-					livingEntity.getBbWidth() / 2.0D,
-					livingEntity.getBbHeight() / 2.0D,
-					livingEntity.getBbWidth() / 2.0D,
-					0.02D);
+			spawnGrowthParticles(serverLevel, livingEntity);
 		}
 
 		//this gets very annoying quick
@@ -124,21 +119,24 @@ public class SurgeProgression extends SurgebindingManifestation
 				1.0F);*/
 	}
 
+	private static void spawnGrowthParticles(ServerLevel serverLevel, LivingEntity entity)
+	{
+		final Vec3 centre = entity.getBoundingBox().getCenter();
+		final Vec3 spread = RotationUtil.vecPlayerToWorld(entity.getBbWidth() / 2.0D, entity.getBbHeight() / 2.0D, entity.getBbWidth() / 2.0D, GravityChangerAPI.getGravityDirection(entity));
+		serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+				centre.x, centre.y, centre.z,
+				20,
+				Math.abs(spread.x), Math.abs(spread.y), Math.abs(spread.z),
+				0.02D);
+	}
+
 	public static void ageUp(AgeableMob ageableMob, int ageUpAmount)
 	{
 		ageableMob.ageUp(ageUpAmount);
 
 		if (ageableMob.level() instanceof ServerLevel serverLevel)
 		{
-			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-					ageableMob.getX(),
-					ageableMob.getY() + ageableMob.getBbHeight() / 2.0D,
-					ageableMob.getZ(),
-					20,
-					ageableMob.getBbWidth() / 2.0D,
-					ageableMob.getBbHeight() / 2.0D,
-					ageableMob.getBbWidth() / 2.0D,
-					0.02D);
+			spawnGrowthParticles(serverLevel, ageableMob);
 		}
 	}
 

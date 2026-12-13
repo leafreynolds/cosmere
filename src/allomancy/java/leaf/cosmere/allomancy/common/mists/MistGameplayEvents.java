@@ -2,7 +2,10 @@ package leaf.cosmere.allomancy.common.mists;
 
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.allomancy.common.registries.AllomancyItems;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -14,6 +17,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -77,11 +81,15 @@ public final class MistGameplayEvents
 		event.setCanceled(true);
 		if (level instanceof ServerLevel server)
 		{
+			//centre and scatter follow the victim's gravity: the scatter is built in the body frame, then turned onto world axes
+			final Vec3 centre = victim.getBoundingBox().getCenter();
+			final Direction gravity = GravityChangerAPI.getGravityDirection(victim);
+			final Vec3 spread = RotationUtil.vecPlayerToWorld(victim.getBbWidth() * 0.5D, victim.getBbHeight() * 0.3D, victim.getBbWidth() * 0.5D, gravity);
 			server.sendParticles(
 					ParticleTypes.CLOUD,
-					victim.getX(), victim.getY() + victim.getBbHeight() * 0.5D, victim.getZ(),
+					centre.x, centre.y, centre.z,
 					8,
-					victim.getBbWidth() * 0.5D, victim.getBbHeight() * 0.3D, victim.getBbWidth() * 0.5D,
+					Math.abs(spread.x), Math.abs(spread.y), Math.abs(spread.z),
 					0.02D);
 		}
 		level.playSound(null, victim.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.6F, 1F);
