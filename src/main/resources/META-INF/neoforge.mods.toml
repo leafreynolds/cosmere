@@ -56,6 +56,12 @@ type = "optional"
 versionRange = "${dynamickeybinds_version}"
 ordering = "AFTER"
 side = "BOTH"
+[[dependencies.cosmere]]
+modId = "gravity_api"
+type = "required"
+versionRange = "${gravity_api_version}"
+ordering = "AFTER"
+side = "BOTH"
 
 [[mixins]]
 config = "cosmere.mixins.json"

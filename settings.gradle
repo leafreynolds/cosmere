@@ -11,3 +11,12 @@ pluginManagement {
 		}
 	}
 }
+
+// Uncomment to pull gravity api from ../Gravity-Api instead of jitpack
+// if (file('../Gravity-Api').isDirectory()) {
+// 	includeBuild('../Gravity-Api') {
+// 		dependencySubstitution {
+// 			substitute module('com.github.MoonlitJolteon:Gravity-Api-Reforged') using project(':')
+// 		}
+// 	}
+// }

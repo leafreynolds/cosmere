@@ -44,4 +44,12 @@ dependencies {
 
 	// Create: Aeronautics (Modrinth)
 	implementation("maven.modrinth:create-aeronautics:${create_aeronautics_version}")
+
+	// Gravity API (bundled into the main cosmere jar via jar-in-jar)
+	jarJar(implementation("com.github.MoonlitJolteon:Gravity-Api-Reforged")) {
+		version {
+			strictly gravity_api_version_range
+			prefer gravity_api_version
+		}
+	}
 }
