@@ -55,9 +55,11 @@ public final class RibbonRules
 		return ribbons <= 0 ? 0 : Math.min(2.0F, 1.0F + 0.5F * (ribbons - 1));
 	}
 
-	//where a power's ribbons anchor on the body, from the feet position and body yaw
-	public static Vec3 socket(Vec3 feet, float bodyYaw, float height, Taldain.Mastery mastery)
+	//where a power's ribbons anchor on the body, as an offset from the feet in the body's own frame (+Y up the body, yaw as the body faces).
+	//Callers turn it by the master's gravity before adding it to the feet
+	public static Vec3 socket(float bodyYaw, float height, Taldain.Mastery mastery)
 	{
+		final Vec3 feet = Vec3.ZERO;
 		final Vec3 forward = Vec3.directionFromRotation(0, bodyYaw);
 		final Vec3 right = Vec3.directionFromRotation(0, bodyYaw + 90);
 		return switch (mastery)

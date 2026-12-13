@@ -4,6 +4,7 @@
 
 package leaf.cosmere.sandmastery.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.math.VectorHelper;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
@@ -59,7 +60,8 @@ public class MasteryLaunch extends SandmasteryManifestation
 		}
 
 		Vec3 look = living.getLookAngle();
-		living.setDeltaMovement(VectorHelper.ClampMagnitude(living.getDeltaMovement().add(look.scale(force)), 10));
+		//the look is in world space and so is the launch; velocity is stored relative to the master's gravity, so go through world velocity
+		GravityChangerAPI.setWorldVelocity(living, VectorHelper.ClampMagnitude(GravityChangerAPI.getWorldVelocity(living).add(look.scale(force)), 10));
 		living.hurtMarked = true; // Allow the game to move the player
 		submodule.markAction(mastery, now, living.position().subtract(look.scale(3)));
 	}

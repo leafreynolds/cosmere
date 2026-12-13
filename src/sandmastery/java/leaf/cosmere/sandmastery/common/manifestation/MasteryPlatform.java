@@ -4,13 +4,17 @@
 
 package leaf.cosmere.sandmastery.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
 import leaf.cosmere.sandmastery.common.diem.trial.DiemTrials;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
+import leaf.cosmere.sandmastery.common.utils.MiscHelper;
 import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -43,7 +47,11 @@ public class MasteryPlatform extends SandmasteryManifestation
 		LivingEntity living = data.getLiving();
 		Level level = living.level();
 		BlockState sand = SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock().defaultBlockState();
-		BlockPos centre = living.blockPosition().below(living.isCrouching() ? 2 : 1);
+		//under the master's own feet, laid flat to their floor: x and z run along the two axes across their gravity
+		Direction gravity = GravityChangerAPI.getGravityDirection(living);
+		BlockPos centre = MiscHelper.feetBlock(living).relative(gravity, living.isCrouching() ? 2 : 1);
+		Direction acrossX = RotationUtil.dirPlayerToWorld(Direction.EAST, gravity);
+		Direction acrossZ = RotationUtil.dirPlayerToWorld(Direction.SOUTH, gravity);
 		int size = n / 2;
 
 		List<BlockPos> spots = new ArrayList<>();
@@ -52,7 +60,7 @@ public class MasteryPlatform extends SandmasteryManifestation
 		{
 			for (int z = -size; z <= size; z++)
 			{
-				BlockPos pos = centre.offset(x, 0, z);
+				BlockPos pos = centre.relative(acrossX, x).relative(acrossZ, z);
 				BlockState there = level.getBlockState(pos);
 				if (there.isAir())
 				{

@@ -8,11 +8,8 @@ import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
 import leaf.cosmere.sandmastery.common.utils.MiscHelper;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MasteryCushion extends SandmasteryManifestation
 {
@@ -66,7 +63,7 @@ public class MasteryCushion extends SandmasteryManifestation
 		}
 		LivingEntity living = data.getLiving();
 		Vec3 movement = living.getDeltaMovement();
-		double braked = cushionBrake(movement.y, heightAboveGround(living), LANDING_SPEED);
+		double braked = cushionBrake(movement.y, MiscHelper.heightAboveGround(living), LANDING_SPEED);
 		if (braked > movement.y)
 		{
 			//pays for the speed the ribbon takes away, holding the master up against gravity included. Out of sand, the fall goes on
@@ -81,11 +78,4 @@ public class MasteryCushion extends SandmasteryManifestation
 		submodule.touch(mastery, now);
 	}
 
-	//from the feet to the top of whatever is below, slabs and sand layers included
-	private static double heightAboveGround(LivingEntity living)
-	{
-		BlockPos ground = MiscHelper.blockPosAtGround(living);
-		VoxelShape shape = living.level().getBlockState(ground).getCollisionShape(living.level(), ground);
-		return living.getY() - (ground.getY() + (shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y)));
-	}
 }

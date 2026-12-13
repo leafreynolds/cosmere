@@ -1,5 +1,7 @@
 package leaf.cosmere.sandmastery.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
@@ -102,16 +104,20 @@ public class MasteryWall extends SandmasteryManifestation
 
 	private void raise(LivingEntity living, SandmasterySpiritwebSubmodule submodule, int n, long now)
 	{
-		Direction facing = living.getDirection();
-		BlockPos centre = living.blockPosition().relative(facing, 2);
+		//worked out on the master's own floor, then turned to the world, so a master on a wall or ceiling raises it from there
+		Direction gravity = GravityChangerAPI.getGravityDirection(living);
+		Direction up = gravity.getOpposite();
+		Direction localFacing = Direction.fromYRot(living.getYRot());
+		Direction facing = RotationUtil.dirPlayerToWorld(localFacing, gravity);
+		BlockPos centre = MiscHelper.feetBlock(living).relative(facing, 2);
 		//settle onto the ground ahead
-		for (int i = 0; i < 4 && living.level().getBlockState(centre.below()).isAir(); i++)
+		for (int i = 0; i < 4 && living.level().getBlockState(centre.relative(gravity)).isAir(); i++)
 		{
-			centre = centre.below();
+			centre = centre.relative(gravity);
 		}
 		int width = 1 + n;
-		submodule.setWall(MiscHelper.wallBlocks(centre, facing, width, 2 + n / 2), width);
-		submodule.markAction(mastery, now, Vec3.atCenterOf(centre.above(1)));
+		submodule.setWall(MiscHelper.wallBlocks(centre, RotationUtil.dirPlayerToWorld(localFacing.getClockWise(), gravity), up, width, 2 + n / 2), width);
+		submodule.markAction(mastery, now, Vec3.atCenterOf(centre.relative(up)));
 	}
 
 	@Override

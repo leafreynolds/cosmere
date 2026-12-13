@@ -1,5 +1,7 @@
 package leaf.cosmere.sandmastery.client.gui;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -55,10 +57,10 @@ public class CheckpointBarHUD
 
 		for (int i = 0; i < checkpoints.size(); i++)
 		{
-			Vec3 point = checkpoints.get(i);
-			double dx = point.x - player.getX();
-			double dz = point.z - player.getZ();
-			double dy = point.y - player.getEyeY();
+			Vec3 toPoint = RotationUtil.vecWorldToPlayer(checkpoints.get(i).subtract(player.getEyePosition()), GravityChangerAPI.getGravityDirection(player));
+			double dx = toPoint.x;
+			double dz = toPoint.z;
+			double dy = toPoint.y;
 
 			// angle between where the player looks and the checkpoint: 0 is straight ahead, negative is to the left.
 			// Off-screen checkpoints sit at the edge; on-screen ones line up with where they appear (tan matches the perspective).

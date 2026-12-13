@@ -51,7 +51,7 @@ public class MasteryDecoy extends SandmasteryManifestation
 			}
 			decoy = SandDecoyEntity.cast(player, 100 + 40 * n);
 			submodule.setDecoy(decoy.getUUID());
-			submodule.markAction(mastery, now, decoy.position().add(0, 0.9, 0));
+			submodule.markAction(mastery, now, decoy.getBoundingBox().getCenter());
 			return;
 		}
 		if (decoy == null)
@@ -66,7 +66,7 @@ public class MasteryDecoy extends SandmasteryManifestation
 		//keeps the tether ribbons following it
 		if (player.tickCount % 10 == 0)
 		{
-			submodule.markAction(mastery, now, decoy.position().add(0, 0.9, 0));
+			submodule.markAction(mastery, now, decoy.getBoundingBox().getCenter());
 		}
 	}
 

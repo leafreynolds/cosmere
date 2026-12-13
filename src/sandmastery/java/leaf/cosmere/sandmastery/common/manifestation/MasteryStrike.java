@@ -1,5 +1,7 @@
 package leaf.cosmere.sandmastery.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
@@ -65,7 +67,7 @@ public class MasteryStrike extends SandmasteryManifestation
 		Vec3 eye = living.getEyePosition();
 		Vec3 aim = eye.add(living.getLookAngle().scale(reach(n)));
 		Vec3 target = living.level().clip(new ClipContext(eye, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, living)).getLocation();
-		submodule.startStrike(RibbonRules.socket(living.position(), living.yBodyRot, living.getBbHeight(), mastery));
+		submodule.startStrike(living.position().add(RotationUtil.vecPlayerToWorld(RibbonRules.socket(living.yBodyRot, living.getBbHeight(), mastery), GravityChangerAPI.getGravityDirection(living))));
 		submodule.markAction(mastery, now, target);
 		if (living instanceof ServerPlayer player)
 		{
@@ -103,7 +105,7 @@ public class MasteryStrike extends SandmasteryManifestation
 				clash(living, submodule, other, theirs, tip, now);
 				return;
 			}
-			Vec3 middle = other.position().add(0, other.getBbHeight() / 2, 0);
+			Vec3 middle = other.getBoundingBox().getCenter();
 			//a raised shield meets the strike like another tip, and holds the advantage
 			if (theirs.isShieldRaised() && tip.distanceTo(middle) < SandmasteryConstants.FIELD_RADIUS + 0.5 && MiscHelper.inShieldCone(other.getLookAngle(), tip.subtract(other.getEyePosition())))
 			{

@@ -4,6 +4,8 @@
 
 package leaf.cosmere.sandmastery.common.eventHandlers;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.sandmastery.common.utils.MiscHelper;
 import leaf.cosmere.sandmastery.common.utils.RibbonRules;
 import net.minecraft.tags.DamageTypeTags;
@@ -11,6 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import leaf.cosmere.api.Manifestations;
@@ -201,7 +204,9 @@ public class SandmasteryCommonEventHandler
 				return;
 			}
 			event.setAmount(event.getAmount() - absorbed);
-			attacker.knockback(0.2 * Math.sqrt(field) * factor, target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
+			//knockback() pushes in the attacker's own frame, so give it the direction in that frame
+			final Vec3 away = RotationUtil.vecWorldToPlayer(target.position().subtract(attacker.position()), GravityChangerAPI.getGravityDirection(attacker));
+			attacker.knockback(0.2 * Math.sqrt(field) * factor, away.x, away.z);
 		});
 	}
 

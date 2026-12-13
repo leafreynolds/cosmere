@@ -1,9 +1,12 @@
 package leaf.cosmere.sandmastery.common.entities;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.sandmastery.common.capabilities.SandmasterySpiritwebSubmodule;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryEntityTypes;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -43,9 +46,11 @@ public class SandDecoyEntity extends PathfinderMob
 	public static SandDecoyEntity cast(Player owner, int lifetime)
 	{
 		SandDecoyEntity decoy = new SandDecoyEntity(SandmasteryEntityTypes.SAND_DECOY.get(), owner.level());
-		Vec3 ahead = owner.getLookAngle().multiply(1, 0, 1).normalize();
+		//the way the owner faces on their own floor, in world terms; the decoy itself has normal gravity
+		Direction gravity = GravityChangerAPI.getGravityDirection(owner);
+		Vec3 ahead = RotationUtil.vecPlayerToWorld(Vec3.directionFromRotation(0, owner.getYRot()), gravity);
 		Vec3 start = owner.position().add(ahead);
-		decoy.moveTo(start.x, start.y, start.z, owner.getYRot(), 0);
+		decoy.moveTo(start.x, start.y, start.z, RotationUtil.rotPlayerToWorld(owner.getYRot(), 0, gravity).x, 0);
 		decoy.owner = owner.getUUID();
 		decoy.lifetime = lifetime;
 		owner.level().addFreshEntity(decoy);
