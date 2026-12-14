@@ -114,6 +114,7 @@ public class Constants
 		public static final String KEY_LASH = "key.cosmere.stormlight.lash";
 		public static final String KEY_UNLASH = "key.cosmere.stormlight.unlash";
 		public static final String KEY_LASH_MODIFIER = "key.cosmere.stormlight.lash_modifier";
+		public static final String KEY_REDIRECT_MODIFIER = "key.cosmere.stormlight.redirect_modifier";
 		public static final String TOOLTIP_ITEM_INFO = "tooltip.item.info.";
 		public static final String CONTAINED_POWERS_FOUND = "tooltip.cosmere.power.found";
 

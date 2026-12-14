@@ -74,13 +74,18 @@ public class SurgebindingForgeClientEvents
 			if (SpiritwebCapability.get(player).isPresent())
 			{
 				final boolean modified = PowerKeyMappings.isDown(SurgebindingKeybindings.LASH_MODIFIER);
+				final boolean redirect = PowerKeyMappings.isDown(SurgebindingKeybindings.REDIRECT_MODIFIER);
+				//leftImpulse is positive while holding left, negative while holding right
+				final int strafe = (int) Math.signum(player.input.leftImpulse);
 				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.LASH))
 				{
-					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.HALF : SurgeGravitation.LashAction.FULL));
+					SurgeGravitation.LashAction action = redirect ? SurgeGravitation.LashAction.REDIRECT
+							: modified ? SurgeGravitation.LashAction.HALF : SurgeGravitation.LashAction.FULL;
+					Surgebinding.packetHandler().sendToServer(new LashSelf(action, strafe));
 				}
 				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.UNLASH))
 				{
-					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.REMOVE_ALL : SurgeGravitation.LashAction.REMOVE_CLOSEST));
+					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.REMOVE_ALL : SurgeGravitation.LashAction.REMOVE_CLOSEST, 0));
 				}
 			}
 		}

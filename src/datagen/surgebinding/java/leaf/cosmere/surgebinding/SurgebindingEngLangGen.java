@@ -233,6 +233,7 @@ public class SurgebindingEngLangGen extends LanguageProvider
 		add(KEY_DISPATCH_STORMLIGHT, "Dispatch Stormlight");
 		add(KEY_LASH, "Lash Self");
 		add(KEY_UNLASH, "Release Lashing");
+		add(KEY_REDIRECT_MODIFIER, "Redirect Modifier (Lash replaces all Lashings)");
 		add(KEY_LASH_MODIFIER, "Lashing Modifier (Half / Release All)");
 		add(KEYS_SURGEBINDING_CATEGORY, "Surgebinding");
 	}

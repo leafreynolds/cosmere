@@ -427,8 +427,19 @@ public class RadiantPlayerGameTests
 		helper.assertTrue(radiant.selfLashings().stream().allMatch(lashing -> lashing.direction().z < -0.99), "releasing while looking up should leave the north lashings, left " + radiant.selfLashings());
 		helper.assertTrue(GravityChangerAPI.getGravityDirection(player) == Direction.NORTH, "two lashings north should make north down, gravity is " + GravityChangerAPI.getGravityDirection(player));
 
+		//redirecting keeps the weight but turns it all one way
+		lookUp(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REDIRECT);
+		helper.assertTrue(radiant.selfLashings().size() == 1 && radiant.selfLashings().getFirst().weight() == 2 && radiant.selfLashings().getFirst().direction().y > 0.99, "redirecting two north lashings up should leave one double lashing up, left " + radiant.selfLashings());
+		helper.assertTrue(GravityChangerAPI.getGravityDirection(player) == Direction.UP, "redirecting up should make up down, gravity is " + GravityChangerAPI.getGravityDirection(player));
+
 		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
 		helper.assertTrue(radiant.selfLashings().isEmpty(), "releasing all left lashings");
+		//with nothing to redirect it lashes once
+		lookNorth(player);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REDIRECT);
+		helper.assertTrue(SurgeGravitation.totalWeight(radiant.selfLashings()) == 1, "redirecting with no lashings should add one full lashing, weight is " + SurgeGravitation.totalWeight(radiant.selfLashings()));
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
 		helper.assertFalse(SurgeGravitation.hasSelfLashing(player), "releasing all left our gravity behind");
 		helper.succeed();
 	}

@@ -539,6 +539,7 @@
   "key.cosmere.stormlight.dispatch_stormlight": "Dispatch Stormlight",
   "key.cosmere.stormlight.lash": "Lash Self",
   "key.cosmere.stormlight.lash_modifier": "Lashing Modifier (Half / Release All)",
+  "key.cosmere.stormlight.redirect_modifier": "Redirect Modifier (Lash replaces all Lashings)",
   "key.cosmere.stormlight.request_stormlight": "Request Stormlight",
   "key.cosmere.stormlight.shardblade": "Summon/Dismiss Shardblade",
   "key.cosmere.stormlight.unlash": "Release Lashing",

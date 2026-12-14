@@ -52,6 +52,7 @@ public class SurgebindingManifestations
 
 	public static final PowerKeybinds.Def KEY_LASH_DEF = PowerKeybinds.add(KEY_LASH, GLFW.GLFW_KEY_H, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
 	public static final PowerKeybinds.Def KEY_UNLASH_DEF = PowerKeybinds.add(KEY_UNLASH, GLFW.GLFW_KEY_J, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
+	public static final PowerKeybinds.Def KEY_REDIRECT_MODIFIER_DEF = PowerKeybinds.add(KEY_REDIRECT_MODIFIER, GLFW.GLFW_KEY_LEFT_ALT, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
 	public static final PowerKeybinds.Def KEY_LASH_MODIFIER_DEF = PowerKeybinds.add(KEY_LASH_MODIFIER, GLFW.GLFW_KEY_LEFT_SHIFT, KEYS_SURGEBINDING_CATEGORY, SurgebindingManifestations::hasGravitation);
 
 	private static boolean hasGravitation(ISpiritweb spiritweb)

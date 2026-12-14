@@ -5,6 +5,7 @@
 package leaf.cosmere.surgebinding.common.manifestation;
 
 import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.api.RotationParameters;
 import dev.munebase.gravity_api.util.Gravity;
 import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.CosmereAPI;
@@ -92,7 +93,7 @@ public class SurgeGravitation extends SurgebindingManifestation
 						CosmereAPI.logger.info("%s has launched %s into the sky".formatted(player.getName().getString(), entity.getName().getString()));
 
 						entity.stopRiding();
-						GravityChangerAPI.addGravity(entity, new Gravity(Direction.UP, LASH_PRIORITY, 1, SurgebindingConfigs.SERVER.GRAVITATION_LASH_TICKS.get(), LASH_SOURCE));
+						GravityChangerAPI.addGravity(entity, new Gravity(Direction.UP, LASH_PRIORITY, 1, SurgebindingConfigs.SERVER.GRAVITATION_LASH_TICKS.get(), LASH_SOURCE, keepLook()));
 					}
 				}
 			});
@@ -107,11 +108,18 @@ public class SurgeGravitation extends SurgebindingManifestation
 
 	public enum LashAction
 	{
-		FULL, HALF, REMOVE_CLOSEST, REMOVE_ALL
+		//new actions go on the end, the packet sends the ordinal
+		FULL, HALF, REMOVE_CLOSEST, REMOVE_ALL, REDIRECT
 	}
 
 	public static final String SELF_LASH_SOURCE = LashPose.SELF_LASH_SOURCE;
 	private static final int SELF_LASH_PRIORITY = 10;
+
+	//keep looking where we were in the world rather than turning with gravity, lashings feel smoother that way
+	private static RotationParameters keepLook()
+	{
+		return new RotationParameters().rotateView(false);
+	}
 
 	private static Manifestation gravitation()
 	{
@@ -120,6 +128,12 @@ public class SurgeGravitation extends SurgebindingManifestation
 
 	public static void lashSelf(ISpiritweb data, LashAction action)
 	{
+		lashSelf(data, action, 0);
+	}
+
+	//strafe: 1 while holding left, -1 while holding right, 0 lashes the way we look
+	public static void lashSelf(ISpiritweb data, LashAction action, int strafe)
+	{
 		if (!gravitation().isActive(data))
 		{
 			return;
@@ -127,6 +141,8 @@ public class SurgeGravitation extends SurgebindingManifestation
 		LivingEntity entity = data.getLiving();
 		List<Lashing> lashings = SurgebindingSpiritwebSubmodule.getSubmodule(data).selfLashings();
 		Vec3 look = entity.getLookAngle();
+		Vec3 heading = snapToAxis(strafe == 0 ? look
+				: RotationUtil.vecPlayerToWorld(Vec3.directionFromRotation(0, entity.getYRot() - 90 * Integer.signum(strafe)), GravityChangerAPI.getGravityDirection(entity)));
 		switch (action)
 		{
 			case FULL, HALF ->
@@ -136,7 +152,14 @@ public class SurgeGravitation extends SurgebindingManifestation
 				{
 					return;
 				}
-				lashings.add(new Lashing(snapToAxis(look), weight));
+				lashings.add(new Lashing(heading, weight));
+			}
+			//swap every lashing for one the same weight in the new direction, as a single gravity change so there's no fall between
+			case REDIRECT ->
+			{
+				double weight = Math.min(Math.max(1, totalWeight(lashings)), SurgebindingConfigs.SERVER.GRAVITATION_MAX_SELF_LASHINGS.get());
+				lashings.clear();
+				lashings.add(new Lashing(heading, weight));
 			}
 			case REMOVE_CLOSEST -> lashings.stream()
 					.max(Comparator.comparingDouble(lashing -> lashing.direction().dot(look)))
@@ -192,7 +215,7 @@ public class SurgeGravitation extends SurgebindingManifestation
 		//balanced Lashings have no direction of their own, so keep facing the way we were
 		boolean hovering = strength < 1e-3;
 		Vec3 direction = hovering ? GravityChangerAPI.getGravityVector(entity) : pull;
-		GravityChangerAPI.addGravity(entity, new Gravity(direction, SELF_LASH_PRIORITY, hovering ? 0 : strength, -1, SELF_LASH_SOURCE));
+		GravityChangerAPI.addGravity(entity, new Gravity(direction, SELF_LASH_PRIORITY, hovering ? 0 : strength, -1, SELF_LASH_SOURCE, keepLook()));
 	}
 
 	public static boolean hasSelfLashing(LivingEntity entity)
