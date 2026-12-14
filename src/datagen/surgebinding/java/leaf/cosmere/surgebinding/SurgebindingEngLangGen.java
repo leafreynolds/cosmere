@@ -4,6 +4,9 @@
 
 package leaf.cosmere.surgebinding;
 
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.helpers.RegistryHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
@@ -187,6 +190,7 @@ public class SurgebindingEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Surgebinding.MODID, SurgebindingConfigs.SERVER);
 
 	}
 

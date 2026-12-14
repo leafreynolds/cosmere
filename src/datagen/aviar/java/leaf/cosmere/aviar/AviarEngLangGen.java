@@ -4,6 +4,9 @@
 
 package leaf.cosmere.aviar;
 
+import leaf.cosmere.aviar.common.config.AviarConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.api.helpers.RegistryHelper;
 import leaf.cosmere.api.providers.IEntityTypeProvider;
 import leaf.cosmere.api.text.StringHelper;
@@ -119,6 +122,7 @@ public class AviarEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Aviar.MODID, AviarConfigs.SERVER);
 	}
 
 	private void addCommands()

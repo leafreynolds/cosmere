@@ -188,5 +188,18 @@
   "manifestation.sandmastery.platform.description": "Masters can use platform",
   "manifestation.sandmastery.projectile": "Sand Mastery Projectile",
   "manifestation.sandmastery.projectile.description": "Masters can use projectile",
+  "sandmastery.configuration.chargeCostMultiplier": "Charge Cost Multiplier",
+  "sandmastery.configuration.dehydrationThreshold": "Dehydration Threshold",
+  "sandmastery.configuration.detectionTwoRibbonChance": "Detection Two Ribbon Chance",
+  "sandmastery.configuration.hydrationCostMultiploer": "Hydration Cost Multiploer",
+  "sandmastery.configuration.maxHydration": "Max Hydration",
+  "sandmastery.configuration.overmasteryDuration": "Overmastery Duration",
+  "sandmastery.configuration.projectileCooldown": "Projectile Cooldown",
+  "sandmastery.configuration.qidoMaxFill": "Qido Max Fill",
+  "sandmastery.configuration.qidoOnFirstLogin": "Qido On First Login",
+  "sandmastery.configuration.ribbonXpPerRibbon": "Ribbon Xp Per Ribbon",
+  "sandmastery.configuration.sandmastery": "Sandmastery",
+  "sandmastery.configuration.startingHydration": "Starting Hydration",
+  "sandmastery.configuration.trialFailCooldown": "Trial Fail Cooldown",
   "tabs.sandmastery.items": "Sandmastery"
 }

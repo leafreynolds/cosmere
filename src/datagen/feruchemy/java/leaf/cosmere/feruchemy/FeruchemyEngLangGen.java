@@ -4,6 +4,9 @@
 
 package leaf.cosmere.feruchemy;
 
+import leaf.cosmere.feruchemy.common.config.FeruchemyConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.api.*;
 import leaf.cosmere.api.helpers.RegistryHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
@@ -214,6 +217,7 @@ public class FeruchemyEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Feruchemy.MODID, FeruchemyConfigs.SERVER);
 	}
 
 	private void addCommands()

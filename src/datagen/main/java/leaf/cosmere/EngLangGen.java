@@ -4,6 +4,8 @@
 
 package leaf.cosmere;
 
+import leaf.cosmere.common.config.CosmereConfigs;
+
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.Roshar;
@@ -195,6 +197,7 @@ public class EngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Cosmere.MODID, CosmereConfigs.CLIENT_CONFIG, CosmereConfigs.SERVER_CONFIG, CosmereConfigs.WORLD_CONFIG);
 	}
 
 	private void addCommands()
