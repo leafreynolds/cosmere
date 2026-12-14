@@ -4,6 +4,9 @@
 
 package leaf.cosmere.tools;
 
+import leaf.cosmere.tools.common.config.ToolsConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.api.helpers.RegistryHelper;
 import leaf.cosmere.api.providers.IEntityTypeProvider;
 import leaf.cosmere.api.text.StringHelper;
@@ -112,6 +115,7 @@ public class ToolsEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, CosmereTools.MODID, ToolsConfigs.SERVER);
 	}
 
 	private void addCommands()

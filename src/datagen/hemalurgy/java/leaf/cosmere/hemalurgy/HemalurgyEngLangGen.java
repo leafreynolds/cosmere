@@ -4,6 +4,9 @@
 
 package leaf.cosmere.hemalurgy;
 
+import leaf.cosmere.hemalurgy.common.config.HemalurgyConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
@@ -164,6 +167,7 @@ public class HemalurgyEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Hemalurgy.MODID, HemalurgyConfigs.SERVER);
 	}
 
 	private void addCommands()

@@ -4,6 +4,9 @@
 
 package leaf.cosmere.sandmastery;
 
+import leaf.cosmere.sandmastery.common.config.SandmasteryConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Taldain;
 import leaf.cosmere.api.helpers.RegistryHelper;
@@ -323,6 +326,7 @@ public class SandmasteryEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Sandmastery.MODID, SandmasteryConfigs.SERVER);
 	}
 
 	private void addCommands()

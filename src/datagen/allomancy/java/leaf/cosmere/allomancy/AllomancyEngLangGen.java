@@ -4,6 +4,9 @@
 
 package leaf.cosmere.allomancy;
 
+import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
+import leaf.cosmere.ConfigLangHelper;
+
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyManifestation;
 import leaf.cosmere.allomancy.common.registries.AllomancyEffects;
@@ -205,6 +208,7 @@ public class AllomancyEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Allomancy.MODID, AllomancyConfigs.SERVER, AllomancyConfigs.CLIENT);
 		add("config.jade.plugin_allomancy.bronze_seeker_tooltip", "Seeker Tooltip");
 	}
 
