@@ -4,6 +4,8 @@
 
 package leaf.cosmere;
 
+import leaf.cosmere.common.config.CosmereConfigs;
+
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.Roshar;
@@ -13,15 +15,13 @@ import leaf.cosmere.api.providers.IEntityTypeProvider;
 import leaf.cosmere.api.providers.IItemProvider;
 import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.common.Cosmere;
-import leaf.cosmere.common.items.GodMetalNuggetItem;
 import leaf.cosmere.common.registry.*;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 
 import static leaf.cosmere.api.Constants.Strings.*;
-import static leaf.cosmere.common.registry.ItemsRegistry.METAL_NUGGETS;
 
 public class EngLangGen extends LanguageProvider
 {
@@ -197,6 +197,7 @@ public class EngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
+		ConfigLangHelper.addConfigs(this, Cosmere.MODID, CosmereConfigs.CLIENT_CONFIG, CosmereConfigs.SERVER_CONFIG, CosmereConfigs.WORLD_CONFIG);
 	}
 
 	private void addCommands()

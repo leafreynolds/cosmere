@@ -5,61 +5,67 @@
 package leaf.cosmere.aviar.common.eventHandlers;
 
 import leaf.cosmere.aviar.common.Aviar;
-import leaf.cosmere.aviar.common.commands.AviarCommands;
+import leaf.cosmere.aviar.common.entity.AviarBird;
+import leaf.cosmere.aviar.common.entity.AviarRescue;
 import leaf.cosmere.aviar.common.registries.AviarItems;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.BasicItemListing;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.event.village.WandererTradesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.BasicItemListing;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
-@Mod.EventBusSubscriber(modid = Aviar.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Aviar.MODID)
 public class AviarCommonForgeEvents
 {
-
-
 	@SubscribeEvent
-	public static void onEntityInteract(PlayerInteractEvent.EntityInteract event)
+	public static void onLivingDeath(LivingDeathEvent event)
 	{
-		if (!(event.getTarget() instanceof LivingEntity target))
+		if (!(event.getEntity() instanceof AviarBird bird) || !bird.isTame())
 		{
 			return;
 		}
 
-		ItemStack stack = event.getEntity().getMainHandItem();
-		if (!stack.isEmpty())
+		if (bird.level().isClientSide || event.getSource().is(DamageTypes.GENERIC_KILL))
 		{
-			//if (stack.getItem() instanceof AviarItem aviarItem)
-			//{
-			//
-			//}
+			return;
+		}
+
+		//health is already 0 here, knockOut puts it back
+		event.setCanceled(true);
+		bird.knockOut();
+	}
+
+	//a downed bird has no owner to wake it, so it waits at home
+	@SubscribeEvent
+	public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
+	{
+		if (event.getEntity() instanceof ServerPlayer player)
+		{
+			AviarRescue.sendDownedBirdsHome(player, true);
 		}
 	}
 
-
 	@SubscribeEvent
-	public static void registerCommands(RegisterCommandsEvent event)
+	public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event)
 	{
-		AviarCommands.register(event.getDispatcher());
-	}
-
-
-	@SubscribeEvent
-	public static void onServerStartingEvent(ServerStartedEvent event)
-	{
-
+		if (event.getEntity() instanceof ServerPlayer player)
+		{
+			AviarRescue.sendDownedBirdsHome(player, false);
+		}
 	}
 
 	@SubscribeEvent
-	public static void onServerStoppingEvent(ServerStoppingEvent event)
+	public static void onRespawn(PlayerEvent.PlayerRespawnEvent event)
 	{
-
+		if (event.getEntity() instanceof ServerPlayer player)
+		{
+			AviarRescue.sendDownedBirdsHome(player, false);
+		}
 	}
 
 	@SubscribeEvent

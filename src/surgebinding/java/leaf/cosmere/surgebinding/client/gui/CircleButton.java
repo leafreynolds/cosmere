@@ -1,14 +1,16 @@
+/*
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
+ */
+
 package leaf.cosmere.surgebinding.client.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.*;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.GuiUtils;
-import leaf.cosmere.client.gui.SpiritwebMenu;
+import leaf.cosmere.common.Cosmere;
+import leaf.cosmere.common.network.packets.ChangeManifestationModeMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,12 +22,14 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 public class CircleButton extends Button
 {
+	private static final Color STORMLIGHT_GLOW = new Color(190, 225, 255);
 	private final ResourceLocation iconLocation;
 	private final List<GuiUtils.CachedQuad> cachedQuads = new ArrayList<>();
 	private final Consumer<Manifestation> manifestationConsumer;
@@ -36,7 +40,9 @@ public class CircleButton extends Button
 
 	public CircleButton(int pX, int pY, int radius, ISpiritweb spiritweb, Manifestation manifestation, Consumer<Manifestation> maniConsumer)
 	{
-		super(pX, pY, radius, radius, CommonComponents.EMPTY, (button) -> { }, DEFAULT_NARRATION);
+		super(pX, pY, radius, radius, CommonComponents.EMPTY, (button) ->
+		{
+		}, DEFAULT_NARRATION);
 
 		this.spiritweb = spiritweb;
 		this.centerX = pX;
@@ -53,7 +59,7 @@ public class CircleButton extends Button
 		stringBuilder.append(manifestation.getName());
 		stringBuilder.append(".png");
 
-		iconLocation = new ResourceLocation(manifestation.getRegistryName().getNamespace(), stringBuilder.toString());
+		iconLocation = ResourceLocation.fromNamespaceAndPath(manifestation.getRegistryName().getNamespace(), stringBuilder.toString());
 
 		manifestationConsumer = maniConsumer;
 
@@ -61,11 +67,13 @@ public class CircleButton extends Button
 	}
 
 	@Override
-	public boolean isMouseOver(double mouseX, double mouseY) {
+	public boolean isMouseOver(double mouseX, double mouseY)
+	{
 		double distanceX = mouseX - centerX;
 		double distanceY = mouseY - centerY;
 
-		if ((distanceX * distanceX + distanceY * distanceY) <= (radius * radius)) {
+		if ((distanceX * distanceX + distanceY * distanceY) <= (radius * radius))
+		{
 			manifestationConsumer.accept(manifestation);
 			return true;
 		}
@@ -73,25 +81,44 @@ public class CircleButton extends Button
 		return false;
 	}
 
+	//left click turns the surge up, right click turns it down, same as the allomancy wheel
 	@Override
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton)
 	{
-		return false;
+		boolean isMouseOver = isMouseOver(pMouseX, pMouseY);
+		if (isMouseOver)
+		{
+			Cosmere.packetHandler().sendToServer(new ChangeManifestationModeMessage(manifestation,
+					pButton == 0 ? 1 : -1));
+			playDownSound(Minecraft.getInstance().getSoundManager());
+		}
+		return isMouseOver;
 	}
 
 	@Override
-	public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick)
+	protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick)
 	{
 		boolean isHovered = isMouseOver(pMouseX, pMouseY);
 		renderCircle(pGuiGraphics, isHovered);
 		renderIcon(pGuiGraphics);
 		if (isHovered)
+		{
 			renderText(pGuiGraphics);
+		}
 	}
 
 	private void renderCircle(GuiGraphics pGuiGraphics, boolean isHovered)
 	{
-		float r = GuiUtils.BACKGROUND_COLOR.getRed()/255.f, g = GuiUtils.BACKGROUND_COLOR.getGreen()/255.f, b = GuiUtils.BACKGROUND_COLOR.getBlue()/255.f;
+		Color color = GuiUtils.BACKGROUND_COLOR;
+		if (manifestation.isActive(spiritweb))
+		{
+			color = GuiUtils.shiftColor(color, 0.6f, STORMLIGHT_GLOW);
+		}
+		else if (manifestation.getMode(spiritweb) > 0)
+		{
+			color = GuiUtils.shiftColor(color, 0.2f, STORMLIGHT_GLOW);
+		}
+		float r = color.getRed() / 255.f, g = color.getGreen() / 255.f, b = color.getBlue() / 255.f;
 		float a = 1f;
 
 		if (isHovered)
@@ -108,9 +135,8 @@ public class CircleButton extends Button
 		Matrix4f pose = pGuiGraphics.pose().last().pose();
 
 		Tesselator tess = Tesselator.getInstance();
-		BufferBuilder buf = tess.getBuilder();
 
-		buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+		BufferBuilder buf = tess.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
 		for (GuiUtils.CachedQuad quad : cachedQuads)
 		{
@@ -118,13 +144,13 @@ public class CircleButton extends Button
 			float py = quad.py();
 			float size = quad.size();
 
-			buf.vertex(pose, px, py, 0).color(r, g, b, a).endVertex();
-			buf.vertex(pose, px, py + size, 0).color(r, g, b, a).endVertex();
-			buf.vertex(pose, px + size, py + size, 0).color(r, g, b, a).endVertex();
-			buf.vertex(pose, px + size, py, 0).color(r, g, b, a).endVertex();
+			buf.addVertex(pose, px, py, 0).setColor(r, g, b, a);
+			buf.addVertex(pose, px, py + size, 0).setColor(r, g, b, a);
+			buf.addVertex(pose, px + size, py + size, 0).setColor(r, g, b, a);
+			buf.addVertex(pose, px + size, py, 0).setColor(r, g, b, a);
 		}
 
-		tess.end();
+		BufferUploader.drawWithShader(buf.buildOrThrow());
 		RenderSystem.disableBlend();
 	}
 
@@ -135,14 +161,14 @@ public class CircleButton extends Button
 		RenderSystem.enableBlend();
 		RenderSystem.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 
-		int iconSize = width-2;
-		int posX = centerX - iconSize/2;
-		int posY = centerY - iconSize/2;
+		int iconSize = width - 2;
+		int posX = centerX - iconSize / 2;
+		int posY = centerY - iconSize / 2;
 
 		RenderSystem.setShaderColor(0f, 0f, 0f, alpha);
 		pGuiGraphics.blit(iconLocation,
-				posX+1,
-				posY+1,
+				posX + 1,
+				posY + 1,
 				iconSize,
 				iconSize,
 				0,
@@ -176,7 +202,7 @@ public class CircleButton extends Button
 		int y = getY();
 		int windowWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
 
-		if (getX() < windowWidth/2)
+		if (getX() < windowWidth / 2)
 		{
 			x = getX() - radius - 5 - font.width(text);
 		}
@@ -185,7 +211,7 @@ public class CircleButton extends Button
 			x = getX() + radius + 5;
 		}
 
-		pGuiGraphics.drawString(font, text, x, y-font.lineHeight/2, 0xFFFFFFFF);
+		pGuiGraphics.drawString(font, text, x, y - font.lineHeight / 2, 0xFFFFFFFF);
 	}
 
 	private void calculateVertexes(float centerX, float centerY, int radius)

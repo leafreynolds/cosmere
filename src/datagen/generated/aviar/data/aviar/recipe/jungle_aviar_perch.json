@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "W": {
+      "item": "minecraft:jungle_slab"
+    }
+  },
+  "pattern": [
+    "SSS",
+    " S ",
+    " W "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aviar:jungle_aviar_perch"
+  }
+}

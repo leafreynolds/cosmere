@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "aviar:block/spruce_aviar_perch",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "aviar:block/spruce_aviar_perch"
+    },
+    "facing=south": {
+      "model": "aviar:block/spruce_aviar_perch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aviar:block/spruce_aviar_perch",
+      "y": 270
+    }
+  }
+}

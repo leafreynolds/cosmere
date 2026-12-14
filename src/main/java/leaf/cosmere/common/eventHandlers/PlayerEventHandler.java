@@ -8,15 +8,17 @@ import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.registration.impl.AttributeRegistryObject;
 import leaf.cosmere.common.registry.AttributesRegistry;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraftforge.event.entity.item.ItemTossEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerXpEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
-@Mod.EventBusSubscriber(modid = Cosmere.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Cosmere.MODID)
 public class PlayerEventHandler
 {
 	@SubscribeEvent
@@ -38,14 +40,20 @@ public class PlayerEventHandler
 	@SubscribeEvent
 	public static void onTrackPlayer(PlayerEvent.StartTracking startTracking)
 	{
-		SpiritwebCapability.get(startTracking.getEntity()).ifPresent(cap ->
+		if (startTracking.getTarget() instanceof Player target && startTracking.getEntity() instanceof ServerPlayer tracker)
 		{
-			cap.syncToClients(null);
-		});
+			SpiritwebCapability.get(target).ifPresent(cap -> cap.syncToClients(tracker));
+		}
 	}
 
 	@SubscribeEvent
-	public void onItemTossEvent(ItemTossEvent event)
+	public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event)
+	{
+		SpiritwebCapability.get(event.getEntity()).ifPresent(cap -> cap.syncToClients(null));
+	}
+
+	@SubscribeEvent
+	public static void onItemTossEvent(ItemTossEvent event)
 	{
 		if (!event.getPlayer().level().isClientSide)
 		{
@@ -72,7 +80,7 @@ public class PlayerEventHandler
 	}
 
 	@SubscribeEvent
-	public void onXPChange(PlayerXpEvent.XpChange event)
+	public static void onXPChange(PlayerXpEvent.XpChange event)
 	{
 		boolean isRemote = event.getEntity().level().isClientSide;
 		if (isRemote)
@@ -81,7 +89,7 @@ public class PlayerEventHandler
 		}
 
 		AttributeRegistryObject<Attribute> xpGainRateAttribute = AttributesRegistry.XP_RATE_ATTRIBUTE;
-		AttributeInstance attribute = event.getEntity().getAttribute(xpGainRateAttribute.get());
+		AttributeInstance attribute = event.getEntity().getAttribute(xpGainRateAttribute.getHolder());
 		if (attribute != null)
 		{
 			event.setAmount((int) (event.getAmount() * attribute.getValue()));

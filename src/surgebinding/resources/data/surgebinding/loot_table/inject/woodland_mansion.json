@@ -1,0 +1,26 @@
+{
+  "__comment": "This table is injected as its own pool into minecraft:chests/woodland_mansion",
+  "pools": [
+    {
+      "name": "main",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "_comment": "Shardblade is randomized.",
+          "name": "surgebinding:shardblade",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "surgebinding:setup_shard"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 7
+        }
+      ]
+    }
+  ]
+}

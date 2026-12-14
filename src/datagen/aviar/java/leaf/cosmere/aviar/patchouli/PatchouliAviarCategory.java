@@ -1,5 +1,5 @@
 /*
- * File updated ~ 21 - 11 - 2023 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.aviar.patchouli;
@@ -91,9 +91,50 @@ public class PatchouliAviarCategory
 			pages.add(new BookStuff.EntityPage("Grants increased fortune and looting (but not chest loot luck)", "", "aviar:aviar{Variant:1}"));
 			pages.add(new BookStuff.EntityPage("Grants doubled experience gain.", "", "aviar:aviar{Variant:2}"));
 			pages.add(new BookStuff.EntityPage("Decreases incoming damage.", "", "aviar:aviar{Variant:3}"));
-			pages.add(new BookStuff.EntityPage("Allows you to detect when mobs are targeting you. [currently doesn't work]", "", "aviar:aviar{Variant:4}"));
+			pages.add(new BookStuff.EntityPage("Allows you to detect when mobs are targeting you.", "", "aviar:aviar{Variant:4}"));
 
 			entry.pages = pages.toArray(BookStuff.Page[]::new);
+			pages.clear();
+			entries.add(entry);
+		}
+
+		//keeping a bonded bird safe
+		{
+			BookStuff.Entry entry = new BookStuff.Entry("aviar_care", aviar, "aviar:oak_aviar_perch").setDisplayTitle("Caring for Aviar");
+			entry.priority = false;
+			entry.sortnum = 4;
+
+			BookStuff.Page knockoutPage = new BookStuff.TextPage();
+			knockoutPage.setTitle("Knocked Out");
+			knockoutPage.setText(
+					"A bonded Aviar is hardier than it looks. A blow that would kill a common bird only knocks it out, and it lies still until it wakes.$(br)$(br)" +
+							"Feed it seeds to help it recover, or carry it and it will come round in time. Only its owner can wake it or lift it. A sleeping Aviar grants no bond."
+			);
+			pages.add(knockoutPage);
+
+			BookStuff.Page shoulderPage = new BookStuff.TextPage();
+			shoulderPage.setTitle("On the Shoulder");
+			shoulderPage.setText(
+					"Aviar are well trained. They never hop onto your shoulder by itself. Sneak and use it with an empty main hand to lift it, and sneak and use a block with an empty main hand to set it down there.$(br)$(br)" +
+							"Once carried it holds on through falls, water and blows, and only lets go when you sleep or take to the air."
+			);
+			pages.add(shoulderPage);
+
+			pages.add(new BookStuff.CraftingPage(
+					"A perch holds one bird safe from harm. Sneak and use it with an empty main hand to perch the bird on your shoulder, and again to take it back. A perched bird heals, wakes faster and still grants its bond nearby.",
+					"aviar:oak_aviar_perch"));
+
+			BookStuff.Page homePage = new BookStuff.TextPage();
+			homePage.setTitle("A Place to Return");
+			homePage.setText(
+					"The last perch a bird sat on becomes its home. Any wood will do.$(br)$(br)" +
+							"A knocked out bird returns to it when its owner is far away or logs off, if teleporting home is enabled in the config.$(br)$(br)" +
+							"Breaking a perch, however it happens, sets its bird down where the perch stood, unharmed."
+			);
+			pages.add(homePage);
+
+			entry.pages = pages.toArray(BookStuff.Page[]::new);
+			pages.clear();
 			entries.add(entry);
 		}
 	}

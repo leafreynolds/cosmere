@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "#tconstruct:casts/sand",
+      "required": false
+    },
+    {
+      "id": "#tconstruct:casts/red_sand",
+      "required": false
+    },
+    {
+      "id": "#modernfoundry:casts/sand",
+      "required": false
+    },
+    {
+      "id": "#modernfoundry:casts/red_sand",
+      "required": false
+    },
+    {
+      "id": "#tconstruct:casts/gold",
+      "required": false
+    },
+    {
+      "id": "#modernfoundry:casts/gold",
+      "required": false
+    }
+  ]
+}

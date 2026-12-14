@@ -1,0 +1,7 @@
+{
+  "parent": "aviar:block/aviar_perch",
+  "textures": {
+    "particle": "minecraft:block/jungle_planks",
+    "planks": "minecraft:block/jungle_planks"
+  }
+}

@@ -4,16 +4,23 @@
 
 package leaf.cosmere.common.config;
 
-import net.minecraftforge.fml.ModContainer;
+import leaf.cosmere.client.ConfigScreenRegistration;
+import leaf.cosmere.common.Cosmere;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 public class CosmereConfigHelper
 {
 	public static void registerConfig(ModContainer modContainer, ICosmereConfig config)
 	{
-		CosmereModConfig modConfig = new CosmereModConfig(modContainer, config);
-		if (config.addToContainer())
+		modContainer.registerConfig(
+				config.getConfigType(),
+				config.getConfigSpec(),
+				Cosmere.MODID + "/" + config.getFileName() + ".toml");
+
+		if (FMLEnvironment.dist.isClient())
 		{
-			modContainer.addConfig(modConfig);
+			ConfigScreenRegistration.register(modContainer);
 		}
 	}
 }

@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "feruchemy"
+    }
+  ],
+  "__comment": "This table is injected as its own pool into minecraft:chests/woodland_mansion",
+  "pools": [
+    {
+      "name": "main",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hemalurgy:tin_spike",
+          "functions": [
+            {
+              "function": "cosmere:randomise_metaltype"
+            },
+            {
+              "function": "hemalurgy:invest_spike"
+            },
+            {
+              "function": "feruchemy:invest_metalmind"
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 54
+        }
+      ]
+    }
+  ]
+}

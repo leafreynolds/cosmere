@@ -5,8 +5,9 @@
 package leaf.cosmere.allomancy.common.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.commands.subcommands.FillMetalReservesCommand;
-import leaf.cosmere.common.Cosmere;
+import leaf.cosmere.common.commands.CosmereCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -16,8 +17,7 @@ public class AllomancyCommands
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher)
 	{
-		dispatcher.register(Commands.literal(Cosmere.MODID)
-				.then(FillMetalReservesCommand.register(dispatcher))
-		);
+		dispatcher.register(CosmereCommand.debug(Commands.literal(Allomancy.MODID)
+				.then(FillMetalReservesCommand.register(dispatcher))));
 	}
 }

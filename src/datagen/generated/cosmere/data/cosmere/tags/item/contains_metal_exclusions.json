@@ -1,0 +1,41 @@
+{
+  "values": [
+    "minecraft:grass_block",
+    "minecraft:farmland",
+    "minecraft:glass",
+    "minecraft:glass_pane",
+    "minecraft:torch",
+    "minecraft:shulker_box",
+    "minecraft:ice",
+    "minecraft:blue_ice",
+    "minecraft:packed_ice",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:map",
+    "#minecraft:beds",
+    {
+      "id": "projecte:philosophers_stone",
+      "required": false
+    },
+    {
+      "id": "#tconstruct:casts/sand",
+      "required": false
+    },
+    {
+      "id": "#tconstruct:casts/red_sand",
+      "required": false
+    },
+    {
+      "id": "#modernfoundry:casts/sand",
+      "required": false
+    },
+    {
+      "id": "#modernfoundry:casts/red_sand",
+      "required": false
+    },
+    {
+      "id": "createdieselgenerators:wood_chip",
+      "required": false
+    }
+  ]
+}
