@@ -77,11 +77,12 @@ public class SurgebindingForgeClientEvents
 				final boolean redirect = PowerKeyMappings.isDown(SurgebindingKeybindings.REDIRECT_MODIFIER);
 				//leftImpulse is positive while holding left, negative while holding right
 				final int strafe = (int) Math.signum(player.input.leftImpulse);
+				final int turn = strafe == 0 && player.input.forwardImpulse < 0 ? 2 : strafe;
 				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.LASH))
 				{
 					SurgeGravitation.LashAction action = redirect ? SurgeGravitation.LashAction.REDIRECT
 							: modified ? SurgeGravitation.LashAction.HALF : SurgeGravitation.LashAction.FULL;
-					Surgebinding.packetHandler().sendToServer(new LashSelf(action, strafe));
+					Surgebinding.packetHandler().sendToServer(new LashSelf(action, turn));
 				}
 				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.UNLASH))
 				{

@@ -445,6 +445,43 @@ public class RadiantPlayerGameTests
 	}
 
 	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
+	public static void movementKeysTurnTheLashing(GameTestHelper helper)
+	{
+		FakePlayer player = TestPlayers.standingAt(helper, STAND);
+		SurgebindingSpiritwebSubmodule radiant = radiant(helper, player);
+		ISpiritweb spiritweb = lashingRadiant(player, radiant);
+
+		Vec3 north = new Vec3(0, 0, -1);
+		Vec3 up = new Vec3(0, 1, 0);
+		assertLashes(helper, player, spiritweb, radiant, north, 0, north);
+		assertLashes(helper, player, spiritweb, radiant, north, 1, new Vec3(-1, 0, 0));
+		assertLashes(helper, player, spiritweb, radiant, north, -1, new Vec3(1, 0, 0));
+		assertLashes(helper, player, spiritweb, radiant, north, 2, new Vec3(0, 0, 1));
+		assertLashes(helper, player, spiritweb, radiant, up, 2, new Vec3(0, -1, 0));
+
+		//under off-axis gravity left is still square to where we look
+		Vec3 diagonal = new Vec3(0, 1, -1).normalize();
+		lookAt(player, diagonal);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
+		lookAt(player, new Vec3(1, 1, 0).normalize());
+		Vec3 look = player.getLookAngle();
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REDIRECT, 1);
+		Vec3 left = radiant.selfLashings().getFirst().direction();
+		helper.assertTrue(Math.abs(left.dot(look)) < 0.01 && Math.abs(left.dot(diagonal)) < 0.01, "left under diagonal gravity should be square to the look and the pull, got " + left);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
+		helper.succeed();
+	}
+
+	private static void assertLashes(GameTestHelper helper, FakePlayer player, ISpiritweb spiritweb, SurgebindingSpiritwebSubmodule radiant, Vec3 look, int turn, Vec3 expected)
+	{
+		lookAt(player, look);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL, turn);
+		Vec3 direction = radiant.selfLashings().getFirst().direction();
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
+		helper.assertTrue(direction.distanceTo(expected) < 0.01, "looking " + look + " with turn " + turn + " should lash " + expected + ", got " + direction);
+	}
+
+	@GameTest(template = HarnessGameTests.FLOOR, templateNamespace = HarnessGameTests.FLOOR_NAMESPACE)
 	public static void lashingsCostPerLashingAndEndWithTheLight(GameTestHelper helper)
 	{
 		FakePlayer player = TestPlayers.standingAt(helper, STAND);

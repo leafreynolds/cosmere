@@ -131,8 +131,8 @@ public class SurgeGravitation extends SurgebindingManifestation
 		lashSelf(data, action, 0);
 	}
 
-	//strafe: 1 while holding left, -1 while holding right, 0 lashes the way we look
-	public static void lashSelf(ISpiritweb data, LashAction action, int strafe)
+	//quarter turns left of where we look: 0 ahead, 1 left, -1 right, 2 straight back
+	public static void lashSelf(ISpiritweb data, LashAction action, int turn)
 	{
 		if (!gravitation().isActive(data))
 		{
@@ -141,8 +141,12 @@ public class SurgeGravitation extends SurgebindingManifestation
 		LivingEntity entity = data.getLiving();
 		List<Lashing> lashings = SurgebindingSpiritwebSubmodule.getSubmodule(data).selfLashings();
 		Vec3 look = entity.getLookAngle();
-		Vec3 heading = snapToAxis(strafe == 0 ? look
-				: RotationUtil.vecPlayerToWorld(Vec3.directionFromRotation(0, entity.getYRot() - 90 * Integer.signum(strafe)), GravityChangerAPI.getGravityDirection(entity)));
+		Vec3 heading = snapToAxis(switch (turn)
+		{
+			case 1, -1 -> RotationUtil.viewPlayerToWorld(Vec3.directionFromRotation(0, entity.getYRot() - 90 * turn), entity);
+			case 2 -> look.reverse();
+			default -> look;
+		});
 		switch (action)
 		{
 			case FULL, HALF ->
