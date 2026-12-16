@@ -6,10 +6,7 @@ package leaf.cosmere.allomancy;
 
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyManifestation;
-import leaf.cosmere.allomancy.common.registries.AllomancyAttributes;
-import leaf.cosmere.allomancy.common.registries.AllomancyEffects;
-import leaf.cosmere.allomancy.common.registries.AllomancyEntityTypes;
-import leaf.cosmere.allomancy.common.registries.AllomancyManifestations;
+import leaf.cosmere.allomancy.common.registries.*;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
@@ -22,12 +19,18 @@ import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.common.registration.impl.ManifestationRegistryObject;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraftforge.common.data.LanguageProvider;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import static leaf.cosmere.allomancy.common.registries.AllomancyAttributes.ALLOMANCY_ATTRIBUTES;
 import static leaf.cosmere.api.Constants.Strings.*;
@@ -60,6 +63,7 @@ public class AllomancyEngLangGen extends LanguageProvider
 		addCommands();
 		addKeybindings();
 		addStats();
+		addBannerPattern();
 
 	}
 
@@ -67,6 +71,8 @@ public class AllomancyEngLangGen extends LanguageProvider
 	private void addItemsAndBlocks()
 	{
 		//Items and Blocks
+		List<Item> customNames = List.of(AllomancyItems.ALLOMANCY_BANNER_PATTERN.get());
+
 		for (Item item : ForgeRegistries.ITEMS.getValues())
 		{
 			final ResourceLocation registryName = RegistryHelper.get(item);
@@ -74,9 +80,12 @@ public class AllomancyEngLangGen extends LanguageProvider
 			{
 				String localisedString = StringHelper.fixCapitalisation(registryName.getPath());
 
-				add(item.getDescriptionId(), localisedString);
+				if(!customNames.contains(item))
+					add(item.getDescriptionId(), localisedString);
 			}
 		}
+		add("item.allomancy.allomancy_banner_pattern", "Banner Pattern");
+		add("item.allomancy.allomancy_banner_pattern.desc", "Allomancy Symbols");
 	}
 
 	private void addEntities()
@@ -232,5 +241,23 @@ public class AllomancyEngLangGen extends LanguageProvider
 								"stat.minecraft.time_since_started_burning_" + metalType.getName(),
 								"Time since started burning " + metalType.getName()
 						));
+	}
+
+	private void addBannerPattern()
+	{
+		for (RegistryObject<BannerPattern> bannerPattern : AllomancyBannerPatterns.BANNER_PATTERNS.getEntries())
+		{
+			String bannerName = Arrays.stream(bannerPattern.getKey().location().getPath().split("_"))
+					.map(StringUtils::capitalize)
+					.collect(Collectors.joining(" "));
+			for (DyeColor color : DyeColor.values())
+			{
+				String colorName = Arrays.stream(color.getName().split("_"))
+						.map(StringUtils::capitalize)
+						.collect(Collectors.joining(" "));
+				String translationKey = "block.minecraft.banner.allomancy."+ bannerPattern.getKey().location().getPath()+"." + color.getName();
+				add(translationKey, colorName + " " + bannerName);
+			}
+		}
 	}
 }

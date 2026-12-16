@@ -51,6 +51,7 @@ public class Allomancy implements IModModule
 		AllomancyEntityTypes.ENTITY_TYPES.register(modBus);
 		AllomancyManifestations.MANIFESTATIONS.register(modBus);
 		AllomancyMenuTypes.MENU_TYPES.register(modBus);
+		AllomancyBannerPatterns.BANNER_PATTERNS.register(modBus);
 		AllomancyRecipes.RECIPE_SERIALIZERS.register(modBus);
 		AllomancyStats.STATS.register(modBus);
 		AllomancyCreativeTabs.CREATIVE_TABS.register(modBus);
