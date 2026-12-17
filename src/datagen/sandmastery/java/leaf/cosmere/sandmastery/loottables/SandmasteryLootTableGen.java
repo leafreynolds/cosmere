@@ -18,7 +18,6 @@ public class SandmasteryLootTableGen extends BaseLootProvider
 	{
 		super(packOutput, List.of(
 				new SubProviderEntry(SandmasteryBlockLootTableGen::new, LootContextParamSets.BLOCK)
-				//,new SubProviderEntry(ExampleEntityLootTableGen::new, LootContextParamSets.ENTITY)
 		), registries);
 	}
 }

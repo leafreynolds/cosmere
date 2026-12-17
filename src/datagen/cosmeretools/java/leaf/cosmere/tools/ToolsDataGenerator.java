@@ -5,8 +5,6 @@
 package leaf.cosmere.tools;
 
 import leaf.cosmere.tools.common.CosmereTools;
-import leaf.cosmere.tools.loottables.ToolsLootTableGen;
-import leaf.cosmere.tools.patchouli.ToolsPatchouliGen;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,10 +25,8 @@ public class ToolsDataGenerator
 
 		generator.addProvider(true, new ToolsEngLangGen(packOutput));
 		generator.addProvider(true, new ToolsTagProvider(packOutput, event.getLookupProvider(), existingFileHelper));
-		generator.addProvider(true, new ToolsLootTableGen(packOutput, event.getLookupProvider()));
 		generator.addProvider(true, new ToolsItemModelsGen(packOutput, existingFileHelper));
 		generator.addProvider(true, new ToolsRecipeGen(packOutput, event.getLookupProvider()));
-		generator.addProvider(true, new ToolsPatchouliGen(packOutput));
 		generator.addProvider(true, new ToolsDataMapGen(packOutput, event.getLookupProvider()));
 	}
 
