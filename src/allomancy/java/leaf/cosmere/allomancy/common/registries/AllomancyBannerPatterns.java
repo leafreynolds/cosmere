@@ -29,8 +29,8 @@ public class AllomancyBannerPatterns
 	public static final RegistryObject<BannerPattern> ALUMINUM = BANNER_PATTERNS.register("aluminum", () -> new BannerPattern("em3"));
 	public static final RegistryObject<BannerPattern> DURALUMIN = BANNER_PATTERNS.register("duralumin", () -> new BannerPattern("em4"));
 
-	public static final RegistryObject<BannerPattern> CADMIUM = BANNER_PATTERNS.register("cadmium", () -> new BannerPattern("mm1"));
-	public static final RegistryObject<BannerPattern> BENDALLOY = BANNER_PATTERNS.register("bendalloy", () -> new BannerPattern("mm2"));
-	public static final RegistryObject<BannerPattern> GOLD = BANNER_PATTERNS.register("gold", () -> new BannerPattern("mm3"));
-	public static final RegistryObject<BannerPattern> ELECTRUM = BANNER_PATTERNS.register("electrum", () -> new BannerPattern("mm4"));
+	public static final RegistryObject<BannerPattern> CADMIUM = BANNER_PATTERNS.register("cadmium", () -> new BannerPattern("tm1"));
+	public static final RegistryObject<BannerPattern> BENDALLOY = BANNER_PATTERNS.register("bendalloy", () -> new BannerPattern("tm2"));
+	public static final RegistryObject<BannerPattern> GOLD = BANNER_PATTERNS.register("gold", () -> new BannerPattern("tm3"));
+	public static final RegistryObject<BannerPattern> ELECTRUM = BANNER_PATTERNS.register("electrum", () -> new BannerPattern("tm4"));
 }
