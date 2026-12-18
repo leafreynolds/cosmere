@@ -9,14 +9,14 @@
 package leaf.cosmere.hemalurgy.common.items;
 
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.IInvestitureBehavior;
 import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.common.datamaps.SpikeProperties;
 import leaf.cosmere.common.investiture.MetalStorage;
 import net.minecraft.world.item.ItemStack;
 
 //spike behaviour for items declared via the hemalurgy:spike data map
-public class DataMapSpikeBehavior implements IHemalurgicInfo, IInvestitureItem
+public class DataMapSpikeBehavior implements IHemalurgicInfo, IInvestitureBehavior
 {
 	private final SpikeProperties properties;
 

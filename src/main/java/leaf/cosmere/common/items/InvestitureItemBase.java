@@ -4,7 +4,7 @@
 
 package leaf.cosmere.common.items;
 
-import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.IInvestitureBehavior;
 import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.investiture.StoredInvestiture;
@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 //items that hold investiture, shown in BEU
-public abstract class InvestitureItemBase extends BaseItem implements IInvestitureItem
+public abstract class InvestitureItemBase extends BaseItem implements IInvestitureBehavior
 {
 	public InvestitureItemBase(Properties prop)
 	{

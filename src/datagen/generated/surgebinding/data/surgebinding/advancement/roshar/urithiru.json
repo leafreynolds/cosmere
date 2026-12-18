@@ -1,0 +1,40 @@
+{
+  "parent": "surgebinding:roshar/use_oathgate",
+  "criteria": {
+    "platform": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "surgebinding:urithiru_oathgate"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.surgebinding.roshar.urithiru.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:quartz_pillar"
+    },
+    "title": {
+      "translate": "advancements.surgebinding.roshar.urithiru.title"
+    }
+  },
+  "requirements": [
+    [
+      "platform"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

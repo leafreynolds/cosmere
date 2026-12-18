@@ -1,0 +1,203 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#floor"
+        },
+        "east": {
+          "texture": "#floor"
+        },
+        "north": {
+          "texture": "#floor"
+        },
+        "south": {
+          "texture": "#floor"
+        },
+        "up": {
+          "texture": "#floor"
+        },
+        "west": {
+          "texture": "#floor"
+        }
+      },
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        1,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "up": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        9,
+        3
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "up": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        2,
+        0,
+        13
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "up": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        3,
+        9,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "up": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        13,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        9,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "up": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        2,
+        9,
+        2
+      ],
+      "to": [
+        14,
+        10,
+        14
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "floor": "minecraft:block/bamboo_planks",
+    "lattice": "surgebinding:block/highstorm_basket",
+    "particle": "surgebinding:block/highstorm_basket"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "limb": "surgebinding:block/prickletac_limb",
+    "spines": "surgebinding:block/prickletac_spines",
+    "buds": "surgebinding:block/prickletac_buds",
+    "particle": "surgebinding:block/prickletac_limb"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        7,
+        4,
+        7
+      ],
+      "to": [
+        9.5,
+        8.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          8,
+          4,
+          8
+        ]
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        7,
+        6,
+        8.2
+      ],
+      "to": [
+        13,
+        12,
+        8.2
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          10,
+          6,
+          8.2
+        ]
+      }
+    },
+    {
+      "from": [
+        10,
+        6,
+        5.2
+      ],
+      "to": [
+        10,
+        12,
+        11.2
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          10,
+          6,
+          8.2
+        ]
+      }
+    }
+  ]
+}

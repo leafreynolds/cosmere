@@ -4,7 +4,7 @@
 
 package leaf.cosmere.common.eventHandlers;
 
-import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.IInvestitureBehavior;
 import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
 import leaf.cosmere.common.cap.item.DataMapItemCapabilities;
@@ -60,7 +60,7 @@ public class ModBusEventHandler
 	{
 		for (Item item : BuiltInRegistries.ITEM)
 		{
-			if (item instanceof IInvestitureItem investitureItem)
+			if (item instanceof IInvestitureBehavior investitureItem)
 			{
 				event.registerItem(
 						CosmereItemCapabilities.INVESTITURE_STORE,

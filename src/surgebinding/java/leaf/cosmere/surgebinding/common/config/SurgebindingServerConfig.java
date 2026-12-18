@@ -7,6 +7,7 @@ package leaf.cosmere.surgebinding.common.config;
 import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.common.config.ICosmereConfig;
 import net.neoforged.fml.config.ModConfig.Type;
+import leaf.cosmere.surgebinding.common.highstorm.WorldDamage;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
@@ -57,7 +58,27 @@ public class SurgebindingServerConfig implements ICosmereConfig
 	public final ModConfigSpec.DoubleValue PROGRESSION_HEAL_COST;
 	public final ModConfigSpec.DoubleValue PROGRESSION_AGE_UP_COST;
 	public final ModConfigSpec.BooleanValue NIGHTBLOOD_SPOILERS;
+
+	public final ModConfigSpec.DoubleValue HIGHSTORM_SEASON_SHAPE;
+	public final ModConfigSpec.DoubleValue HIGHSTORM_IRREGULARITY;
+	public final ModConfigSpec.DoubleValue HIGHSTORM_MIDPEACE_DAYS;
+	public final ModConfigSpec.IntValue HIGHSTORM_TOP_Y;
+	public final ModConfigSpec.IntValue HIGHSTORM_CALM_BAND;
+	public final ModConfigSpec.DoubleValue HIGHSTORM_HOURS;
+	public final ModConfigSpec.DoubleValue HIGHSTORM_GAP_GROWTH;
+	public final ModConfigSpec.DoubleValue HIGHSTORM_DAMAGE_SCALE;
+	public final ModConfigSpec.DoubleValue HIGHSTORM_KNOCKBACK_SCALE;
+	public final ModConfigSpec.DoubleValue WINDRUNNER_CARRY_CAP;
+	public final ModConfigSpec.BooleanValue CREM_ENABLED;
+	public final ModConfigSpec.DoubleValue CREM_AMOUNT;
+	public final ModConfigSpec.EnumValue<WorldDamage> HIGHSTORM_WORLD_DAMAGE;
 	public final ModConfigSpec.DoubleValue SHARDPLATE_PROTECTION_INVESTITURE_COST;
+	public final ModConfigSpec.DoubleValue SPHERE_LEAK_DAYS;
+	public final ModConfigSpec.DoubleValue UNCUT_LEAK_DAYS;
+	public final ModConfigSpec.DoubleValue SMALL_CUT_LEAK_DAYS;
+	public final ModConfigSpec.DoubleValue MEDIUM_CUT_LEAK_DAYS;
+	public final ModConfigSpec.DoubleValue LARGE_CUT_LEAK_DAYS;
+	public final ModConfigSpec.DoubleValue GEM_DUN_CURVE;
 	public final ModConfigSpec.IntValue BRIDGE_CARRIERS_FOR_FULL_SPEED;
 	public final ModConfigSpec.DoubleValue BRIDGE_UNDERMANNED_SPEED;
 
@@ -121,9 +142,34 @@ public class SurgebindingServerConfig implements ICosmereConfig
 		PROGRESSION_AGE_UP_COST = builder.comment("BEU per age up on a baby mob").defineInRange("progressionAgeUpBeu", 5.0, 0.0, 1000.0);
 		builder.pop();
 
+		builder.push("highstorm");
+		HIGHSTORM_SEASON_SHAPE = builder.comment("How sharply storms speed up toward Midpeace. 1 is a plain yearly wave, higher keeps them slow for longer").defineInRange("seasonShape", 1.0, 0.25, 4.0);
+		HIGHSTORM_IRREGULARITY = builder.comment("How much the days between storms wander from the seasonal curve").defineInRange("irregularity", 1.4, 0.0, 2.5);
+		HIGHSTORM_MIDPEACE_DAYS = builder.comment("Roshar days of calm around Midpeace with no storms").defineInRange("midpeaceDays", 10.0, 0.0, 40.0);
+		HIGHSTORM_TOP_Y = builder.comment("Height of the top of the storm").defineInRange("topY", 400, 64, 1087);
+		HIGHSTORM_CALM_BAND = builder.comment("Blocks of calm air at the top of the storm that still fill gems and radiants").defineInRange("calmBand", 32, 0, 128);
+		HIGHSTORM_HOURS = builder.comment("Rosharan hours a storm takes to pass over a spot after the usual four day gap. A Rosharan hour is 1000 ticks").defineInRange("stormHours", 6.0, 0.5, 24.0);
+		HIGHSTORM_GAP_GROWTH = builder.comment("How much longer storms run after a long gap between them. 0 keeps every storm the same length").defineInRange("gapGrowth", 0.35, 0.0, 1.0);
+		HIGHSTORM_DAMAGE_SCALE = builder.comment("Multiplier on debris damage to anyone caught outside").defineInRange("damageScale", 1.0, 0.0, 10.0);
+		HIGHSTORM_KNOCKBACK_SCALE = builder.comment("Multiplier on the wind's push").defineInRange("knockbackScale", 1.0, 0.0, 10.0);
+		WINDRUNNER_CARRY_CAP = builder.comment("Fastest the stormwinds carry a windrunner, in blocks a second. Raise it if your server loads chunks fast").defineInRange("windrunnerCarryCap", 45.0, 0.0, 200.0);
+		CREM_ENABLED = builder.comment("Storms leave crem on exposed natural ground").define("cremEnabled", true);
+		CREM_AMOUNT = builder.comment("Multiplier on how much crem each storm leaves").defineInRange("cremAmount", 1.0, 0.0, 3.0);
+		HIGHSTORM_WORLD_DAMAGE = builder.comment("OFF never changes blocks, LIGHT strips plants and natural leaves and puts out fires, FULL also knocks off torches and loose blocks").defineEnum("worldDamage", WorldDamage.LIGHT);
+		builder.pop();
+
 		NIGHTBLOOD_SPOILERS = builder.comment("Enable this to allow Nightblood to have certain feature, which is spoilers for WindAndTruth").define("nightbloodSpoilers", true);
 
 		SHARDPLATE_PROTECTION_INVESTITURE_COST = builder.comment("BEU the plate spends per point of damage it absorbs").defineInRange("shardplateProtectionBeuPerDamage", 10.0, 0.0, 10000.0);
+
+		builder.push("gems");
+		SPHERE_LEAK_DAYS = builder.comment("Days for a full sphere to go dun, 0 for never").defineInRange("sphereLeakDays", 5.0, 0.0, 365.0);
+		UNCUT_LEAK_DAYS = builder.comment("Days for a full uncut gem to go dun, 0 for never").defineInRange("uncutLeakDays", 1.0, 0.0, 365.0);
+		SMALL_CUT_LEAK_DAYS = builder.comment("Days for a full small cut gem to go dun before its cut's scale, 0 for never").defineInRange("smallCutLeakDays", 10.0, 0.0, 365.0);
+		MEDIUM_CUT_LEAK_DAYS = builder.comment("Days for a full medium cut gem to go dun before its cut's scale, 0 for never").defineInRange("mediumCutLeakDays", 20.0, 0.0, 365.0);
+		LARGE_CUT_LEAK_DAYS = builder.comment("Days for a full large cut gem to go dun before its cut's scale, 0 for never").defineInRange("largeCutLeakDays", 30.0, 0.0, 365.0);
+		GEM_DUN_CURVE = builder.comment("How long a gem holds its light before fading. 1 leaks evenly, 5 keeps a full gem 97% bright halfway through and 76% at three quarters").defineInRange("dunCurve", 5.0, 1.0, 20.0);
+		builder.pop();
 
 		builder.push("bridge");
 		BRIDGE_CARRIERS_FOR_FULL_SPEED = builder

@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "roshar": {
+      "conditions": {
+        "to": "surgebinding:roshar"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "shadesmar": {
+      "conditions": {
+        "to": "surgebinding:shadesmar"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "background": "surgebinding:textures/block/rosharan_stone.png",
+    "description": {
+      "translate": "advancements.surgebinding.roshar.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "surgebinding:oathgate_lamp"
+    },
+    "title": {
+      "translate": "advancements.surgebinding.roshar.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "roshar",
+      "shadesmar"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

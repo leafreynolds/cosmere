@@ -1,0 +1,99 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "grass": "surgebinding:block/rosharan_grass",
+    "tips": "surgebinding:block/rosharan_grass_tips",
+    "burrows": "surgebinding:block/rosharan_grass_burrows",
+    "particle": "surgebinding:block/rosharan_grass"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        8
+      ],
+      "to": [
+        15.5,
+        15,
+        8
+      ],
+      "shade": false,
+      "name": "blades",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#grass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#grass"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          0,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        0.5
+      ],
+      "to": [
+        8,
+        15,
+        15.5
+      ],
+      "shade": false,
+      "name": "blades",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#grass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#grass"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          0,
+          8
+        ]
+      }
+    }
+  ]
+}

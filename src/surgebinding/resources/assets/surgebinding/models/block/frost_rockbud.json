@@ -1,0 +1,468 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "surgebinding:block/frost_rockbud_shell",
+    "inside": "surgebinding:block/frost_rockbud_shell_inside",
+    "tendrils": "surgebinding:block/rockbud_tendrils",
+    "tuft": "surgebinding:block/rockbud_tuft",
+    "particle": "surgebinding:block/frost_rockbud_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        6.075,
+        0.0,
+        6.9
+      ],
+      "to": [
+        9.925,
+        0.55,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "base"
+    },
+    {
+      "from": [
+        6.9,
+        0.0,
+        6.075
+      ],
+      "to": [
+        9.1,
+        0.55,
+        9.925
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "base"
+    },
+    {
+      "from": [
+        5.525,
+        0.55,
+        6.9
+      ],
+      "to": [
+        10.475,
+        1.65,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#inside"
+        },
+        "down": {
+          "texture": "#inside"
+        }
+      },
+      "name": "cup"
+    },
+    {
+      "from": [
+        6.9,
+        0.55,
+        5.525
+      ],
+      "to": [
+        9.1,
+        1.65,
+        10.475
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#inside"
+        },
+        "down": {
+          "texture": "#inside"
+        }
+      },
+      "name": "cup"
+    },
+    {
+      "from": [
+        5.525,
+        1.65,
+        6.9
+      ],
+      "to": [
+        10.475,
+        2.75,
+        10.475
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#inside"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          1.6500000000000001,
+          10.475
+        ]
+      },
+      "name": "lid"
+    },
+    {
+      "from": [
+        6.9,
+        1.65,
+        5.525
+      ],
+      "to": [
+        9.1,
+        2.75,
+        10.475
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#inside"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          1.6500000000000001,
+          10.475
+        ]
+      },
+      "name": "lid"
+    },
+    {
+      "from": [
+        6.075,
+        2.75,
+        6.35
+      ],
+      "to": [
+        9.925,
+        3.575,
+        9.925
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          1.6500000000000001,
+          10.475
+        ]
+      },
+      "name": "lid"
+    },
+    {
+      "from": [
+        6.9,
+        3.575,
+        6.9
+      ],
+      "to": [
+        9.1,
+        4.125,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          1.6500000000000001,
+          10.475
+        ]
+      },
+      "name": "lid"
+    },
+    {
+      "from": [
+        4.975,
+        0.825,
+        7.45
+      ],
+      "to": [
+        11.025,
+        6.875,
+        7.45
+      ],
+      "shade": false,
+      "name": "vines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8.0,
+          0.8250000000000001,
+          7.45
+        ]
+      }
+    },
+    {
+      "from": [
+        8.0,
+        0.825,
+        4.425
+      ],
+      "to": [
+        8.0,
+        6.875,
+        10.475
+      ],
+      "shade": false,
+      "name": "vines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8.0,
+          0.8250000000000001,
+          7.45
+        ]
+      }
+    },
+    {
+      "from": [
+        5.525,
+        0.275,
+        6.9
+      ],
+      "to": [
+        10.475,
+        5.225,
+        6.9
+      ],
+      "shade": false,
+      "name": "vines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        }
+      }
+    },
+    {
+      "from": [
+        8.0,
+        0.275,
+        4.425
+      ],
+      "to": [
+        8.0,
+        5.225,
+        9.375
+      ],
+      "shade": false,
+      "name": "vines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tuft"
+        }
+      }
+    }
+  ]
+}

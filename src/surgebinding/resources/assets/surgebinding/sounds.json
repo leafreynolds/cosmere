@@ -1,0 +1,24 @@
+{
+  "highstorm.roar": {
+    "subtitle": "subtitles.surgebinding.highstorm.roar",
+    "sounds": [
+      {"name": "minecraft:ambient/weather/thunder1", "pitch": 0.5},
+      {"name": "minecraft:ambient/weather/thunder2", "pitch": 0.45},
+      {"name": "minecraft:ambient/weather/thunder3", "pitch": 0.5}
+    ]
+  },
+  "highstorm.wind": {
+    "subtitle": "subtitles.surgebinding.highstorm.wind",
+    "sounds": [
+      {"name": "minecraft:item/elytra/elytra_loop", "stream": true}
+    ]
+  },
+  "highstorm.distant_thunder": {
+    "subtitle": "subtitles.surgebinding.highstorm.distant_thunder",
+    "sounds": [
+      {"name": "minecraft:ambient/weather/thunder1", "pitch": 0.6, "volume": 0.6},
+      {"name": "minecraft:ambient/weather/thunder2", "pitch": 0.55, "volume": 0.6},
+      {"name": "minecraft:ambient/weather/thunder3", "pitch": 0.65, "volume": 0.6}
+    ]
+  }
+}

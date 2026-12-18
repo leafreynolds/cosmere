@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "surgebinding:block/highstorm_basket",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "surgebinding:block/highstorm_basket"
+    },
+    "facing=south": {
+      "model": "surgebinding:block/highstorm_basket",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "surgebinding:block/highstorm_basket",
+      "y": 270
+    }
+  }
+}

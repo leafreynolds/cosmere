@@ -1,0 +1,19 @@
+{
+  "type": "surgebinding:chouta",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "surgebinding:lavis_grain"
+    },
+    {
+      "item": "surgebinding:lavis_grain"
+    },
+    {
+      "tag": "c:foods/cooked_meat"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "surgebinding:chouta"
+  }
+}

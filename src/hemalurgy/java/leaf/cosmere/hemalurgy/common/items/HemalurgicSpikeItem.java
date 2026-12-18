@@ -201,7 +201,10 @@ public class HemalurgicSpikeItem extends MetalCurioStoreItem implements IHemalur
 			for (Manifestation manifestation : CosmereAPI.manifestationRegistry())
 			{
 				//lerasatium creative mode hide surge powers for now
-				if (manifestation.getManifestationType() == Manifestations.ManifestationTypes.SURGEBINDING)
+				//cosmere:none isn't a power
+				final Manifestations.ManifestationTypes type = manifestation.getManifestationType();
+				if (type == Manifestations.ManifestationTypes.SURGEBINDING
+						|| type == Manifestations.ManifestationTypes.NONE)
 				{
 					continue;
 				}

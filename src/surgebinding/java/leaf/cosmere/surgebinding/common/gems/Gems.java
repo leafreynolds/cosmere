@@ -6,9 +6,12 @@ package leaf.cosmere.surgebinding.common.gems;
 
 import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.investiture.InvestitureUnits;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.datamaps.SurgebindingDataMaps;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -96,26 +99,60 @@ public final class Gems
 		return stack.getOrDefault(SurgebindingDataComponents.GEM_CUT.get(), GemCut.FINE);
 	}
 
-	//ticks for a full gem to go dun, 0 for never
-	//a sphere lasts about a week,
-	//a whole cut gem longer the bigger it is,
-	//the king's drop size about a month
+	//0 for never
 	public static long leakTicks(GemData data, ItemStack stack)
 	{
 		return switch (data.form())
 		{
-			case SPHERE -> 5 * DAY;
-			case UNCUT -> DAY;
+			case SPHERE -> days(config().SPHERE_LEAK_DAYS);
+			case UNCUT -> days(config().UNCUT_LEAK_DAYS);
 			case CUT ->
 			{
 				long base = switch (sizeOf(data.volume()))
 				{
-					case SMALL -> 10 * DAY;
-					case MEDIUM -> 20 * DAY;
-					case LARGE -> 30 * DAY;
+					case SMALL -> days(config().SMALL_CUT_LEAK_DAYS);
+					case MEDIUM -> days(config().MEDIUM_CUT_LEAK_DAYS);
+					case LARGE -> days(config().LARGE_CUT_LEAK_DAYS);
 				};
 				yield (long) (base * cutOf(stack).leakTimeScale());
 			}
 		};
+	}
+
+	private static SurgebindingServerConfig config()
+	{
+		return SurgebindingConfigs.SERVER;
+	}
+
+	private static double value(ModConfigSpec.DoubleValue value)
+	{
+		return config().getConfigSpec().isLoaded() ? value.get() : value.getDefault();
+	}
+
+	private static long days(ModConfigSpec.DoubleValue value)
+	{
+		return Math.round(value(value) * DAY);
+	}
+
+	//bright for days, then dun fast
+	public static long dunRemaining(long amount, long capacity, long leakTicks, long elapsed)
+	{
+		if (amount <= 0 || capacity <= 0 || leakTicks <= 0 || elapsed <= 0)
+		{
+			return Math.max(0L, amount);
+		}
+		if (elapsed >= leakTicks)
+		{
+			return 0L;
+		}
+		final double curve = value(config().GEM_DUN_CURVE);
+		double full = Math.min(1.0, (double) amount / capacity);
+
+		double along = Math.pow(1.0 - full, 1.0 / curve) + (double) elapsed / leakTicks;
+		if (along >= 1.0)
+		{
+			return 0L;
+		}
+		return Math.min(amount, (long) Math.floor(capacity * (1.0 - Math.pow(along, curve))));
 	}
 }

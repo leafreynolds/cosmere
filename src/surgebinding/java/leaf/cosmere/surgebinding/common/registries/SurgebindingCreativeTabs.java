@@ -159,7 +159,10 @@ public class SurgebindingCreativeTabs
 		}
 		else if (tabKey == CreativeModeTabs.SPAWN_EGGS)
 		{
-			CreativeTabDeferredRegister.addToDisplay(event, SurgebindingItems.CHULL_EGG, SurgebindingItems.CRYPTIC_EGG);
+			CreativeTabDeferredRegister.addToDisplay(
+					event,
+					SurgebindingItems.CHULL_EGG,
+					SurgebindingItems.CRYPTIC_EGG);
 		}
 		else if (tabKey == CreativeModeTabs.INGREDIENTS)
 		{

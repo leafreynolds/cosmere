@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "surgebinding:shadesmar_oathgate",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "surgebinding:oathgate_sites",
+    "kind": "shadesmar_city",
+    "salt": 1868207303
+  }
+}

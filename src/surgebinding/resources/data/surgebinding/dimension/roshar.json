@@ -1,11 +1,4210 @@
 {
-  "type": "minecraft:overworld",
+  "type": "surgebinding:roshar_type",
   "generator": {
     "type": "minecraft:noise",
     "settings": "surgebinding:roshar_biome",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "surgebinding:roshar_biome"
+      "type": "surgebinding:roshar_map",
+      "regions": {
+        "ocean": [
+          {
+            "biome": "surgebinding:ocean",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "reshi_sea": [
+          {
+            "biome": "surgebinding:reshi_sea",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "purelake": [
+          {
+            "biome": "surgebinding:purelake",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                -0.07
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:purelake_islands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -0.07,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "shinovar": [
+          {
+            "biome": "surgebinding:shinovar_plains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.1,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.0,
+                0.1
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.0
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.0
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.0
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.0
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.0
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:shinovar_orchards",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                0.1,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.0,
+                0.1
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "misted_mountains": [
+          {
+            "biome": "surgebinding:misted_foothills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.45,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.78,
+                -0.45
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_summits",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_summits",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "iri": [
+          {
+            "biome": "surgebinding:iri",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.18,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:iri_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.28,
+                -0.18
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:iri_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.28
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:iri_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.28
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:iri_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.28
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:iri_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.28
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:iri_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.28
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "babatharnam": [
+          {
+            "biome": "surgebinding:babatharnam",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.13999999999999999,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.03999999999999998,
+                0.13999999999999999
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.03999999999999998
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.03999999999999998
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.03999999999999998
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.03999999999999998
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.03999999999999998
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:babatharnam_jungle",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                0.1,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.03999999999999998,
+                0.13999999999999999
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "reshi_isles": [
+          {
+            "biome": "surgebinding:reshi_isles",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.22,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:reshi_jungle",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.05,
+                0.22
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:reshi_jungle",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.05
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:reshi_jungle",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.05
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:reshi_jungle",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.05
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:reshi_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.05
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:reshi_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.05
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "makabak": [
+          {
+            "biome": "surgebinding:makabak",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.26,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.15999999999999998,
+                0.26
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.15999999999999998
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.15999999999999998
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.15999999999999998
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak_mesa",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.15999999999999998
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak_mesa",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.15999999999999998
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:makabak_scrub",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                0.1,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.15999999999999998,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "urithiru": [
+          {
+            "biome": "surgebinding:urithiru_slopes",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.45,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:urithiru_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.78,
+                -0.45
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:urithiru_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:urithiru_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:urithiru_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:urithiru_summit",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:urithiru_summit",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "jah_keved": [
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.020000000000000004,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.12000000000000001,
+                -0.020000000000000004
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved_forest",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                0.1,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.12000000000000001,
+                -0.020000000000000004
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "herdaz": [
+          {
+            "biome": "surgebinding:herdaz",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.1,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.2,
+                -0.1
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "horneater_peaks": [
+          {
+            "biome": "surgebinding:horneater_foothills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.45,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:horneater_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.78,
+                -0.45
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:horneater_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:horneater_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:horneater_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:horneater_summits",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:horneater_summits",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "alethkar": [
+          {
+            "biome": "surgebinding:alethkar",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.18000000000000002,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:alethkar_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.08000000000000002,
+                0.18000000000000002
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:alethkar_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.08000000000000002
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:alethkar_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.08000000000000002
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:alethkar_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.08000000000000002
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:alethkar_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.08000000000000002
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:alethkar_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.08000000000000002
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "unclaimed_hills": [
+          {
+            "biome": "surgebinding:unclaimed_lowlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.33999999999999997,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:unclaimed_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.44,
+                -0.33999999999999997
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:unclaimed_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.44
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:unclaimed_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.44
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:unclaimed_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.44
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:unclaimed_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.44
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:unclaimed_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.44
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "shattered_plains": [
+          {
+            "biome": "surgebinding:shattered_plains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "frostlands": [
+          {
+            "biome": "surgebinding:frostlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.22,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:frostlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.12,
+                0.22
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:frostlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.12
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:frostlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.12
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:frostlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.12
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:frostlands_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.12
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:frostlands_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                0.12
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "thaylenah": [
+          {
+            "biome": "surgebinding:thaylenah",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.22,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:thaylenah",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.32,
+                -0.22
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:thaylenah",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.32
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:thaylenah",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.32
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:thaylenah",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.32
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:thaylenah_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.32
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:thaylenah_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.32
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "aimia": [
+          {
+            "biome": "surgebinding:aimia",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                0.06,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:aimia",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.04000000000000001,
+                0.06
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:aimia",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.04000000000000001
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:aimia",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.04000000000000001
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:aimia",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.04000000000000001
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:aimia_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.04000000000000001
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:aimia_highlands",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.04000000000000001
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "warcamp_forest": [
+          {
+            "biome": "surgebinding:warcamp_forest",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "makabak_peaks": [
+          {
+            "biome": "surgebinding:misted_foothills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.45,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.78,
+                -0.45
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_summits",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:misted_summits",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "yulay": [
+          {
+            "biome": "surgebinding:herdaz",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.1,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.2,
+                -0.1
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:herdaz_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.2
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "tu_bayla": [
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.020000000000000004,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.12000000000000001,
+                -0.020000000000000004
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved_hills",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:jah_keved_forest",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                0.1,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.12000000000000001,
+                -0.020000000000000004
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "sea_of_spears": [
+          {
+            "biome": "surgebinding:sea_of_spears",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "sunmaker_mountains": [
+          {
+            "biome": "surgebinding:alethkar_crags",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.45,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:sunmaker_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.78,
+                -0.45
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:sunmaker_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:sunmaker_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:sunmaker_mountains",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:sunmaker_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:sunmaker_peaks",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.78
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ],
+        "kharbranth": [
+          {
+            "biome": "surgebinding:kharbranth",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.020000000000000004,
+                1.0
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                0.1
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.12000000000000001,
+                -0.020000000000000004
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -0.4,
+                0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                0.93,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -1.0,
+                -0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth_heights",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                0.4,
+                0.93
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth_heights",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -1.0,
+                -0.12000000000000001
+              ],
+              "weirdness": [
+                -0.93,
+                -0.4
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "surgebinding:kharbranth",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                0.1,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                1.0
+              ],
+              "erosion": [
+                -0.12000000000000001,
+                -0.020000000000000004
+              ],
+              "weirdness": [
+                -1.0,
+                1.0
+              ],
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ]
+      },
+      "ocean": "surgebinding:ocean",
+      "shore": "surgebinding:shore",
+      "chasm": "surgebinding:shattered_chasms",
+      "river": "surgebinding:river",
+      "oceans": {
+        "reshi_isles": "surgebinding:reshi_sea"
+      },
+      "shores": {
+        "frostlands": "surgebinding:frostlands_shore",
+        "reshi_isles": "surgebinding:reshi_shore"
+      },
+      "rivers": {
+        "frostlands": "surgebinding:frostlands_river"
+      },
+      "horneater_ocean": "surgebinding:horneater_oceans"
     }
   }
 }

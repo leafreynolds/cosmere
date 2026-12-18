@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "retracted=false": {
+      "model": "surgebinding:block/fingermoss"
+    },
+    "retracted=true": {
+      "model": "surgebinding:block/fingermoss_retracted"
+    }
+  }
+}

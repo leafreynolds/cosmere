@@ -15,6 +15,7 @@ import leaf.cosmere.common.config.ICosmereConfig;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
 import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import leaf.cosmere.surgebinding.common.network.SurgebindingPacketHandler;
+import leaf.cosmere.surgebinding.common.worldgen.oathgate.OathgateTemplates;
 import leaf.cosmere.surgebinding.common.registries.*;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -51,16 +52,30 @@ public class Surgebinding implements IModModule
 		SurgebindingAttachments.ATTACHMENTS.register(modBus);
 		SurgebindingDataComponents.DATA_COMPONENTS.register(modBus);
 		SurgebindingBlocks.BLOCKS.register(modBus);
+		SurgebindingFluids.FLUIDS.register(modBus);
+
+		SurgebindingBlockEntities.BLOCK_ENTITIES.register(modBus);
 		SurgebindingItems.ITEMS.register(modBus);
 		SurgebindingEntityTypes.ENTITY_TYPES.register(modBus);
 		SurgebindingAttributes.ATTRIBUTES.register(modBus);
 		SurgebindingManifestations.MANIFESTATIONS.register(modBus);
 		SurgebindingEffects.EFFECTS.register(modBus);
 		SurgebindingEffects.MOB_EFFECTS.register(modBus);
+		SurgebindingPotions.POTIONS.register(modBus);
 		SurgebindingRecipes.RECIPE_SERIALIZERS.register(modBus);
 		SurgebindingLootFunctions.LOOT_FUNCTIONS.register(modBus);
+		SurgebindingCriteria.TRIGGERS.register(modBus);
+		SurgebindingSounds.SOUND_EVENTS.register(modBus);
+		SurgebindingParticles.PARTICLE_TYPES.register(modBus);
+		SurgebindingFeatures.FEATURES.register(modBus);
+		SurgebindingPlacements.PLACEMENTS.register(modBus);
 
 		SurgebindingBiomes.BIOMES.register(modBus);
+		SurgebindingWorldgen.BIOME_SOURCES.register(modBus);
+		SurgebindingWorldgen.DENSITY_FUNCTION_TYPES.register(modBus);
+		SurgebindingWorldgen.STRUCTURE_TYPES.register(modBus);
+		SurgebindingWorldgen.STRUCTURE_PLACEMENTS.register(modBus);
+		SurgebindingWorldgen.STRUCTURE_PIECES.register(modBus);
 
 		SurgebindingCreativeTabs.CREATIVE_TABS.register(modBus);
 
@@ -109,10 +124,7 @@ public class Surgebinding implements IModModule
 	{
 		CosmereAPI.logger.info("Cosmere: Surgebinding module Version {} initializing...", versionNumber);
 
-		event.enqueueWork(() ->
-		{
-
-		});
+		event.enqueueWork(OathgateTemplates::registerBuildPresets);
 	}
 
 	private void onConfigLoad(ModConfigEvent configEvent)

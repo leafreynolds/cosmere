@@ -1,0 +1,70 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "retracted": "false"
+      },
+      "apply": [
+        {
+          "model": "surgebinding:block/yellow_shalebark"
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark",
+          "y": 90
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark",
+          "y": 180
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "retracted": "true"
+      },
+      "apply": [
+        {
+          "model": "surgebinding:block/yellow_shalebark_retracted"
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark_retracted",
+          "y": 90
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark_retracted",
+          "y": 180
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark_retracted",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "surgebinding:block/yellow_shalebark_column"
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark_column",
+          "y": 90
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark_column",
+          "y": 180
+        },
+        {
+          "model": "surgebinding:block/yellow_shalebark_column",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

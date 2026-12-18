@@ -1,0 +1,8 @@
+{
+  "type": "surgebinding:oathgate",
+  "kind": "city",
+  "biomes": "#surgebinding:is_roshar",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

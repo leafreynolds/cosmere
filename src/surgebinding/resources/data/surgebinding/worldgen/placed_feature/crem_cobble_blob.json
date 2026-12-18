@@ -1,0 +1,42 @@
+{
+  "feature": "surgebinding:crem_cobble_blob",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "type": "surgebinding:in_chunk",
+      "inset": 5
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -16,
+        "max_inclusive": -6
+      }
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -16,
+        "max_inclusive": 0
+      }
+    },
+    {
+      "type": "surgebinding:clear_of_oathgates"
+    }
+  ]
+}

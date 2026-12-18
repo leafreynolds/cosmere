@@ -2,6 +2,15 @@
   "values": {
     "minecraft:potion": {
       "amount": 1000
+    },
+    "surgebinding:watergourd": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "surgebinding"
+        }
+      ],
+      "amount": 1000
     }
   }
 }

@@ -1,0 +1,299 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "stem": "surgebinding:block/vinebud_stem",
+    "top": "surgebinding:block/vinebud_top",
+    "tendrils": "surgebinding:block/vinebud_tendrils",
+    "particle": "surgebinding:block/vinebud_stem"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        0,
+        7.0
+      ],
+      "to": [
+        10.5,
+        6,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem"
+        },
+        "south": {
+          "texture": "#stem"
+        },
+        "east": {
+          "texture": "#stem"
+        },
+        "west": {
+          "texture": "#stem"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "stem"
+    },
+    {
+      "from": [
+        7.0,
+        0,
+        5.5
+      ],
+      "to": [
+        9.0,
+        6,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem"
+        },
+        "south": {
+          "texture": "#stem"
+        },
+        "east": {
+          "texture": "#stem"
+        },
+        "west": {
+          "texture": "#stem"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "stem"
+    },
+    {
+      "from": [
+        5,
+        6,
+        6.5
+      ],
+      "to": [
+        11,
+        7.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem"
+        },
+        "south": {
+          "texture": "#stem"
+        },
+        "east": {
+          "texture": "#stem"
+        },
+        "west": {
+          "texture": "#stem"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "lip"
+    },
+    {
+      "from": [
+        6.5,
+        6,
+        5
+      ],
+      "to": [
+        9.5,
+        7.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem"
+        },
+        "south": {
+          "texture": "#stem"
+        },
+        "east": {
+          "texture": "#stem"
+        },
+        "west": {
+          "texture": "#stem"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "lip"
+    },
+    {
+      "from": [
+        1.5,
+        6.5,
+        8
+      ],
+      "to": [
+        14.5,
+        19.5,
+        8
+      ],
+      "shade": false,
+      "name": "tendrils",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          6.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        8,
+        6.5,
+        1.5
+      ],
+      "to": [
+        8,
+        19.5,
+        14.5
+      ],
+      "shade": false,
+      "name": "tendrils",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          6.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        3,
+        6.5,
+        8
+      ],
+      "to": [
+        13,
+        16.5,
+        8
+      ],
+      "shade": false,
+      "name": "tendrils",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        6.5,
+        3
+      ],
+      "to": [
+        8,
+        16.5,
+        13
+      ],
+      "shade": false,
+      "name": "tendrils",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tendrils"
+        }
+      }
+    }
+  ]
+}

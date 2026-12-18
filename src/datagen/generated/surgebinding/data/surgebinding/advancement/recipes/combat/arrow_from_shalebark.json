@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fletching": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#surgebinding:fletching"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "surgebinding:arrow_from_shalebark"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fletching"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "surgebinding:arrow_from_shalebark"
+    ]
+  }
+}

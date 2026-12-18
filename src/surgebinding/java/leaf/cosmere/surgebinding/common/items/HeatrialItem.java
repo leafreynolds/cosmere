@@ -16,6 +16,7 @@ import leaf.cosmere.common.properties.PropTypes;
 import leaf.cosmere.surgebinding.common.gems.GemData;
 import leaf.cosmere.surgebinding.common.gems.GemForm;
 import leaf.cosmere.surgebinding.common.gems.Gems;
+import leaf.cosmere.surgebinding.common.gems.IGemLeak;
 import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -27,7 +28,7 @@ import java.util.Set;
 
 //a flamespren in a ruby, framed in pewter so it gives off heat
 //works as furnace fuel that's never used up, it pays light for each burn instead
-public class HeatrialItem extends InvestitureItemBase implements IInvestedDevice
+public class HeatrialItem extends InvestitureItemBase implements IInvestedDevice, IGemLeak
 {
 	//holds what the small uncut ruby it's made from holds
 	public static final long CAPACITY = Gems.capacity(new GemData(Roshar.Gemstone.RUBY, GemForm.UNCUT, Gems.SMALL_VOLUME));

@@ -78,7 +78,7 @@ public class FabrialGameTests
 
 	private static IInvestitureStore store(InvestitureKey key, long amount)
 	{
-		ItemInvestitureStore store = new ItemInvestitureStore(new ItemStack(Items.STICK), new IInvestitureItem()
+		ItemInvestitureStore store = new ItemInvestitureStore(new ItemStack(Items.STICK), new IInvestitureBehavior()
 		{
 			@Override
 			public long getInvestitureCapacity(ItemStack stack)

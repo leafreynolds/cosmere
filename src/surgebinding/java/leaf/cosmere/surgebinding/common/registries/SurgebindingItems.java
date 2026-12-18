@@ -20,6 +20,7 @@ import leaf.cosmere.surgebinding.common.items.tiers.ShardbladeItemTier;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 
@@ -47,6 +48,9 @@ public class SurgebindingItems
 	public static final ItemRegistryObject<BridgeItem> BRIDGE = ITEMS.register("bridge", BridgeItem::new);
 
 	public static final ItemRegistryObject<HeatrialItem> HEATRIAL = ITEMS.register("heatrial", HeatrialItem::new);
+
+	public static final ItemRegistryObject<StormLedgerItem> STORMWARDEN_LEDGER =
+			ITEMS.register("stormwarden_ledger", StormLedgerItem::new);
 
 	public static final ItemRegistryObject<BannerPatternItem> SURGE_BANNER_PATTERN = ITEMS.register("surge_banner_pattern", () -> new BannerPatternItem(SurgebindingTags.BannerPatterns.PATTERN_ITEM_SURGE, new Item.Properties().stacksTo(1)));
 	public static final ItemRegistryObject<BannerPatternItem> RADIANT_ORDER_BANNER_PATTER = ITEMS.register("radiant_order_banner_pattern", () -> new BannerPatternItem(SurgebindingTags.BannerPatterns.PATTERN_ITEM_RADIANT_ORDER, new Item.Properties().stacksTo(1)));
@@ -199,22 +203,65 @@ public class SurgebindingItems
 	public static final ItemRegistryObject<Item> RAW_CHULL_LEG = ITEMS.register("raw_chull_leg", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(5)
+					.saturationModifier(0.3f)
 					.build())));
 
 	public static final ItemRegistryObject<Item> COOKED_CHULL_LEG = ITEMS.register("cooked_chull_leg", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(10)
+					.saturationModifier(0.8f)
 					.build())));
 
 	public static final ItemRegistryObject<Item> RAW_CHULL_MEAT = ITEMS.register("raw_chull_meat", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(4)
+					.saturationModifier(0.3f)
 					.build())));
 
 	public static final ItemRegistryObject<Item> COOKED_CHULL_MEAT = ITEMS.register("cooked_chull_meat", () -> new Item(new Item.Properties()
 			.food(new FoodProperties.Builder()
 					.nutrition(8)
+					.saturationModifier(0.8f)
 					.build())));
+
+	public static final ItemRegistryObject<Item> ROCKBUD_HUSK = ITEMS.register("rockbud_husk");
+
+	public static final ItemRegistryObject<WatergourdItem> WATERGOURD = ITEMS.register("watergourd", () -> new WatergourdItem(new Item.Properties()
+			.food(new FoodProperties.Builder()
+					.nutrition(0)
+					.saturationModifier(0f)
+					.alwaysEdible()
+					.build())
+			.stacksTo(16)));
+
+	public static final ItemRegistryObject<Item> LAVIS_GRAIN = ITEMS.register("lavis_grain");
+
+	public static final ItemRegistryObject<Item> LAVIS_RATION = ITEMS.register("lavis_ration", () -> new Item(new Item.Properties()
+			.food(new FoodProperties.Builder()
+					.nutrition(4)
+					.saturationModifier(0.6f)
+					.build())));
+
+	public static final ItemRegistryObject<Item> CHOUTA = ITEMS.register("chouta", () -> new Item(new Item.Properties()
+			.food(new FoodProperties.Builder()
+					.nutrition(6)
+					.saturationModifier(0.8f)
+					.build())));
+
+	public static final ItemRegistryObject<Item> PILEVINE_FRUIT = ITEMS.register("pilevine_fruit", () -> new Item(new Item.Properties()
+			.food(new FoodProperties.Builder()
+					.nutrition(3)
+					.saturationModifier(0.3f)
+					.build())));
+
+	public static final ItemRegistryObject<KnobweedSapItem> KNOBWEED_SAP = ITEMS.register("knobweed_sap", () -> new KnobweedSapItem(new Item.Properties()
+			.craftRemainder(Items.GLASS_BOTTLE)
+			.food(new FoodProperties.Builder()
+					.nutrition(0)
+					.saturationModifier(0f)
+					.alwaysEdible()
+					.build())
+			.stacksTo(16)));
 
 	public static final ItemRegistryObject<DeferredSpawnEggItem> CHULL_EGG = ITEMS.registerSpawnEgg(SurgebindingEntityTypes.CHULL, 0x6c482f, 0x8a1a08);
 	public static final ItemRegistryObject<DeferredSpawnEggItem> CRYPTIC_EGG = ITEMS.registerSpawnEgg(SurgebindingEntityTypes.CRYPTIC, 0x272727, 0x4d4d4d);

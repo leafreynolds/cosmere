@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_value": 1.5,
+    "to_value": -1.5,
+    "from_y": -144,
+    "to_y": 336
+  },
+  "argument2": "surgebinding:roshar/offset"
+}

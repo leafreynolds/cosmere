@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#surgebinding:has_cold_rockbud",
+  "features": "surgebinding:cold_rockbud_patch",
+  "step": "vegetal_decoration"
+}

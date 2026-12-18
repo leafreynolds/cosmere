@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "surgebinding:knobweed"
+    },
+    {
+      "item": "surgebinding:knobweed"
+    },
+    {
+      "item": "surgebinding:knobweed"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:string"
+  }
+}

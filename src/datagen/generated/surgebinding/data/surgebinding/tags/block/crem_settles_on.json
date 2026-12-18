@@ -1,0 +1,27 @@
+{
+  "values": [
+    "#surgebinding:packed_crems",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:cobblestone",
+    "minecraft:mossy_cobblestone",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:dirt_path",
+    "minecraft:smooth_sandstone",
+    "minecraft:smooth_red_sandstone",
+    "minecraft:cut_sandstone",
+    "minecraft:cut_red_sandstone",
+    "minecraft:blackstone",
+    "surgebinding:packed_crem",
+    "surgebinding:crem_cobble",
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+    "minecraft:cobbled_deepslate",
+    "minecraft:snow_block"
+  ]
+}

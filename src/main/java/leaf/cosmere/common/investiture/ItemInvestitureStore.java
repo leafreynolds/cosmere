@@ -4,7 +4,7 @@
 
 package leaf.cosmere.common.investiture;
 
-import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.IInvestitureBehavior;
 import leaf.cosmere.api.investiture.IInvestitureStore;
 import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.api.investiture.StoredInvestiture;
@@ -15,17 +15,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 //investiture storage on a stack
-//item decides what it holds and how much
+//behavior decides what it holds and how much
 //amounts are kept per item so splitting or merging a stack never makes or loses investiture
 public class ItemInvestitureStore implements IInvestitureStore
 {
 	private final ItemStack stack;
-	private final IInvestitureItem rules;
+	private final IInvestitureBehavior behavior;
 
-	public ItemInvestitureStore(ItemStack stack, IInvestitureItem rules)
+	public ItemInvestitureStore(ItemStack stack, IInvestitureBehavior behavior)
 	{
 		this.stack = stack;
-		this.rules = rules;
+		this.behavior = behavior;
 	}
 
 	public ItemStack getStack()
@@ -49,34 +49,17 @@ public class ItemInvestitureStore implements IInvestitureStore
 			return saved;
 		}
 
-		long capacity = rules.getInvestitureCapacity(stack);
+		long capacity = behavior.getInvestitureCapacity(stack);
 		List<StoredInvestiture> left = new ArrayList<>();
 		for (StoredInvestiture stored : saved)
 		{
-			long remaining = stored.amount() - leaked(stored.key(), capacity, elapsed);
+			long remaining = behavior.leakRemaining(stack, stored.key(), stored.amount(), capacity, elapsed);
 			if (remaining > 0)
 			{
 				left.add(stored.withAmount(remaining));
 			}
 		}
 		return left;
-	}
-
-	//a full item empties over its leak time,
-	// so it loses the same amount per tick however full it is
-	private long leaked(InvestitureKey key, long capacity, long elapsed)
-	{
-		long leakTicks = rules.getLeakTicks(stack, key);
-		if (leakTicks <= 0)
-		{
-			return 0L;
-		}
-		if (elapsed >= leakTicks)
-		{
-			return Long.MAX_VALUE;
-		}
-		//split so capacity * elapsed can't overflow
-		return capacity / leakTicks * elapsed + capacity % leakTicks * elapsed / leakTicks;
 	}
 
 	//what the whole stack holds
@@ -95,14 +78,14 @@ public class ItemInvestitureStore implements IInvestitureStore
 	@Override
 	public boolean accepts(InvestitureKey key)
 	{
-		return rules.acceptsInvestiture(stack, key);
+		return behavior.acceptsInvestiture(stack, key);
 	}
 
 	//the item's capacity is per item, so a stack holds that many times over
 	@Override
 	public long capacity()
 	{
-		return rules.getInvestitureCapacity(stack) * count();
+		return behavior.getInvestitureCapacity(stack) * count();
 	}
 
 	@Override
@@ -115,7 +98,7 @@ public class ItemInvestitureStore implements IInvestitureStore
 
 		List<StoredInvestiture> perItem = perItem();
 		boolean newKind = perItem.stream().noneMatch(stored -> stored.key().equals(key));
-		if (newKind && perItem.size() >= rules.getMaxInvestitureKinds(stack))
+		if (newKind && perItem.size() >= behavior.getMaxInvestitureKinds(stack))
 		{
 			return 0L;
 		}
