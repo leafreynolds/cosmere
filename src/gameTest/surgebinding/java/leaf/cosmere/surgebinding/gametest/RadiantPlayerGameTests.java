@@ -380,10 +380,13 @@ public class RadiantPlayerGameTests
 		helper.assertTrue(skyward.distanceTo(up) < 1e-9, "a full lashing up should pull up at 1g, pull is " + skyward);
 
 		//just off an axis snaps onto it, further off stays where it was aimed
-		Vec3 nearlyUp = new Vec3(0, Math.cos(Math.toRadians(14)), Math.sin(Math.toRadians(14)));
-		helper.assertTrue(SurgeGravitation.snapToAxis(nearlyUp).equals(up), "14 degrees off up should snap to up, got " + SurgeGravitation.snapToAxis(nearlyUp));
+		Vec3 nearlyUp = new Vec3(0, Math.cos(Math.toRadians(9)), Math.sin(Math.toRadians(9)));
+		helper.assertTrue(SurgeGravitation.snapToAxis(nearlyUp, SurgeGravitation.DEFAULT_SNAP_DEGREES).equals(up), "9 degrees off up should snap to up, got " + SurgeGravitation.snapToAxis(nearlyUp, SurgeGravitation.DEFAULT_SNAP_DEGREES));
 		Vec3 tilted = new Vec3(0, Math.cos(Math.toRadians(16)), Math.sin(Math.toRadians(16)));
-		helper.assertTrue(SurgeGravitation.snapToAxis(tilted).equals(tilted), "16 degrees off up should stay free, got " + SurgeGravitation.snapToAxis(tilted));
+		helper.assertTrue(SurgeGravitation.snapToAxis(tilted, SurgeGravitation.DEFAULT_SNAP_DEGREES).equals(tilted), "16 degrees off up should stay free, got " + SurgeGravitation.snapToAxis(tilted, SurgeGravitation.DEFAULT_SNAP_DEGREES));
+		//the snap angle is each player's own
+		helper.assertTrue(SurgeGravitation.snapToAxis(tilted, 20).equals(up), "16 degrees off up should snap with a 20 degree snap, got " + SurgeGravitation.snapToAxis(tilted, 20));
+		helper.assertTrue(SurgeGravitation.snapToAxis(nearlyUp, 0).equals(nearlyUp), "a 0 degree snap should never snap, got " + SurgeGravitation.snapToAxis(nearlyUp, 0));
 
 		Vec3 corner = SurgeGravitation.netPull(List.of(new SurgeGravitation.Lashing(up, 1), new SurgeGravitation.Lashing(north, 1)), down);
 		helper.assertTrue(Math.abs(corner.length() - Math.sqrt(2)) < 1e-9, "two full lashings at right angles should pull at root 2, pull is " + corner.length());
@@ -465,7 +468,7 @@ public class RadiantPlayerGameTests
 		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL);
 		lookAt(player, new Vec3(1, 1, 0).normalize());
 		Vec3 look = player.getLookAngle();
-		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REDIRECT, 1);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REDIRECT, 1, SurgeGravitation.DEFAULT_SNAP_DEGREES);
 		Vec3 left = radiant.selfLashings().getFirst().direction();
 		helper.assertTrue(Math.abs(left.dot(look)) < 0.01 && Math.abs(left.dot(diagonal)) < 0.01, "left under diagonal gravity should be square to the look and the pull, got " + left);
 		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
@@ -475,7 +478,7 @@ public class RadiantPlayerGameTests
 	private static void assertLashes(GameTestHelper helper, FakePlayer player, ISpiritweb spiritweb, SurgebindingSpiritwebSubmodule radiant, Vec3 look, int turn, Vec3 expected)
 	{
 		lookAt(player, look);
-		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL, turn);
+		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.FULL, turn, SurgeGravitation.DEFAULT_SNAP_DEGREES);
 		Vec3 direction = radiant.selfLashings().getFirst().direction();
 		SurgeGravitation.lashSelf(spiritweb, SurgeGravitation.LashAction.REMOVE_ALL);
 		helper.assertTrue(direction.distanceTo(expected) < 0.01, "looking " + look + " with turn " + turn + " should lash " + expected + ", got " + direction);

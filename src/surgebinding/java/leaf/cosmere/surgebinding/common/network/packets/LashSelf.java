@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record LashSelf(SurgeGravitation.LashAction action, int turn) implements ICosmerePacket
+public record LashSelf(SurgeGravitation.LashAction action, int turn, float snapDegrees) implements ICosmerePacket
 {
 	public static final CustomPacketPayload.Type<LashSelf> TYPE =
 			new CustomPacketPayload.Type<>(Surgebinding.rl("lash_self"));
@@ -22,7 +22,8 @@ public record LashSelf(SurgeGravitation.LashAction action, int turn) implements 
 			StreamCodec.composite(
 					ByteBufCodecs.VAR_INT, packet -> packet.action().ordinal(),
 					ByteBufCodecs.VAR_INT, LashSelf::turn,
-					(id, turn) -> new LashSelf(ACTIONS[id], turn));
+					ByteBufCodecs.FLOAT, LashSelf::snapDegrees,
+					(id, turn, snapDegrees) -> new LashSelf(ACTIONS[id], turn, snapDegrees));
 
 	@Override
 	public CustomPacketPayload.Type<? extends CustomPacketPayload> type()
@@ -37,6 +38,6 @@ public record LashSelf(SurgeGravitation.LashAction action, int turn) implements 
 		{
 			return;
 		}
-		context.enqueueWork(() -> SpiritwebCapability.get(sender).ifPresent(spiritweb -> SurgeGravitation.lashSelf(spiritweb, action, turn)));
+		context.enqueueWork(() -> SpiritwebCapability.get(sender).ifPresent(spiritweb -> SurgeGravitation.lashSelf(spiritweb, action, turn, snapDegrees)));
 	}
 }

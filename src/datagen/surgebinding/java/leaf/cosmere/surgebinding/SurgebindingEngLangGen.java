@@ -349,7 +349,7 @@ public class SurgebindingEngLangGen extends LanguageProvider
 
 	private void addConfigs()
 	{
-		ConfigLangHelper.addConfigs(this, Surgebinding.MODID, SurgebindingConfigs.SERVER);
+		ConfigLangHelper.addConfigs(this, Surgebinding.MODID, SurgebindingConfigs.SERVER, SurgebindingConfigs.CLIENT);
 
 	}
 

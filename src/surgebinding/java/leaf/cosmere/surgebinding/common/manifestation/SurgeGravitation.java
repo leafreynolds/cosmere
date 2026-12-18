@@ -29,6 +29,7 @@ import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -131,13 +132,16 @@ public class SurgeGravitation extends SurgebindingManifestation
 		return SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.GRAVITATION).get();
 	}
 
+	public static final double DEFAULT_SNAP_DEGREES = 10;
+
 	public static void lashSelf(ISpiritweb data, LashAction action)
 	{
-		lashSelf(data, action, 0);
+		lashSelf(data, action, 0, DEFAULT_SNAP_DEGREES);
 	}
 
-	//quarter turns left of where we look: 0 ahead, 1 left, -1 right, 2 straight back
-	public static void lashSelf(ISpiritweb data, LashAction action, int turn)
+	//turn: quarter turns left of where we look, 0 ahead, 1 left, -1 right, 2 straight back
+	//snapDegrees comes from the lasher's client config
+	public static void lashSelf(ISpiritweb data, LashAction action, int turn, double snapDegrees)
 	{
 		if (!gravitation().isActive(data))
 		{
@@ -151,7 +155,7 @@ public class SurgeGravitation extends SurgebindingManifestation
 			case 1, -1 -> RotationUtil.viewPlayerToWorld(Vec3.directionFromRotation(0, entity.getYRot() - 90 * turn), entity);
 			case 2 -> look.reverse();
 			default -> look;
-		});
+		}, snapDegrees);
 		switch (action)
 		{
 			case FULL, HALF ->
@@ -188,12 +192,10 @@ public class SurgeGravitation extends SurgebindingManifestation
 		}
 	}
 
-	private static final double AXIS_SNAP_COS = Math.cos(Math.toRadians(15));
-
-	public static Vec3 snapToAxis(Vec3 direction)
+	public static Vec3 snapToAxis(Vec3 direction, double snapDegrees)
 	{
 		Vec3 axis = Vec3.atLowerCornerOf(Direction.getNearest(direction.x, direction.y, direction.z).getNormal());
-		return direction.dot(axis) >= AXIS_SNAP_COS ? axis : direction;
+		return direction.dot(axis) >= Math.cos(Math.toRadians(Mth.clamp(snapDegrees, 0, 45))) ? axis : direction;
 	}
 
 	public static double totalWeight(List<Lashing> lashings)

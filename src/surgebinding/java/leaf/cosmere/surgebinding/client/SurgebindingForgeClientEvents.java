@@ -10,6 +10,7 @@ import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.client.render.BridgeCarryPose;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.entity.bridge.BridgeEntity;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import leaf.cosmere.surgebinding.common.manifestation.SurgeGravitation;
 import leaf.cosmere.surgebinding.common.network.packets.DispatchStormlight;
 import leaf.cosmere.surgebinding.common.network.packets.LashSelf;
@@ -82,11 +83,11 @@ public class SurgebindingForgeClientEvents
 				{
 					SurgeGravitation.LashAction action = redirect ? SurgeGravitation.LashAction.REDIRECT
 							: modified ? SurgeGravitation.LashAction.HALF : SurgeGravitation.LashAction.FULL;
-					Surgebinding.packetHandler().sendToServer(new LashSelf(action, turn));
+					Surgebinding.packetHandler().sendToServer(new LashSelf(action, turn, SurgebindingConfigs.CLIENT.lashSnapAngle.get().floatValue()));
 				}
 				while (PowerKeyMappings.consumeClick(SurgebindingKeybindings.UNLASH))
 				{
-					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.REMOVE_ALL : SurgeGravitation.LashAction.REMOVE_CLOSEST, 0));
+					Surgebinding.packetHandler().sendToServer(new LashSelf(modified ? SurgeGravitation.LashAction.REMOVE_ALL : SurgeGravitation.LashAction.REMOVE_CLOSEST, 0, 0));
 				}
 			}
 		}
