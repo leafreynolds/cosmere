@@ -6,7 +6,7 @@ package leaf.cosmere.feruchemy.common.eventHandlers;
 
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.IInvestitureBehavior;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
 import leaf.cosmere.common.cap.item.DataMapItemCapabilities;
 import leaf.cosmere.common.datamaps.CosmereDataMaps;
@@ -59,7 +59,7 @@ public class FeruchemyModBusEventHandler
 	{
 		DataMapItemCapabilities.add(
 				CosmereItemCapabilities.INVESTITURE_STORE,
-				item -> !(item instanceof IInvestitureItem),
+				item -> !(item instanceof IInvestitureBehavior),
 				stack ->
 				{
 					MetalmindProperties properties = CosmereDataMaps.getMetalmindProperties(stack.getItem());

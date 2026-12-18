@@ -4,6 +4,9 @@
 
 package leaf.cosmere.surgebinding;
 
+import leaf.cosmere.surgebinding.common.registries.SurgebindingItems;
+import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.investiture.Planet;
 import leaf.cosmere.common.datamaps.CosmereDataMaps;
@@ -39,6 +42,14 @@ public class SurgebindingDataMapGen extends DataMapProvider
 				.add(Items.EMERALD.builtInRegistryHolder(), smallUncut(Roshar.Gemstone.EMERALD), false)
 				.add(Items.AMETHYST_SHARD.builtInRegistryHolder(), smallUncut(Roshar.Gemstone.AMETHYST), false)
 				.add(Items.DIAMOND.builtInRegistryHolder(), smallUncut(Roshar.Gemstone.DIAMOND), false);
+
+		//husks don't burn as well as wood
+		builder(NeoForgeDataMaps.FURNACE_FUELS)
+				.add(
+						SurgebindingItems.ROCKBUD_HUSK.get().builtInRegistryHolder(),
+						new FurnaceFuel(150),
+						false
+				);
 	}
 
 	private static GemData smallUncut(Roshar.Gemstone gem)

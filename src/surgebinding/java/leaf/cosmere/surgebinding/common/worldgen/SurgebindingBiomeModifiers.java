@@ -44,6 +44,7 @@ public class SurgebindingBiomeModifiers
 				biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
 				HolderSet.direct(placedFeatures.getOrThrow(SurgebindingPlacedFeatures.SAPPHIRE_GEODE_PLACED_KEY)),
 				GenerationStep.Decoration.UNDERGROUND_ORES));
+		RosharPlantFeatures.bootstrapModifiers(context);
 	}
 
 

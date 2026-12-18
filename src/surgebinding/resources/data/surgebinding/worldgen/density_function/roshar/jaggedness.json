@@ -1,0 +1,363 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "surgebinding:kharbranth_cleft",
+      "channel": "jaggedness",
+      "argument": {
+        "type": "surgebinding:shattered_plains",
+        "channel": "jaggedness",
+        "argument": {
+          "type": "surgebinding:urithiru_plateau",
+          "channel": "jaggedness",
+          "argument": {
+            "type": "surgebinding:roshar_rivers",
+            "channel": "jaggedness",
+            "argument": {
+              "type": "surgebinding:kholinar_hill",
+              "channel": "jaggedness",
+              "argument": {
+              "type": "surgebinding:thaylen_lait",
+              "channel": "jaggedness",
+              "argument": {
+                "type": "surgebinding:horneater_calderas",
+                "channel": "jaggedness",
+                "argument": {
+                  "type": "minecraft:cache_2d",
+                  "argument": {
+                    "type": "minecraft:add",
+                    "argument1": 0.0,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:blend_alpha"
+                      },
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": -0.0,
+                        "argument2": {
+                          "type": "minecraft:spline",
+                          "spline": {
+                            "coordinate": "surgebinding:roshar/continents",
+                            "points": [
+                              {
+                                "derivative": 0.0,
+                                "location": -0.11,
+                                "value": 0.0
+                              },
+                              {
+                                "derivative": 0.0,
+                                "location": 0.03,
+                                "value": {
+                                  "coordinate": "surgebinding:roshar/erosion",
+                                  "points": [
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -1.0,
+                                      "value": {
+                                        "coordinate": "surgebinding:roshar/ridges_folded",
+                                        "points": [
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.19999999,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.44999996,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 1.0,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.63
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.3
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -0.78,
+                                      "value": {
+                                        "coordinate": "surgebinding:roshar/ridges_folded",
+                                        "points": [
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.19999999,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.44999996,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 1.0,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.315
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.15
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -0.5775,
+                                      "value": {
+                                        "coordinate": "surgebinding:roshar/ridges_folded",
+                                        "points": [
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.19999999,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.44999996,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 1.0,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.315
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.15
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -0.375,
+                                      "value": 0.0
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "derivative": 0.0,
+                                "location": 0.65,
+                                "value": {
+                                  "coordinate": "surgebinding:roshar/erosion",
+                                  "points": [
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -1.0,
+                                      "value": {
+                                        "coordinate": "surgebinding:roshar/ridges_folded",
+                                        "points": [
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.19999999,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.44999996,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.63
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.3
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 1.0,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.63
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.3
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -0.78,
+                                      "value": {
+                                        "coordinate": "surgebinding:roshar/ridges_folded",
+                                        "points": [
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.19999999,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.44999996,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 1.0,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.63
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.3
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -0.5775,
+                                      "value": {
+                                        "coordinate": "surgebinding:roshar/ridges_folded",
+                                        "points": [
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.19999999,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 0.44999996,
+                                            "value": 0.0
+                                          },
+                                          {
+                                            "derivative": 0.0,
+                                            "location": 1.0,
+                                            "value": {
+                                              "coordinate": "surgebinding:roshar/ridges",
+                                              "points": [
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": -0.01,
+                                                  "value": 0.63
+                                                },
+                                                {
+                                                  "derivative": 0.0,
+                                                  "location": 0.01,
+                                                  "value": 0.3
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "derivative": 0.0,
+                                      "location": -0.375,
+                                      "value": 0.0
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "depth_from_y": -144,
+                "depth_to_y": 336
+              },
+              "shore_y": 18,
+              "ward_y": 60,
+              "ridge_y": 140,
+              "depth_from_y": -144,
+              "depth_to_y": 336
+              },
+              "city_y": 52,
+              "hill_y": 78,
+              "depth_from_y": -144,
+              "depth_to_y": 336
+            },
+            "bed_y": 10,
+            "lake_y": 10,
+            "depth_from_y": -144,
+            "depth_to_y": 336
+          },
+          "target_y": 250,
+          "radius": 512,
+          "blend": 320,
+          "rim": 55,
+          "depth_from_y": -144,
+          "depth_to_y": 336
+        },
+        "plateau_y": 60,
+        "floor_y": 24,
+        "depth_from_y": -144,
+        "depth_to_y": 336
+      },
+      "top_y": 120,
+      "floor_y": 16,
+      "depth_from_y": -144,
+      "depth_to_y": 336
+    }
+  }
+}

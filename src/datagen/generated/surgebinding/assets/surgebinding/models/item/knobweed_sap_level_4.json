@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "surgebinding:item/knobweed_sap_level_4",
+    "layer1": "minecraft:item/potion"
+  }
+}

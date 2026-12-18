@@ -70,7 +70,7 @@ public class GemInvestitureGameTests
 
 		long now = InvestitureClock.now();
 		uncut.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - 12000);
-		helper.assertTrue(Math.abs(store.totalAmount() - InvestitureUnits.fromBeu(180)) <= 1, "half a day should leave half an uncut gem's light");
+		helper.assertTrue(Math.abs(store.totalAmount() - store.capacity() * 31 / 32) <= 2, "half a day should leave most of an uncut gem's light");
 		uncut.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - 24000);
 		helper.assertTrue(store.totalAmount() == 0, "an uncut gem should be dun after a day");
 		helper.succeed();
@@ -166,12 +166,16 @@ public class GemInvestitureGameTests
 		store.insert(Stormlight.KEY, full, false);
 		long now = InvestitureClock.now();
 
-		//half way, half the light is gone
+		//half way, still nearly full
 		gem.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - 5 * 24000L / 2);
-		helper.assertTrue(Math.abs(store.totalAmount() - full / 2) <= 1, "a gem should be half dun after two and a half days, holds " + store.totalAmount() + " of " + full);
+		helper.assertTrue(Math.abs(store.totalAmount() - full * 31 / 32) <= 2, "a gem should be nearly full after two and a half days, holds " + store.totalAmount() + " of " + full);
 
 		//a leaked gem gives up only what's left
-		helper.assertTrue(store.extract(Stormlight.KEY, full, true) <= full / 2 + 1, "drew more than the gem had left");
+		helper.assertTrue(store.extract(Stormlight.KEY, full, true) < full, "drew more than the gem had left");
+
+		//most goes at the end
+		gem.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - 5 * 24000L * 9 / 10);
+		helper.assertTrue(store.totalAmount() < full / 2 && store.totalAmount() > 0, "a gem should fade fast near the end, holds " + store.totalAmount() + " of " + full);
 
 		gem.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - 5 * 24000L);
 		helper.assertTrue(store.totalAmount() == 0, "a gem should be dun after five days");
@@ -305,7 +309,7 @@ public class GemInvestitureGameTests
 		IInvestitureStore fineStore = store(helper, fine);
 		fineStore.insert(Stormlight.KEY, fineStore.capacity(), false);
 		fine.set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), now - 15 * 24000L);
-		helper.assertTrue(Math.abs(fineStore.totalAmount() - fineStore.capacity() / 2) <= 1, "a large fine cut gem should be half dun after fifteen days");
+		helper.assertTrue(Math.abs(fineStore.totalAmount() - fineStore.capacity() * 31 / 32) <= 2, "a large fine cut gem should still be bright after fifteen days");
 
 		ItemStack perfect = new ItemStack(SurgebindingItems.cut(Roshar.GemSize.LARGE, Roshar.Gemstone.RUBY).get());
 		perfect.set(SurgebindingDataComponents.GEM_CUT.get(), GemCut.PERFECT);

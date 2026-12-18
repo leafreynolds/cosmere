@@ -1,3 +1,6 @@
 {
-  "parent": "surgebinding:block/lavis_polyp"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "surgebinding:item/lavis_polyp"
+  }
 }

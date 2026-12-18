@@ -43,6 +43,7 @@ public class SurgebindingPlacedFeatures
 		register(context, SAPPHIRE_GEODE_PLACED_KEY, configuredFeatures.getOrThrow(SurgebindingConfiguredFeatures.SAPPHIRE_GEODE_KEY),
 				SurgebindingOrePlacement.geodePlacement(24,
 						HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(6), VerticalAnchor.absolute(30))));
+		RosharPlantFeatures.bootstrapPlaced(context);
 	}
 
 	private static ResourceKey<PlacedFeature> registerKey(String name)

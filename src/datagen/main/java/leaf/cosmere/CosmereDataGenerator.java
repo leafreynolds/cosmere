@@ -8,13 +8,10 @@ import leaf.cosmere.biome.BiomeTagsProvider;
 import leaf.cosmere.biome.CosmereDatapackRegistryProvider;
 import leaf.cosmere.blocks.BlockModelsGen;
 import leaf.cosmere.common.Cosmere;
-import leaf.cosmere.common.registry.BiomeRegistry;
 import leaf.cosmere.items.ItemModelsGen;
 import leaf.cosmere.loottables.LootTableGen;
 import leaf.cosmere.patchouli.PatchouliGen;
 import leaf.cosmere.tag.CosmereTagProvider;
-import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,9 +22,6 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 @EventBusSubscriber(modid = Cosmere.MODID)
 public class CosmereDataGenerator
 {
-	private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
-			.add(Registries.BIOME, BiomeRegistry::bootstrapBiomes);
-
 	@SubscribeEvent
 	public static void gatherData(GatherDataEvent event)
 	{

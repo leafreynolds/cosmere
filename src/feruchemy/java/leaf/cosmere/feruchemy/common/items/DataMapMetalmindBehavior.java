@@ -1,7 +1,7 @@
 package leaf.cosmere.feruchemy.common.items;
 
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.api.investiture.IInvestitureItem;
+import leaf.cosmere.api.investiture.IInvestitureBehavior;
 import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.common.datamaps.MetalmindProperties;
 import leaf.cosmere.common.investiture.FeruchemyCharge;
@@ -9,7 +9,7 @@ import leaf.cosmere.common.investiture.MetalStorage;
 import net.minecraft.world.item.ItemStack;
 
 //metalmind behaviour for items declared via the feruchemy:metalmind data map
-public class DataMapMetalmindBehavior implements IInvestitureItem
+public class DataMapMetalmindBehavior implements IInvestitureBehavior
 {
 	private final MetalmindProperties properties;
 

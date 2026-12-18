@@ -1,0 +1,12 @@
+{
+  "type": "surgebinding:crem_crust",
+  "config": {
+    "after": [
+      "surgebinding:crem_cobble_blob",
+      "surgebinding:crem_tuff_blob",
+      "surgebinding:crem_gravel_blob",
+      "surgebinding:crem_pale_blob",
+      "surgebinding:crem_dark_blob"
+    ]
+  }
+}

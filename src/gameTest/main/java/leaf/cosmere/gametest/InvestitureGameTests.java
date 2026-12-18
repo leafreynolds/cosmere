@@ -253,9 +253,9 @@ public class InvestitureGameTests
 		return store;
 	}
 
-	private static IInvestitureItem rules(long capacity, int kinds)
+	private static IInvestitureBehavior rules(long capacity, int kinds)
 	{
-		return new IInvestitureItem()
+		return new IInvestitureBehavior()
 		{
 			@Override
 			public long getInvestitureCapacity(ItemStack stack)

@@ -1,0 +1,24 @@
+{
+  "values": [
+    "surgebinding:alethkar_crags",
+    "surgebinding:herdaz_crags",
+    "surgebinding:unclaimed_crags",
+    "surgebinding:shattered_plains",
+    "surgebinding:makabak",
+    "surgebinding:horneater_foothills",
+    "surgebinding:frostlands",
+    "surgebinding:aimia_highlands",
+    "surgebinding:thaylenah_highlands",
+    "surgebinding:babatharnam_highlands",
+    "surgebinding:reshi_highlands",
+    "surgebinding:iri_peaks",
+    {
+      "id": "surgebinding:kharbranth",
+      "required": false
+    },
+    {
+      "id": "surgebinding:kharbranth_heights",
+      "required": false
+    }
+  ]
+}

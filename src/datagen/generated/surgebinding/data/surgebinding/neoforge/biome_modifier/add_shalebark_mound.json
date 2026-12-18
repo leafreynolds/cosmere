@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#surgebinding:has_shalebark_mounds",
+  "features": "surgebinding:shalebark_mound_patch",
+  "step": "vegetal_decoration"
+}

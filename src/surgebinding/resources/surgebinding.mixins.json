@@ -6,13 +6,20 @@
   "refmap": "mixins.cosmere.surgebinding.refmap.json",
   "mixins": [
     "EntityBridgeRampMixin",
+    "LevelDayTimeMixin",
+    "LevelWeatherMixin",
     "LivingEntityMixin",
     "PlayerMixin",
-    "RaidMixin"
+    "RaidMixin",
+    "ServerLevelDayTimeMixin",
+    "ServerLevelPrecipitationMixin"
   ],
   "client": [
+    "ClientLevelDataMixin",
     "GuiMixin",
-    "LocalPlayerMixin"
+    "LocalPlayerMixin",
+    "client.ClientLevelStormSkyMixin",
+    "client.LevelRendererWeatherInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

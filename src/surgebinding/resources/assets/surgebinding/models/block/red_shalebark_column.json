@@ -1,0 +1,9 @@
+{
+  "parent": "surgebinding:block/shalebark_column_base",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "side": "surgebinding:block/red_shalebark_side",
+    "top": "surgebinding:block/red_shalebark_top",
+    "particle": "surgebinding:block/red_shalebark_top"
+  }
+}

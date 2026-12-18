@@ -1,0 +1,8 @@
+{
+    "vertex": "surgebinding:storm_haze",
+    "fragment": "surgebinding:storm_grade",
+    "samplers": [],
+    "uniforms": [
+        { "name": "Tint", "type": "float", "count": 4, "values": [ 1.0, 1.0, 1.0, 0.0 ] }
+    ]
+}

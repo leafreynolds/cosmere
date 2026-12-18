@@ -4,13 +4,12 @@
 
 package leaf.cosmere.surgebinding.common.gems;
 
-import leaf.cosmere.api.investiture.IInvestitureItem;
 import leaf.cosmere.api.investiture.InvestitureKey;
 import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import net.minecraft.world.item.ItemStack;
 
 //store rules for items we don't own that a data map made into gems
-public final class GemRules implements IInvestitureItem
+public final class GemRules implements IGemLeak
 {
 	public static final GemRules INSTANCE = new GemRules();
 

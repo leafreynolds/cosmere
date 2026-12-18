@@ -1,0 +1,9 @@
+{
+  "values": [
+    "surgebinding:makabak_scrub",
+    {
+      "id": "surgebinding:horneater_oceans",
+      "required": false
+    }
+  ]
+}

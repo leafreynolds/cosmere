@@ -1,0 +1,39 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "surgebinding:item/knobweed_sap_level_1",
+      "predicate": {
+        "surgebinding:fill": 1.0
+      }
+    },
+    {
+      "model": "surgebinding:item/knobweed_sap_level_2",
+      "predicate": {
+        "surgebinding:fill": 2.0
+      }
+    },
+    {
+      "model": "surgebinding:item/knobweed_sap_level_3",
+      "predicate": {
+        "surgebinding:fill": 3.0
+      }
+    },
+    {
+      "model": "surgebinding:item/knobweed_sap_level_4",
+      "predicate": {
+        "surgebinding:fill": 4.0
+      }
+    },
+    {
+      "model": "surgebinding:item/knobweed_sap_level_5",
+      "predicate": {
+        "surgebinding:fill": 5.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "surgebinding:item/knobweed_sap",
+    "layer1": "minecraft:item/potion"
+  }
+}

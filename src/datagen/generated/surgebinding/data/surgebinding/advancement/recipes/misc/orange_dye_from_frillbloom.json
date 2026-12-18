@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_frillbloom": {
+      "conditions": {
+        "items": [
+          {
+            "items": "surgebinding:orange_frillbloom"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "surgebinding:orange_dye_from_frillbloom"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_frillbloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "surgebinding:orange_dye_from_frillbloom"
+    ]
+  }
+}

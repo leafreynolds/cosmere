@@ -154,6 +154,11 @@ public class SurgeProgression extends SurgebindingManifestation
 		final BlockState blockState = event.getLevel().getBlockState(blockPos);
 		if (blockState.getBlock() instanceof BonemealableBlock bonemealableBlock)
 		{
+			//nothing left to grow
+			if (!bonemealableBlock.isValidBonemealTarget(event.getLevel(), blockPos, blockState))
+			{
+				return;
+			}
 			SpiritwebCapability.get(event.getEntity()).ifPresent(iSpiritweb ->
 			{
 				if (iSpiritweb.hasManifestation(SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.PROGRESSION).get()) && SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.PROGRESSION).getManifestation().isActive(iSpiritweb))

@@ -21,7 +21,7 @@ import java.util.List;
 
 //spheres, uncut stones and whole cut gems,
 //charging and drawing light live in GemEventHandler
-public class GemstoneItem extends InvestitureItemBase implements IHasGemType, IGemItem
+public class GemstoneItem extends InvestitureItemBase implements IHasGemType, IGemItem, IGemLeak
 {
 	private final GemData gemData;
 

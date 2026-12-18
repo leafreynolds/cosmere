@@ -1,0 +1,8 @@
+{
+  "feature": "surgebinding:shadesmar_flora",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

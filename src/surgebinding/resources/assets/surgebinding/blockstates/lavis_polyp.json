@@ -1,19 +1,84 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "surgebinding:block/lavis_polyp",
-      "y": 180
+    "age=0,wormed=false": {
+      "model": "surgebinding:block/lavis_polyp_stage0"
     },
-    "facing=east": {
-      "model": "surgebinding:block/lavis_polyp",
-      "y": 270
+    "age=1,wormed=false": {
+      "model": "surgebinding:block/lavis_polyp_stage1"
     },
-    "facing=south": {
-      "model": "surgebinding:block/lavis_polyp"
+    "age=2,wormed=false": {
+      "model": "surgebinding:block/lavis_polyp_stage2"
     },
-    "facing=west": {
-      "model": "surgebinding:block/lavis_polyp",
-      "y": 90
-    }
+    "age=3,wormed=false": {
+      "model": "surgebinding:block/lavis_polyp_stage3"
+    },
+    "age=0,wormed=true": [
+      {
+        "model": "surgebinding:block/lavis_polyp_stage0_wormed"
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage0_wormed",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage0_wormed",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage0_wormed",
+        "y": 270
+      }
+    ],
+    "age=1,wormed=true": [
+      {
+        "model": "surgebinding:block/lavis_polyp_stage1_wormed"
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage1_wormed",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage1_wormed",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage1_wormed",
+        "y": 270
+      }
+    ],
+    "age=2,wormed=true": [
+      {
+        "model": "surgebinding:block/lavis_polyp_stage2_wormed"
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage2_wormed",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage2_wormed",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage2_wormed",
+        "y": 270
+      }
+    ],
+    "age=3,wormed=true": [
+      {
+        "model": "surgebinding:block/lavis_polyp_stage3_wormed"
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage3_wormed",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage3_wormed",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/lavis_polyp_stage3_wormed",
+        "y": 270
+      }
+    ]
   }
 }

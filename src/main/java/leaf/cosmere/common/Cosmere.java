@@ -81,8 +81,6 @@ public class Cosmere
 		CosmereAttachmentsRegistry.ATTACHMENTS.register(modBus);
 		CosmereDataComponents.DATA_COMPONENTS.register(modBus);
 
-		DimensionRegistry.register();
-
 		AdvancementTriggerRegistry.init();
 
 		packetHandler = new NetworkPacketHandler();

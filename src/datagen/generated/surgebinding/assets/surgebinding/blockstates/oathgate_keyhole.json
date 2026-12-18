@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "surgebinding:block/oathgate_keyhole",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "surgebinding:block/oathgate_keyhole"
+    },
+    "facing=south": {
+      "model": "surgebinding:block/oathgate_keyhole",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "surgebinding:block/oathgate_keyhole",
+      "y": 270
+    }
+  }
+}

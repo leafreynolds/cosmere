@@ -5,8 +5,6 @@
 package leaf.cosmere.biome;
 
 import leaf.cosmere.api.CosmereAPI;
-import leaf.cosmere.api.CosmereTags;
-import leaf.cosmere.common.registry.BiomeRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
@@ -26,7 +24,7 @@ public class BiomeTagsProvider extends net.minecraft.data.tags.BiomeTagsProvider
 	@Override
 	protected void addTags(HolderLookup.Provider pProvider)
 	{
-		tag(BiomeRegistry.SHADESMAR_BIOME_KEY, CosmereTags.Biomes.IS_SHADESMAR);
+		//shadesmar biomes moved to surgebinding
 	}
 
 	@SafeVarargs

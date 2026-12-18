@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#surgebinding:has_sparse_rosharan_grass",
+  "features": "surgebinding:sparse_rosharan_grass_patch",
+  "step": "vegetal_decoration"
+}

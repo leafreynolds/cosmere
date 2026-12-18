@@ -1,0 +1,149 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "data": {
+                  "Name": "surgebinding:lavis_polyp",
+                  "Properties": {
+                    "age": "1",
+                    "waterlogged": "false",
+                    "wormed": "false"
+                  }
+                },
+                "weight": 1
+              },
+              {
+                "data": {
+                  "Name": "surgebinding:lavis_polyp",
+                  "Properties": {
+                    "age": "2",
+                    "waterlogged": "false",
+                    "wormed": "false"
+                  }
+                },
+                "weight": 2
+              },
+              {
+                "data": {
+                  "Name": "surgebinding:lavis_polyp",
+                  "Properties": {
+                    "age": "3",
+                    "waterlogged": "false",
+                    "wormed": "false"
+                  }
+                },
+                "weight": 3
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:not",
+                "predicate": {
+                  "type": "minecraft:any_of",
+                  "predicates": [
+                    {
+                      "type": "minecraft:matching_fluids",
+                      "fluids": [
+                        "minecraft:water",
+                        "minecraft:flowing_water"
+                      ],
+                      "offset": [
+                        0,
+                        0,
+                        -1
+                      ]
+                    },
+                    {
+                      "type": "minecraft:matching_fluids",
+                      "fluids": [
+                        "minecraft:water",
+                        "minecraft:flowing_water"
+                      ],
+                      "offset": [
+                        0,
+                        0,
+                        1
+                      ]
+                    },
+                    {
+                      "type": "minecraft:matching_fluids",
+                      "fluids": [
+                        "minecraft:water",
+                        "minecraft:flowing_water"
+                      ],
+                      "offset": [
+                        1,
+                        0,
+                        0
+                      ]
+                    },
+                    {
+                      "type": "minecraft:matching_fluids",
+                      "fluids": [
+                        "minecraft:water",
+                        "minecraft:flowing_water"
+                      ],
+                      "offset": [
+                        -1,
+                        0,
+                        0
+                      ]
+                    },
+                    {
+                      "type": "minecraft:matching_fluids",
+                      "fluids": [
+                        "minecraft:water",
+                        "minecraft:flowing_water"
+                      ],
+                      "offset": [
+                        0,
+                        1,
+                        0
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "surgebinding:lavis_polyp",
+                  "Properties": {
+                    "age": "1",
+                    "waterlogged": "false",
+                    "wormed": "false"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "surgebinding:clear_of_oathgates"
+        }
+      ]
+    },
+    "tries": 10,
+    "xz_spread": 4,
+    "y_spread": 2
+  }
+}

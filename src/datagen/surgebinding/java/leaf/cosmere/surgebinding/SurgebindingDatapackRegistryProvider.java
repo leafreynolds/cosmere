@@ -2,6 +2,7 @@ package leaf.cosmere.surgebinding;
 
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingBannerPatterns;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingDamageTypes;
 import leaf.cosmere.surgebinding.common.worldgen.SurgebindingBiomeModifiers;
 import leaf.cosmere.surgebinding.common.worldgen.SurgebindingConfiguredFeatures;
 import leaf.cosmere.surgebinding.common.worldgen.SurgebindingPlacedFeatures;
@@ -10,6 +11,7 @@ import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -31,6 +33,13 @@ public class SurgebindingDatapackRegistryProvider extends DatapackBuiltinEntries
 					context.register(key, new BannerPattern(
 							Surgebinding.rl(name),
 							"block.minecraft.banner." + name + "." + Surgebinding.MODID));
+				}
+			})
+			.add(Registries.DAMAGE_TYPE, context ->
+			{
+				for (ResourceKey<DamageType> key : SurgebindingDamageTypes.ALL)
+				{
+					context.register(key, new DamageType(SurgebindingDamageTypes.msgId(key), 0.1f));
 				}
 			});
 

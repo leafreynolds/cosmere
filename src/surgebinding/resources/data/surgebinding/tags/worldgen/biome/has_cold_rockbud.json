@@ -1,0 +1,13 @@
+{
+  "values": [
+    "surgebinding:frostlands",
+    {
+      "id": "surgebinding:kharbranth",
+      "required": false
+    },
+    {
+      "id": "surgebinding:kharbranth_heights",
+      "required": false
+    }
+  ]
+}

@@ -1,16 +1,16 @@
 {
   "variants": {
-    "state=1": {
-      "model": "surgebinding:block/vinebud1"
+    "retracted=true,tame=true": {
+      "model": "surgebinding:block/vinebud"
     },
-    "state=2": {
-      "model": "surgebinding:block/vinebud2"
+    "retracted=true,tame=false": {
+      "model": "surgebinding:block/vinebud_retracted"
     },
-    "state=3": {
-      "model": "surgebinding:block/vinebud3"
+    "retracted=false,tame=true": {
+      "model": "surgebinding:block/vinebud"
     },
-    "state=4": {
-      "model": "surgebinding:block/vinebud4"
+    "retracted=false,tame=false": {
+      "model": "surgebinding:block/vinebud"
     }
   }
 }

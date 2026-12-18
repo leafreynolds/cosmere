@@ -1,0 +1,27 @@
+{
+  "parent": "surgebinding:roshar/find_oathgate",
+  "criteria": {
+    "travel": {
+      "trigger": "surgebinding:oathgate_travel"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.surgebinding.roshar.use_oathgate.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.surgebinding.roshar.use_oathgate.title"
+    }
+  },
+  "requirements": [
+    [
+      "travel"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

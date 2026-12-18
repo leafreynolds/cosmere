@@ -407,6 +407,10 @@ neoForge {
 			type = "gameTestServer"
 			gameDirectory = file('runGameTests')
 			systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
+			// map preview images from the roshar tests, slow
+			if (project.hasProperty('roshar_previews')) {
+				systemProperty 'cosmere.rosharPreviews', 'true'
+			}
 		}
 		data {
 			data()

@@ -1,0 +1,558 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "limb": "surgebinding:block/prickletac_limb",
+    "spines": "surgebinding:block/prickletac_spines",
+    "buds": "surgebinding:block/prickletac_buds",
+    "particle": "surgebinding:block/prickletac_limb"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        6.5,
+        4,
+        6.5
+      ],
+      "to": [
+        9.5,
+        12,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8,
+          4,
+          8
+        ]
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        7,
+        3,
+        7
+      ],
+      "to": [
+        9.5,
+        10,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8,
+          3,
+          8
+        ]
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        7,
+        5,
+        7
+      ],
+      "to": [
+        9.5,
+        11,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 45,
+        "origin": [
+          8,
+          5,
+          8
+        ]
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        7,
+        2,
+        7
+      ],
+      "to": [
+        9,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#limb"
+        },
+        "south": {
+          "texture": "#limb"
+        },
+        "east": {
+          "texture": "#limb"
+        },
+        "west": {
+          "texture": "#limb"
+        },
+        "up": {
+          "texture": "#limb"
+        },
+        "down": {
+          "texture": "#limb"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -45,
+        "origin": [
+          8,
+          2,
+          8
+        ]
+      },
+      "name": "limb"
+    },
+    {
+      "from": [
+        0.5,
+        8.5,
+        8
+      ],
+      "to": [
+        8.5,
+        16.5,
+        8
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          4.5,
+          8.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        4.5,
+        8.5,
+        4
+      ],
+      "to": [
+        4.5,
+        16.5,
+        12
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          4.5,
+          8.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        4.5,
+        6.0,
+        11.5
+      ],
+      "to": [
+        11.5,
+        13.0,
+        11.5
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          6.0,
+          11.5
+        ]
+      }
+    },
+    {
+      "from": [
+        8,
+        6.0,
+        8.0
+      ],
+      "to": [
+        8,
+        13.0,
+        15.0
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          6.0,
+          11.5
+        ]
+      }
+    },
+    {
+      "from": [
+        9.0,
+        6.0,
+        8
+      ],
+      "to": [
+        16.0,
+        13.0,
+        8
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          12.5,
+          6.0,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        12.5,
+        6.0,
+        4.5
+      ],
+      "to": [
+        12.5,
+        13.0,
+        11.5
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          12.5,
+          6.0,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        5,
+        3.5,
+        3.5
+      ],
+      "to": [
+        11,
+        9.5,
+        3.5
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          3.5,
+          3.5
+        ]
+      }
+    },
+    {
+      "from": [
+        8,
+        3.5,
+        0.5
+      ],
+      "to": [
+        8,
+        9.5,
+        6.5
+      ],
+      "shade": false,
+      "name": "spines",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#spines"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          3.5,
+          3.5
+        ]
+      }
+    }
+  ]
+}

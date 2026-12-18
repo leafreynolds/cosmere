@@ -10,9 +10,14 @@ import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.capabilities.world.RosharCapability;
+import leaf.cosmere.surgebinding.common.highstorm.HighstormExposure;
+import leaf.cosmere.surgebinding.common.highstorm.HighstormSchedule;
+import leaf.cosmere.surgebinding.common.highstorm.StormSample;
 import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
+import net.minecraft.core.BlockPos;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -129,11 +134,49 @@ public class SurgeGravitation extends SurgebindingManifestation
 			{
 				Vec3 lookAngle = entity.getLookAngle();
 				Vec3 deltaMovement = entity.getDeltaMovement();
-				entity.setDeltaMovement(deltaMovement.add(lookAngle.x * 0.1D + (lookAngle.x * 1.5D - deltaMovement.x) * 0.5D, lookAngle.y * 0.1D + (lookAngle.y * 1.5D - deltaMovement.y) * 0.5D, lookAngle.z * 0.1D + (lookAngle.z * 1.5D - deltaMovement.z) * 0.5D));
+				final Vec3 flown = deltaMovement.add(lookAngle.x * 0.1D + (lookAngle.x * 1.5D - deltaMovement.x) * 0.5D, lookAngle.y * 0.1D + (lookAngle.y * 1.5D - deltaMovement.y) * 0.5D, lookAngle.z * 0.1D + (lookAngle.z * 1.5D - deltaMovement.z) * 0.5D);
+				entity.setDeltaMovement(rideStorm(entity, deltaMovement, flown));
 				return true;
 			}
 		}
 
 		return true;
+	}
+
+	private static final double CARRY_BLEND = 0.1;
+
+	//the storm carries windrunners flying west
+	private static Vec3 rideStorm(LivingEntity entity, Vec3 before, Vec3 flown)
+	{
+		if (entity.getLookAngle().x >= 0)
+		{
+			return flown;
+		}
+		return RosharCapability.get(entity.level()).map(roshar ->
+		{
+			final Vec3 eye = entity.getEyePosition();
+			final StormSample sample = roshar.stormAt(BlockPos.containing(eye));
+			if (!sample.inStorm() || !HighstormExposure.isExposed(entity.level(), eye))
+			{
+				return flown;
+			}
+			final double cap = SurgebindingConfigs.SERVER.WINDRUNNER_CARRY_CAP.get() / 20.0;
+			final double front = HighstormSchedule.frontSpeedPerTick(sample.lap());
+			final Vec3 carried = stormCarry(before, front, cap);
+			//wind wins when it's faster
+			return carried != before && carried.x < flown.x
+			       ? new Vec3(carried.x, flown.y, flown.z)
+			       : flown;
+		}).orElse(flown);
+	}
+
+	public static Vec3 stormCarry(Vec3 motion, double frontPerTick, double capPerTick)
+	{
+		final double target = -Math.min(frontPerTick, capPerTick);
+		if (motion.x >= 0 || motion.x <= target)
+		{
+			return motion;
+		}
+		return new Vec3(motion.x + (target - motion.x) * CARRY_BLEND, motion.y, motion.z);
 	}
 }

@@ -215,6 +215,23 @@ public class EngLangGen extends LanguageProvider
 		add(POWERS_FOUND, "Powers found for: %s \n");
 		add(EFFECTS_FOUND, "Effects found for: %s \n");
 		add(EFFECTS_CLEAR, "Effects cleared for: %s \n");
+
+		String structure = "command.cosmere.structure.";
+		add(structure + "no_size", "%s has no preset or template yet, give a size");
+		add(structure + "setup", "Build space for %s is ready, %s by %s by %s");
+		add(structure + "setup.hint", "Untouched void keeps the world, air clears it. Run %s when done");
+		add(structure + "none", "No build space here, run setup first");
+		add(structure + "problem", "Check: %s");
+		add(structure + "export.failed", "Could not save %s");
+		add(structure + "export", "Saved %s to %s");
+		add(structure + "list.empty", "No build spaces");
+		add(structure + "list", "%s at %s");
+
+		String realm = "command.cosmere.realm";
+		add(realm, "Moved to %s at %s %s %s");
+		add(realm + ".no_ground", "No safe ground in %s here or at its spawn");
+		add(realm + ".unknown", "No dimension called %s");
+		add(realm + ".list", "Dimensions: %s");
 	}
 
 	private void addKeybindings()

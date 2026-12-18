@@ -1,0 +1,22 @@
+{
+  "feature": "surgebinding:chasm_pool",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "surgebinding:clear_of_oathgates"
+    }
+  ]
+}

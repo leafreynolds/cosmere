@@ -1,0 +1,12 @@
+{
+  "feature": "surgebinding:chasmfiend_chrysalis",
+  "placement": [
+    {
+      "type": "surgebinding:in_chunk",
+      "inset": 4
+    },
+    {
+      "type": "surgebinding:clear_of_oathgates"
+    }
+  ]
+}

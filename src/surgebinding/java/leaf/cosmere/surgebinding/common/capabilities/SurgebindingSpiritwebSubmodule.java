@@ -4,6 +4,12 @@
 
 package leaf.cosmere.surgebinding.common.capabilities;
 
+import net.minecraft.world.phys.Vec3;
+import leaf.cosmere.surgebinding.common.highstorm.HighstormExposure;
+import leaf.cosmere.surgebinding.common.capabilities.world.RosharCapability;
+import leaf.cosmere.surgebinding.common.blocks.entities.OathgateLampBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Roshar;
@@ -20,15 +26,21 @@ import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.gems.Gems;
 import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
-import leaf.cosmere.surgebinding.common.registries.SurgebindingDimensions;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.state.BlockState;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -164,8 +176,6 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		//tick stormlight
 		if (isOathed())
 		{
-			//Moved the highstorm check into it's own method that's called by draw stormlight, so the player can choose to draw in stormlight from a highstorm.
-
 			//being hurt takes priority, healing happens above
 			if (livingEntity.getHealth() >= livingEntity.getMaxHealth())
 			{
@@ -341,6 +351,17 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		syncToOwner();
 	}
 
+	public boolean investFromHighstorm()
+	{
+		if (spiritweb == null || !(herald || isOathed() || hasAnySurge()))
+		{
+			return false;
+		}
+		stormlightStored = maxStormlight();
+		syncToOwner();
+		return true;
+	}
+
 	private void drawFrom(ItemStack gem)
 	{
 		stormlightStored += Stormlight.extract(gem, space(), false);
@@ -352,6 +373,11 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 	{
 		if (spiritweb.getLiving() instanceof Player player)
 		{
+			if (infuseLookedAtLamp(player) || growLookedAtPlant(player))
+			{
+				syncToOwner();
+				return;
+			}
 			ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
 			if (Stormlight.chargesInHighstorm(held))
 			{
@@ -370,6 +396,41 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 			adjustStormlight(-stormlightStored, true);
 		}
 		syncToOwner();
+	}
+
+	private boolean infuseLookedAtLamp(Player player)
+	{
+		HitResult hit = player.pick(player.blockInteractionRange(), 0, false);
+		if (hit instanceof BlockHitResult blockHit
+				&& player.level().getBlockEntity(blockHit.getBlockPos()) instanceof OathgateLampBlockEntity lamp)
+		{
+			adjustStormlight(-lamp.infuse(stormlightStored), true);
+			return true;
+		}
+		return false;
+	}
+
+	//transfer light into a rosharan plant
+	public boolean growLookedAtPlant(Player player)
+	{
+		if (!(player.level() instanceof ServerLevel level)
+				|| !(player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult hit))
+		{
+			return false;
+		}
+		final BlockPos pos = hit.getBlockPos();
+		final BlockState state = level.getBlockState(pos);
+		final long cost = SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.PROGRESSION_BONEMEAL_COST);
+		if (!state.is(SurgebindingTags.Blocks.ROSHAR_PLANTS)
+				|| !(state.getBlock() instanceof BonemealableBlock plant)
+				|| !plant.isValidBonemealTarget(level, pos, state)
+				|| !spendStormlight(cost, true))
+		{
+			return false;
+		}
+		plant.performBonemeal(level, level.random, pos, state);
+		level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 15);
+		return true;
 	}
 
 	private void infuse(ItemStack item)
@@ -403,12 +464,23 @@ public class SurgebindingSpiritwebSubmodule implements ISpiritwebSubmodule
 		return plateItem.chargeWithRadiant(spiritweb, plate, breath) > 0;
 	}
 
-	//TODO Replace with proper method once highstorms have been added.
 	public static boolean isInHighstorm(Entity entity)
 	{
-		return entity.level().isThundering()
-				&& entity.level().dimension().equals(SurgebindingDimensions.ROSHAR_DIM_KEY)
-				&& entity.level().isRainingAt(entity.blockPosition());
+		return isInHighstorm(entity.level(), BlockPos.containing(entity.getEyePosition()), entity.getEyePosition());
+	}
+
+	public static boolean isInHighstorm(Level level, BlockPos pos)
+	{
+		return isInHighstorm(level, pos, Vec3.atCenterOf(pos));
+	}
+
+	//in the storm's path and out in the open
+	private static boolean isInHighstorm(Level level, BlockPos pos, Vec3 from)
+	{
+		return RosharCapability.get(level)
+				.map(roshar -> roshar.stormAt(pos).inStorm()
+						&& HighstormExposure.isExposed(level, from))
+				.orElse(false);
 	}
 
 	public static List<ItemStack> getGemItems(Player player)
