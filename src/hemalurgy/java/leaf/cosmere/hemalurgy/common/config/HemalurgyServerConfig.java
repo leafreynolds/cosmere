@@ -1,5 +1,5 @@
 /*
- * File updated ~ 7 - 6 - 2023 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.hemalurgy.common.config;
@@ -18,10 +18,9 @@ public class HemalurgyServerConfig implements ICosmereConfig
 	public final ModConfigSpec.IntValue LERASATIUM_MAX_SPIKE_STRENGTH;
 	public final ModConfigSpec.IntValue CHROMIUM_MAX_SPIKE_STRENGTH;
 	public final ModConfigSpec.IntValue DEFAULT_POWER_MAX_SPIKE_STRENGTH;
-	public final ModConfigSpec.IntValue SPIKE_TOTAL_STRENGTH_CAPACITY;
-    public final ModConfigSpec.IntValue LINCHPIN_SPIKE_SPIRITWEB_BONUS;
-    public final ModConfigSpec.IntValue ALLOMANTIC_PEWTER_SPIRITWEB_BONUS;
-    public final ModConfigSpec.IntValue FERUCHEMICAL_GOLD_SPIRITWEB_BONUS;
+	public final ModConfigSpec.IntValue LINCHPIN_SPIKE_SPIRITWEB_BONUS;
+	public final ModConfigSpec.IntValue ALLOMANTIC_PEWTER_SPIRITWEB_BONUS;
+	public final ModConfigSpec.IntValue FERUCHEMICAL_GOLD_SPIRITWEB_BONUS;
 
 
 	HemalurgyServerConfig()
@@ -33,11 +32,10 @@ public class HemalurgyServerConfig implements ICosmereConfig
 
 		LERASATIUM_MAX_SPIKE_STRENGTH = builder.comment("What is the maximum strength a lerasatium spike can hold.").defineInRange("lerasatiumMaxSpikeStrength", 5, 1, 20);
 		CHROMIUM_MAX_SPIKE_STRENGTH = builder.comment("What is the maximum strength a chromium spike can hold.").defineInRange("chromiumMaxSpikeStrength", 3, 1, 5);
-		DEFAULT_POWER_MAX_SPIKE_STRENGTH = builder.comment("What is the maximum strength all other power spikes can hold.").defineInRange("powerMaxSpikeStrength", 7, 1, 20);
-		SPIKE_TOTAL_STRENGTH_CAPACITY = builder.comment("Total Investiture a single spike can hold, in strength units, shared between hemalurgic charge and feruchemical storage. A feruchemically full spike has no room left to steal into, and a fully invested spike cannot be charged.").defineInRange("spikeMaxTotalStrength", 9, 1, 100);
-        LINCHPIN_SPIKE_SPIRITWEB_BONUS = builder.comment("What bonus does a linchpin spike grant spiritweb integrity.").defineInRange("linchpinSpikeSpiritwebBonus", 3, 0, 100);
-        ALLOMANTIC_PEWTER_SPIRITWEB_BONUS = builder.comment("What bonus does Allomantic pewter grant spiritweb integrity.").defineInRange("allomanticPewterSpiritwebBonus", 3, 0, 100);
-        FERUCHEMICAL_GOLD_SPIRITWEB_BONUS = builder.comment("What bonus does Feruchemical gold grant spiritweb integrity.").defineInRange("feruchemicalGoldSpiritwebBonus", 6, 0, 100);
+		DEFAULT_POWER_MAX_SPIKE_STRENGTH = builder.comment("What is the maximum strength all other power spikes can hold. Strength is 3 per BEU, so 6 is a full 2 BEU steal.").defineInRange("powerMaxSpikeStrength", 6, 1, 20);
+		LINCHPIN_SPIKE_SPIRITWEB_BONUS = builder.comment("What bonus does a linchpin spike grant spiritweb integrity.").defineInRange("linchpinSpikeSpiritwebBonus", 3, 0, 100);
+		ALLOMANTIC_PEWTER_SPIRITWEB_BONUS = builder.comment("What bonus does Allomantic pewter grant spiritweb integrity.").defineInRange("allomanticPewterSpiritwebBonus", 3, 0, 100);
+		FERUCHEMICAL_GOLD_SPIRITWEB_BONUS = builder.comment("What bonus does Feruchemical gold grant spiritweb integrity.").defineInRange("feruchemicalGoldSpiritwebBonus", 6, 0, 100);
 
 		builder.pop();
 		configSpec = builder.build();
@@ -62,5 +60,7 @@ public class HemalurgyServerConfig implements ICosmereConfig
 	}
 
 	@Override
-	public void clearCache() {  }
+	public void clearCache()
+	{
+	}
 }

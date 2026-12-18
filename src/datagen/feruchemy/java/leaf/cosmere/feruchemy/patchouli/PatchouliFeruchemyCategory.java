@@ -148,6 +148,7 @@ public class PatchouliFeruchemyCategory
 			pages.add(new BookStuff.CraftingPage(itemLoc + Constants.RegNameStubs.RING + Constants.RegNameStubs.METALMIND));
 			pages.add(new BookStuff.CraftingPage(itemLoc + Constants.RegNameStubs.BRACELET + Constants.RegNameStubs.METALMIND));
 			pages.add(new BookStuff.CraftingPage(itemLoc + Constants.RegNameStubs.NECKLACE + Constants.RegNameStubs.METALMIND));
+			pages.add(new BookStuff.CraftingPage(itemLoc + Constants.RegNameStubs.MEDALLION + Constants.RegNameStubs.METALMIND));
 
 			entryForThisMetal.pages = pages.toArray(BookStuff.Page[]::new);
 			entries.add(entryForThisMetal);

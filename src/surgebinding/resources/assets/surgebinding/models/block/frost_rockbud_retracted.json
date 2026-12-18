@@ -1,0 +1,245 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "surgebinding:block/frost_rockbud_shell",
+    "inside": "surgebinding:block/frost_rockbud_shell_inside",
+    "tendrils": "surgebinding:block/rockbud_tendrils",
+    "tuft": "surgebinding:block/rockbud_tuft",
+    "particle": "surgebinding:block/frost_rockbud_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        6.075,
+        0.0,
+        6.9
+      ],
+      "to": [
+        9.925,
+        0.55,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "base"
+    },
+    {
+      "from": [
+        6.9,
+        0.0,
+        6.075
+      ],
+      "to": [
+        9.1,
+        0.55,
+        9.925
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "base"
+    },
+    {
+      "from": [
+        5.525,
+        0.55,
+        6.9
+      ],
+      "to": [
+        10.475,
+        2.75,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "shell"
+    },
+    {
+      "from": [
+        6.9,
+        0.55,
+        5.525
+      ],
+      "to": [
+        9.1,
+        2.75,
+        10.475
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "shell"
+    },
+    {
+      "from": [
+        6.075,
+        2.75,
+        6.9
+      ],
+      "to": [
+        9.925,
+        3.575,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "crown"
+    },
+    {
+      "from": [
+        6.9,
+        2.75,
+        6.075
+      ],
+      "to": [
+        9.1,
+        3.575,
+        9.925
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "crown"
+    },
+    {
+      "from": [
+        6.9,
+        3.575,
+        6.9
+      ],
+      "to": [
+        9.1,
+        4.125,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell"
+        },
+        "south": {
+          "texture": "#shell"
+        },
+        "east": {
+          "texture": "#shell"
+        },
+        "west": {
+          "texture": "#shell"
+        },
+        "up": {
+          "texture": "#shell"
+        },
+        "down": {
+          "texture": "#shell"
+        }
+      },
+      "name": "cap"
+    }
+  ]
+}

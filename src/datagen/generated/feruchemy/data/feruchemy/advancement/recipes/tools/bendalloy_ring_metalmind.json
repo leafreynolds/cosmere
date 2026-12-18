@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/bendalloy"
+            "items": "#c:nuggets/bendalloy"
           }
         ]
       },

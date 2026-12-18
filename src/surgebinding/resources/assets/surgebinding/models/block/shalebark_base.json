@@ -1,0 +1,475 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        6.5
+      ],
+      "to": [
+        11,
+        1.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "plate"
+    },
+    {
+      "from": [
+        3.5,
+        0,
+        4
+      ],
+      "to": [
+        8.5,
+        1.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "plate"
+    },
+    {
+      "from": [
+        8,
+        0,
+        4
+      ],
+      "to": [
+        11,
+        3,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "stem"
+    },
+    {
+      "from": [
+        6,
+        3,
+        3.5
+      ],
+      "to": [
+        15,
+        4.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "plate"
+    },
+    {
+      "from": [
+        8.5,
+        3,
+        1
+      ],
+      "to": [
+        12.5,
+        4.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "plate"
+    },
+    {
+      "from": [
+        5,
+        1.5,
+        8
+      ],
+      "to": [
+        8,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "stem"
+    },
+    {
+      "from": [
+        2.5,
+        6,
+        8.5
+      ],
+      "to": [
+        10.5,
+        7.5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "plate"
+    },
+    {
+      "from": [
+        4.5,
+        6,
+        6.5
+      ],
+      "to": [
+        8.5,
+        7.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "plate"
+    },
+    {
+      "from": [
+        3.5,
+        1,
+        4.2
+      ],
+      "to": [
+        8.5,
+        4,
+        4.2
+      ],
+      "shade": false,
+      "name": "fringe",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "from": [
+        1.2,
+        1,
+        6.5
+      ],
+      "to": [
+        1.2,
+        4,
+        11.5
+      ],
+      "shade": false,
+      "name": "fringe",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        4.2,
+        1.2
+      ],
+      "to": [
+        12.5,
+        7.2,
+        1.2
+      ],
+      "shade": false,
+      "name": "fringe",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "from": [
+        14.8,
+        4.2,
+        3.5
+      ],
+      "to": [
+        14.8,
+        7.2,
+        7.5
+      ],
+      "shade": false,
+      "name": "fringe",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        7.2,
+        14.3
+      ],
+      "to": [
+        8.5,
+        10.2,
+        14.3
+      ],
+      "shade": false,
+      "name": "fringe",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "from": [
+        2.7,
+        7.2,
+        8.5
+      ],
+      "to": [
+        2.7,
+        10.2,
+        12.5
+      ],
+      "shade": false,
+      "name": "fringe",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    }
+  ]
+}

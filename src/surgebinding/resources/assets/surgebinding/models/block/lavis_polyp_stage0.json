@@ -1,0 +1,133 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "polyp": "surgebinding:block/lavis_polyp",
+    "top": "surgebinding:block/lavis_polyp_top",
+    "crown": "surgebinding:block/lavis_crown",
+    "roots": "surgebinding:block/lavis_roots",
+    "particle": "surgebinding:block/lavis_polyp"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        2,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        5,
+        1,
+        8
+      ],
+      "to": [
+        11,
+        5,
+        8
+      ],
+      "shade": false,
+      "name": "crown",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          1,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        8,
+        1,
+        5
+      ],
+      "to": [
+        8,
+        5,
+        11
+      ],
+      "shade": false,
+      "name": "crown",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          1,
+          8
+        ]
+      }
+    }
+  ]
+}

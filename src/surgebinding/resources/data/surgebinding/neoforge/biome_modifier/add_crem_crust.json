@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#surgebinding:has_crem_crust",
+  "features": "surgebinding:crem_crust",
+  "step": "top_layer_modification"
+}

@@ -1,5 +1,5 @@
 /*
- * File updated ~ 9 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.feruchemy.common.manifestation;
@@ -10,25 +10,25 @@ import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.cosmereEffect.CosmereEffect;
 import leaf.cosmere.api.cosmereEffect.CosmereEffectInstance;
 import leaf.cosmere.api.helpers.EffectsHelper;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.common.charge.MetalmindChargeHelper;
-import leaf.cosmere.feruchemy.client.utils.FeruchemyChargeThread;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
+import leaf.cosmere.feruchemy.client.utils.FeruchemyChargeTracker;
 import leaf.cosmere.feruchemy.common.registries.FeruchemyEffects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 
 public class FeruchemyManifestation extends Manifestation implements IHasMetalType
 {
-	private static final HashMap<Metals.MetalType, Double> metalmindChargesMap = new HashMap<>();
-	private static final HashMap<Metals.MetalType, Double> metalmindMaxChargesMap = new HashMap<>();
+	private static final EnumMap<Metals.MetalType, Double> metalmindChargesMap = new EnumMap<>(Metals.MetalType.class);
+	private static final EnumMap<Metals.MetalType, Double> metalmindMaxChargesMap = new EnumMap<>(Metals.MetalType.class);
 	protected final Metals.MetalType metalType;
 
 	public FeruchemyManifestation(Metals.MetalType metalType)
@@ -91,10 +91,10 @@ public class FeruchemyManifestation extends Manifestation implements IHasMetalTy
 		if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.tickCount % 2 == 1)    // only do on odd tick
 		{
 			metalmindChargesMap.clear();
-			metalmindChargesMap.putAll(FeruchemyChargeThread.getInstance().getCharges());
+			metalmindChargesMap.putAll(FeruchemyChargeTracker.getCharges());
 
 			metalmindMaxChargesMap.clear();
-			metalmindMaxChargesMap.putAll(FeruchemyChargeThread.getInstance().getMaximumCharges());
+			metalmindMaxChargesMap.putAll(FeruchemyChargeTracker.getMaximumCharges());
 		}
 	}
 
@@ -111,8 +111,11 @@ public class FeruchemyManifestation extends Manifestation implements IHasMetalTy
 		collectMenuInfo();
 		double maximum = metalmindMaxChargesMap.getOrDefault(metalType, 0d);
 		double charge = metalmindChargesMap.getOrDefault(metalType, 0d);
-		if (maximum <= 0) return 0.f;
-		return (float) (charge/maximum);
+		if (maximum <= 0)
+		{
+			return 0.f;
+		}
+		return (float) (charge / maximum);
 	}
 
 	protected CosmereEffect getTappingEffect()
@@ -137,10 +140,8 @@ public class FeruchemyManifestation extends Manifestation implements IHasMetalTy
 
 	public boolean canAfford(ISpiritweb data, boolean simulate)
 	{
-		int adjustAmount = getCost(data);
-		final ItemStack metalmind = MetalmindChargeHelper.adjustMetalmindChargeExact(data, metalType, adjustAmount, !simulate, true);
-
-		if (!metalmind.isEmpty())
+		long adjustAmount = InvestitureUnits.fromBeu(getCost(data) * FeruchemyCharge.BEU_PER_MODE_SECOND);
+		if (FeruchemyCharge.adjust(data, metalType, adjustAmount, !simulate))
 		{
 			return true;
 		}
@@ -158,6 +159,7 @@ public class FeruchemyManifestation extends Manifestation implements IHasMetalTy
 		return false;
 	}
 
+	//in mode levels, scaled by FeruchemyCharge.BEU_PER_MODE_SECOND when paid
 	public int getCost(ISpiritweb data)
 	{
 		int mode = data.getMode(this);

@@ -18,6 +18,10 @@
     {
       "type": "patchouli:crafting",
       "recipe": "feruchemy:cadmium_necklace_metalmind"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "feruchemy:cadmium_medallion_metalmind"
     }
   ],
   "priority": false,

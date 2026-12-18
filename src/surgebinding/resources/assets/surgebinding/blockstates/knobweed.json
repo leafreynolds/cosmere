@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "age=0,retracted=true": {
+      "model": "surgebinding:block/knobweed_stump"
+    },
+    "age=0,retracted=false": {
+      "model": "surgebinding:block/knobweed_stump"
+    },
+    "age=1,retracted=true": {
+      "model": "surgebinding:block/knobweed_young"
+    },
+    "age=1,retracted=false": {
+      "model": "surgebinding:block/knobweed_young"
+    },
+    "age=2,retracted=true": {
+      "model": "surgebinding:block/knobweed_retracted"
+    },
+    "age=2,retracted=false": {
+      "model": "surgebinding:block/knobweed"
+    }
+  }
+}

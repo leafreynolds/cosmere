@@ -1,5 +1,5 @@
 /*
- * File updated ~ 5 - 3 - 2025 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.allomancy.common.capabilities;
@@ -10,6 +10,7 @@ import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
 import leaf.cosmere.allomancy.client.metalScanning.ScanResult;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
+import leaf.cosmere.allomancy.common.datamaps.AllomancyDataMaps;
 import leaf.cosmere.allomancy.common.items.MetalVialItem;
 import leaf.cosmere.allomancy.common.manifestation.*;
 import leaf.cosmere.allomancy.common.registries.AllomancyAttributes;
@@ -21,7 +22,9 @@ import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
 import leaf.cosmere.api.helpers.DrawHelper;
+import leaf.cosmere.api.helpers.LashPose;
 import leaf.cosmere.api.helpers.PlayerHelper;
+import leaf.cosmere.api.helpers.RotationHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
@@ -30,6 +33,7 @@ import leaf.cosmere.common.registration.impl.AttributeRegistryObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +47,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
@@ -55,7 +58,7 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	//metals ingested
 	public final Map<Metals.MetalType, Integer> METALS_INGESTED =
 			Arrays.stream(EnumUtils.METAL_TYPES)
-					.collect(Collectors.toMap(Function.identity(), type -> 0));
+					.collect(EnumUtils.toEnumMap(Metals.MetalType.class, type -> 0));
 
 	private float pewterDelayedDamage = 0;
 
@@ -273,7 +276,12 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 				ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
 				Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
 
-				Vec3 originPoint = spiritweb.getLiving().getLightProbePosition(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)).add(0, -1, 0);
+				float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+				LivingEntity living = spiritweb.getLiving();
+				//a chest point under the eyes, moved with the body when a lashed radiant flies head first
+				Vec3 eyes = new Vec3(0, living.getEyeHeight(), 0);
+				Vec3 chest = LashPose.posed(living, partial, eyes.add(0, -0.6, 0)).subtract(eyes);
+				Vec3 originPoint = RotationHelper.bodyPoint(living.getLightProbePosition(partial), RotationHelper.bodyRotation(living, partial), chest.x, chest.y, chest.z);
 
 				final Boolean drawMetalLines = AllomancyConfigs.CLIENT.drawMetalLines.get();
 				if (drawMetalLines && !scanResult.foundEntities.isEmpty())
@@ -343,9 +351,12 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	@OnlyIn(Dist.CLIENT)
 	public void registerMenu()
 	{
-		SpiritwebCapability.get(Minecraft.getInstance().player).ifPresent( (spiritweb) -> {
+		SpiritwebCapability.get(Minecraft.getInstance().player).ifPresent((spiritweb) ->
+		{
 			if (spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.ALLOMANCY))
+			{
 				SpiritwebRegistry.getInstance().register(Manifestations.ManifestationTypes.ALLOMANCY, AllomancySpiritwebMenu::new);
+			}
 		});
 	}
 
@@ -358,7 +369,7 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	{
 		int ingestedMetal = getIngestedMetal(metalType);
 
-		final int newValue = Math.min(ingestedMetal + amountToAdjust, AllomancyConfigs.SERVER.MAX_INGESTIBLE_METAL.get() * metalType.getAllomancyBurnTimeSeconds());
+		final int newValue = Math.min(ingestedMetal + amountToAdjust, AllomancyConfigs.SERVER.MAX_INGESTIBLE_METAL.get() * AllomancyDataMaps.secondsPerNugget(metalType));
 		if (newValue >= 0)
 		{
 			if (doAdjust)

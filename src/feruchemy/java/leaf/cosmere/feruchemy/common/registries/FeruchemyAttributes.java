@@ -13,8 +13,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class FeruchemyAttributes
 {
@@ -23,8 +21,8 @@ public class FeruchemyAttributes
 	public static final Map<Metals.MetalType, AttributeRegistryObject<Attribute>> FERUCHEMY_ATTRIBUTES =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(metalType -> metalType != Metals.MetalType.ATIUM && metalType.hasAssociatedManifestation())
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type ->
 									ATTRIBUTES.register(
 											type.getName(),

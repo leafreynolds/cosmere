@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#surgebinding:has_pilevine",
+  "features": "surgebinding:pilevine_patch",
+  "step": "vegetal_decoration"
+}

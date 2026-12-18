@@ -1,14 +1,17 @@
 /*
- * File updated ~ 20 - 12 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Roshar;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
 import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.HashMap;
@@ -45,7 +49,8 @@ public class SurgeProgression extends SurgebindingManifestation
 			final float eventTargetMaxHealth = eventTarget.getMaxHealth();
 			int healthMissing = Mth.floor(eventTargetMaxHealth - eventTargetHealth);
 
-			if (healthMissing > 0)
+			//no healing through death
+			if (healthMissing > 0 && eventTarget.isAlive())
 			{
 				SpiritwebCapability.get(event.getEntity()).ifPresent(iSpiritweb ->
 				{
@@ -55,18 +60,15 @@ public class SurgeProgression extends SurgebindingManifestation
 						SpiritwebCapability playerSpiritweb = (SpiritwebCapability) iSpiritweb;
 						SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) playerSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 
-						final int stormlightHealingCostMultiplier = SurgebindingConfigs.SERVER.PROGRESSION_HEAL_COST.get();
-						if (submodule.adjustStormlight(-(healthMissing * stormlightHealingCostMultiplier), true))
+						//a half heart is one point of health
+						final long costPerHalfHeart = SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.PROGRESSION_HEAL_COST);
+						final long healed = Math.min(healthMissing, submodule.affordable(costPerHalfHeart));
+						if (healed > 0 && submodule.spendStormlight(healed * costPerHalfHeart, true))
 						{
-							heal(eventTarget, eventTargetMaxHealth);
-						}
-						else
-						{
-							final int affordableHealth = submodule.getStormlight() / stormlightHealingCostMultiplier;
-							if (affordableHealth > 0 && submodule.adjustStormlight(-submodule.getStormlight(), true))
-							{
-								heal(eventTarget, eventTargetHealth + affordableHealth);
-							}
+							heal(eventTarget,
+									healed >= healthMissing
+									? eventTargetMaxHealth
+									: eventTargetHealth + healed);
 						}
 					}
 				});
@@ -86,18 +88,9 @@ public class SurgeProgression extends SurgebindingManifestation
 						SpiritwebCapability playerSpiritweb = (SpiritwebCapability) iSpiritweb;
 						SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) playerSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 
-						final int stormlightAgeUpCostMultiplier = SurgebindingConfigs.SERVER.PROGRESSION_AGE_UP_COST.get();
-						if (submodule.adjustStormlight(-(stormlightAgeUpCostMultiplier), true))
+						if (submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.PROGRESSION_AGE_UP_COST), true))
 						{
 							ageUp(ageableMob, ageUpAmount);
-						}
-						else
-						{
-							final int affordableAge = (int) ((float) submodule.getStormlight() / (float) (stormlightAgeUpCostMultiplier)) * ageUpAmount;
-							if (affordableAge > 0 && submodule.adjustStormlight(-submodule.getStormlight(), true))
-							{
-								ageUp(ageableMob, affordableAge);
-							}
 						}
 					}
 				});
@@ -111,15 +104,7 @@ public class SurgeProgression extends SurgebindingManifestation
 
 		if (livingEntity.level() instanceof ServerLevel serverLevel)
 		{
-			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-					livingEntity.getX(),
-					livingEntity.getY() + livingEntity.getBbHeight() / 2.0D,
-					livingEntity.getZ(),
-					20,
-					livingEntity.getBbWidth() / 2.0D,
-					livingEntity.getBbHeight() / 2.0D,
-					livingEntity.getBbWidth() / 2.0D,
-					0.02D);
+			spawnGrowthParticles(serverLevel, livingEntity);
 		}
 
 		//this gets very annoying quick
@@ -134,21 +119,24 @@ public class SurgeProgression extends SurgebindingManifestation
 				1.0F);*/
 	}
 
+	private static void spawnGrowthParticles(ServerLevel serverLevel, LivingEntity entity)
+	{
+		final Vec3 centre = entity.getBoundingBox().getCenter();
+		final Vec3 spread = RotationUtil.vecPlayerToWorld(entity.getBbWidth() / 2.0D, entity.getBbHeight() / 2.0D, entity.getBbWidth() / 2.0D, GravityChangerAPI.getGravityDirection(entity));
+		serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+				centre.x, centre.y, centre.z,
+				20,
+				Math.abs(spread.x), Math.abs(spread.y), Math.abs(spread.z),
+				0.02D);
+	}
+
 	public static void ageUp(AgeableMob ageableMob, int ageUpAmount)
 	{
 		ageableMob.ageUp(ageUpAmount);
 
 		if (ageableMob.level() instanceof ServerLevel serverLevel)
 		{
-			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-					ageableMob.getX(),
-					ageableMob.getY() + ageableMob.getBbHeight() / 2.0D,
-					ageableMob.getZ(),
-					20,
-					ageableMob.getBbWidth() / 2.0D,
-					ageableMob.getBbHeight() / 2.0D,
-					ageableMob.getBbWidth() / 2.0D,
-					0.02D);
+			spawnGrowthParticles(serverLevel, ageableMob);
 		}
 	}
 
@@ -164,6 +152,11 @@ public class SurgeProgression extends SurgebindingManifestation
 		final BlockState blockState = event.getLevel().getBlockState(blockPos);
 		if (blockState.getBlock() instanceof BonemealableBlock bonemealableBlock)
 		{
+			//nothing left to grow
+			if (!bonemealableBlock.isValidBonemealTarget(event.getLevel(), blockPos, blockState))
+			{
+				return;
+			}
 			SpiritwebCapability.get(event.getEntity()).ifPresent(iSpiritweb ->
 			{
 				if (iSpiritweb.hasManifestation(SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.PROGRESSION).get()) && SurgebindingManifestations.SURGEBINDING_POWERS.get(Roshar.Surges.PROGRESSION).getManifestation().isActive(iSpiritweb))
@@ -171,8 +164,8 @@ public class SurgeProgression extends SurgebindingManifestation
 					SpiritwebCapability playerSpiritweb = (SpiritwebCapability) iSpiritweb;
 					SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) playerSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 
-					final int stormlightHealingCostMultiplier = SurgebindingConfigs.SERVER.PROGRESSION_BONEMEAL_COST.get();
-					if (submodule.adjustStormlight(-stormlightHealingCostMultiplier, true))
+					final long bonemealCost = SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.PROGRESSION_BONEMEAL_COST);
+					if (submodule.spendStormlight(bonemealCost, true))
 					{
 						if (event.getLevel() instanceof ServerLevel serverLevel)
 						{
@@ -209,8 +202,8 @@ public class SurgeProgression extends SurgebindingManifestation
 						SpiritwebCapability playerSpiritweb = (SpiritwebCapability) iSpiritweb;
 						SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) playerSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 
-						final int stormlightBonemealCostMultiplier = SurgebindingConfigs.SERVER.PROGRESSION_BONEMEAL_COST.get();
-						if (submodule.adjustStormlight(-stormlightBonemealCostMultiplier, true))
+						final long bonemealCost = SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.PROGRESSION_BONEMEAL_COST);
+						if (submodule.spendStormlight(bonemealCost, true))
 						{
 							if (event.getLevel() instanceof ServerLevel)
 							{

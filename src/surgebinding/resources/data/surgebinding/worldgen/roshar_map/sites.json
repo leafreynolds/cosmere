@@ -1,0 +1,170 @@
+{
+  "physical": {
+    "urithiru": {
+      "x": -1800,
+      "z": 7084
+    },
+    "kholinar": {
+      "x": 27156,
+      "z": -440
+    },
+    "narak": {
+      "x": 32209,
+      "z": 11240
+    },
+    "narak_oathgate": {
+      "x": 32025,
+      "z": 11424
+    },
+    "the_tower": {
+      "x": 31109,
+      "z": 11840
+    },
+    "warcamp_roion": {
+      "x": 28810,
+      "z": 8860
+    },
+    "warcamp_sadeas": {
+      "x": 28519,
+      "z": 9342
+    },
+    "warcamp_aladar": {
+      "x": 28296,
+      "z": 9858
+    },
+    "warcamp_kholin": {
+      "x": 28145,
+      "z": 10401
+    },
+    "warcamp_vamah": {
+      "x": 28069,
+      "z": 10959
+    },
+    "warcamp_ruthar": {
+      "x": 28069,
+      "z": 11521
+    },
+    "warcamp_thanadal": {
+      "x": 28145,
+      "z": 12079
+    },
+    "warcamp_hatham": {
+      "x": 28296,
+      "z": 12622
+    },
+    "warcamp_bethab": {
+      "x": 28519,
+      "z": 13138
+    },
+    "warcamp_sebarial": {
+      "x": 28810,
+      "z": 13620
+    },
+    "thaylen_city": {
+      "x": 10907,
+      "z": 18680
+    },
+    "vedenar": {
+      "x": 14439,
+      "z": 9019
+    },
+    "azimir": {
+      "x": -9822,
+      "z": 8545
+    },
+    "panatham": {
+      "x": -11693,
+      "z": -1793
+    },
+    "kurth": {
+      "x": -5497,
+      "z": -11583
+    },
+    "rall_elorim": {
+      "x": -15687,
+      "z": -16038
+    },
+    "akinah": {
+      "x": -35234,
+      "z": -2828
+    },
+    "shin_kak_nish": {
+      "x": -26610,
+      "z": -5803
+    },
+    "kharbranth": {
+      "x": 8907,
+      "z": 13675
+    },
+    "hearthstone": {
+      "x": 28145,
+      "z": -5287
+    },
+    "revolar": {
+      "x": 24667,
+      "z": -3594
+    },
+    "rathalas": {
+      "x": 25035,
+      "z": 6313
+    },
+    "new_natanan": {
+      "x": 37750,
+      "z": 13290
+    },
+    "cultivation_perpendicularity": {
+      "x": 17004,
+      "z": 303
+    },
+    "shulin": {
+      "x": 31125,
+      "z": 472
+    },
+    "klna": {
+      "x": 13854,
+      "z": 17616
+    },
+    "shallow_crypts": {
+      "x": 29491,
+      "z": 19407
+    },
+    "dawns_shadow": {
+      "x": 36399,
+      "z": 5881
+    }
+  },
+  "cognitive": {
+    "celebrant": {
+      "x": 24161,
+      "z": 7624
+    },
+    "lasting_integrity": {
+      "x": -11390,
+      "z": 12109
+    },
+    "nameless": {
+      "x": -5574,
+      "z": 12641
+    },
+    "nohadons_stairways": {
+      "x": -1800,
+      "z": 7084
+    },
+    "riinos_lighthouse": {
+      "x": 27609,
+      "z": 843
+    },
+    "unyielding_fidelity": {
+      "x": 8393,
+      "z": 13708
+    },
+    "abiding_light": {
+      "x": -8190,
+      "z": 8434
+    },
+    "cultivation_perpendicularity": {
+      "x": 17004,
+      "z": 303
+    }
+  }
+}

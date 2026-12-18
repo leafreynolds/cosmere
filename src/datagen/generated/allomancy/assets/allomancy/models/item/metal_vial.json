@@ -1,5 +1,103 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "allomancy:item/metal_vial_filled_1",
+      "predicate": {
+        "allomancy:fill": 1.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_2",
+      "predicate": {
+        "allomancy:fill": 2.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_3",
+      "predicate": {
+        "allomancy:fill": 3.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_4",
+      "predicate": {
+        "allomancy:fill": 4.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_5",
+      "predicate": {
+        "allomancy:fill": 5.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_6",
+      "predicate": {
+        "allomancy:fill": 6.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_7",
+      "predicate": {
+        "allomancy:fill": 7.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_8",
+      "predicate": {
+        "allomancy:fill": 8.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_9",
+      "predicate": {
+        "allomancy:fill": 9.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_10",
+      "predicate": {
+        "allomancy:fill": 10.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_11",
+      "predicate": {
+        "allomancy:fill": 11.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_12",
+      "predicate": {
+        "allomancy:fill": 12.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_13",
+      "predicate": {
+        "allomancy:fill": 13.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_14",
+      "predicate": {
+        "allomancy:fill": 14.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_15",
+      "predicate": {
+        "allomancy:fill": 15.0
+      }
+    },
+    {
+      "model": "allomancy:item/metal_vial_filled_16",
+      "predicate": {
+        "allomancy:fill": 16.0
+      }
+    }
+  ],
   "textures": {
     "layer0": "allomancy:item/metal_vial"
   }

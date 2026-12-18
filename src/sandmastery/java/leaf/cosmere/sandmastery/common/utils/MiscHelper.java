@@ -1,34 +1,29 @@
 /*
- * File updated ~ 10 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.common.utils;
 
-import leaf.cosmere.api.Constants;
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Manifestations;
-import leaf.cosmere.api.helpers.CompoundNBTHelper;
-import leaf.cosmere.api.helpers.StackNBTHelper;
+import leaf.cosmere.api.investiture.IInvestitureStore;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.client.Keybindings;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.registry.AttributesRegistry;
-import leaf.cosmere.sandmastery.common.Sandmastery;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
+import leaf.cosmere.sandmastery.common.items.SandJarItem;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryDimensions;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -40,7 +35,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,16 +102,16 @@ public class MiscHelper
 		return foundSomething.get();
 	}
 
-	public static void chargeItemFromInvestiture(ItemStack stack, Level level, Entity pEntity, int maxCharge)
+	public static void chargeFromNearbyInvestiture(IInvestitureStore store, Level level, Entity pEntity, long amount)
 	{
-		if (level.isClientSide())
+		//a full store skips the entity scan
+		if (level.isClientSide() || store == null || store.totalAmount() >= store.capacity())
 		{
 			return;
 		}
-		int currCharge = StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0);
 		if (checkIfNearbyInvestiture((ServerLevel) level, pEntity.blockPosition(), false))
 		{
-			StackNBTHelper.setInt(stack, Constants.NBT.CHARGE_LEVEL, Mth.clamp(currCharge + Math.max(1, maxCharge / 10), 0, maxCharge));
+			store.insert(SandCharge.KEY, amount, false);
 		}
 	}
 
@@ -129,20 +126,13 @@ public class MiscHelper
 	 */
 	public static int distanceFromGround(LivingEntity e)
 	{
-		BlockPos pos = e.blockPosition();
-		double y = pos.getY();
-		int dist = 0;
-		for (double i = y; i >= e.level().getMinBuildHeight(); i--)
+		BlockPos ground = findGround(e);
+		if (ground == null)
 		{
-			BlockState block = e.level().getBlockState(pos.offset(0, -dist, 0));
-			if (!block.isAir() && !block.is(SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock()))
-			{
-				return dist;
-			}
-			dist++;
+			return -1;
 		}
-
-		return -1;
+		Direction.Axis axis = GravityChangerAPI.getGravityDirection(e).getAxis();
+		return Math.abs(feetBlock(e).get(axis) - ground.get(axis));
 	}
 
 	/**
@@ -151,26 +141,67 @@ public class MiscHelper
 	 */
 	public static BlockPos blockPosAtGround(LivingEntity e)
 	{
-		BlockPos pos = e.blockPosition();
-		double y = pos.getY();
-		int dist = 0;
-		for (double i = y; i >= e.level().getMinBuildHeight(); i--)
-		{
-			BlockState block = e.level().getBlockState(pos.offset(0, -dist, 0));
-			if (!block.isAir() && !block.is(SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock()))
-			{
-				return pos.offset(0, -dist, 0);
-			}
-			dist++;
-		}
-
-		Vec3 eyePos = e.getEyePosition();
-		return BlockPos.containing(eyePos);
+		BlockPos ground = findGround(e);
+		return ground != null ? ground : BlockPos.containing(e.getEyePosition());
 	}
 
-	public static boolean isActivatedAndActive(ISpiritweb data, Manifestation manifestation)
+	/**
+	 * @param e Living Entity
+	 * @return from the feet to the top of whatever is below, slabs and sand layers included. "Below" and "top" follow the entity's gravity
+	 */
+	public static double heightAboveGround(LivingEntity e)
 	{
-		return (Keybindings.MANIFESTATION_USE_ACTIVE.isDown() && data.getSelectedManifestation() == manifestation.getManifestation());
+		Direction gravity = GravityChangerAPI.getGravityDirection(e);
+		Direction.Axis axis = gravity.getAxis();
+		BlockPos ground = blockPosAtGround(e);
+		VoxelShape shape = e.level().getBlockState(ground).getCollisionShape(e.level(), ground);
+		double feet = e.position().get(axis);
+		//the ground's top is its face toward the entity: the high side of the shape when up is a positive direction, the low side otherwise
+		if (gravity.getOpposite().getAxisDirection() == Direction.AxisDirection.POSITIVE)
+		{
+			return feet - (ground.get(axis) + (shape.isEmpty() ? 1 : shape.max(axis)));
+		}
+		return (ground.get(axis) + (shape.isEmpty() ? 0 : shape.min(axis))) - feet;
+	}
+
+	//the first solid block below the entity along its gravity, or null over the void or the edge of the loaded world.
+	//Temporary sand doesn't count as ground
+	@Nullable
+	private static BlockPos findGround(LivingEntity e)
+	{
+		Level level = e.level();
+		Direction gravity = GravityChangerAPI.getGravityDirection(e);
+		for (BlockPos pos = feetBlock(e); withinSearch(level, pos, gravity); pos = pos.relative(gravity))
+		{
+			BlockState block = level.getBlockState(pos);
+			if (!block.isAir() && !block.is(SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock()))
+			{
+				return pos;
+			}
+		}
+		return null;
+	}
+
+	//the block the feet are in. A hair up the body from the feet, so under any gravity it lands in the block the entity stands in, not the one it stands on.
+	//Matches blockPosition() under normal gravity. relative(gravity) from it is the block stood on
+	public static BlockPos feetBlock(LivingEntity e)
+	{
+		return BlockPos.containing(e.position().add(RotationUtil.vecPlayerToWorld(0, 1.0E-3, 0, GravityChangerAPI.getGravityDirection(e))));
+	}
+
+	//stop at the end of the world in the search direction, and never look into chunks that aren't loaded (getBlockState would load them)
+	private static boolean withinSearch(Level level, BlockPos pos, Direction gravity)
+	{
+		if (!level.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())))
+		{
+			return false;
+		}
+		return switch (gravity)
+		{
+			case DOWN -> pos.getY() >= level.getMinBuildHeight();
+			case UP -> pos.getY() < level.getMaxBuildHeight();
+			default -> true;
+		};
 	}
 
 	public static int getChargeFromItemStack(ItemStack stack)
@@ -188,9 +219,9 @@ public class MiscHelper
 		{
 			return stack.getCount() * SandmasteryConstants.CHARGE_PER_SAND_LAYER * 8;
 		}
-		if (stack.getItem() == SandmasteryItems.SAND_JAR_ITEM.asItem())
+		if (stack.getItem() instanceof SandJarItem jar)
 		{
-			return StackNBTHelper.getInt(stack, Constants.NBT.CHARGE_LEVEL, 0);
+			return SandCharge.toLayerTenths(jar.getStored(stack));
 		}
 		else
 		{
@@ -251,62 +282,9 @@ public class MiscHelper
 		return data.getLiving().level().isClientSide;
 	}
 
-	public static int getHotkeyFlags(ISpiritweb data)
-	{
-		final CompoundTag dataTag = data.getCompoundTag();
-		final CompoundTag sandmasteryTag = CompoundNBTHelper.getOrCreate(dataTag, Sandmastery.MODID);
-		return sandmasteryTag.getInt(SandmasteryConstants.HOTKEY_TAG);
-	}
-
-	public static boolean enabledViaHotkey(ISpiritweb data, int requiredFlag)
-	{
-		int hotkeyFlags = getHotkeyFlags(data);
-		boolean enabledViaHotkey = false;
-		if ((hotkeyFlags & requiredFlag) != 0)
-		{
-			enabledViaHotkey = true;
-		}
-		if ((hotkeyFlags & 1) != 0)
-		{
-			enabledViaHotkey = true;
-		}
-		return enabledViaHotkey;
-	}
-
 	public static int randomSlot(ItemStackHandler itemStackHandler)
 	{
 		return ThreadLocalRandom.current().nextInt(0, itemStackHandler.getSlots());
-	}
-
-	public static void spawnMasteredSandLine(ServerLevel level, Vec3 pos1, Vec3 pos2)
-	{
-		ParticleOptions particleOptions = new BlockParticleOption(ParticleTypes.FALLING_DUST, SandmasteryBlocks.TEMPORARY_SAND_BLOCK.getBlock().defaultBlockState());
-		int dist = Mth.floor(pos1.distanceTo(pos2));
-		for (Vec3 vector : vectorsBetweenPositions(pos1, pos2, dist))
-		{
-			level.sendParticles(particleOptions, vector.x, vector.y, vector.z, 2, 0, 0, 0, 1);
-		}
-	}
-
-	public static ArrayList<Vec3> vectorsBetweenPositions(Vec3 pos1, Vec3 pos2, int steps)
-	{
-		ArrayList<Vec3> array = new ArrayList<Vec3>();
-		double xDist = pos1.x - pos2.x;
-		double yDist = pos1.y - pos2.y;
-		double zDist = pos1.z - pos2.z;
-		double xStepSize = xDist / steps;
-		double yStepSize = yDist / steps;
-		double zStepSize = zDist / steps;
-
-		for (int i = 0; i < steps; i++)
-		{
-			double x = pos1.x - (xStepSize * i);
-			double y = pos1.y - (yStepSize * i);
-			double z = pos1.z - (zStepSize * i);
-			array.add(new Vec3(x, y, z));
-		}
-
-		return array;
 	}
 
 	public static boolean touchesLiquid(BlockGetter pLevel, BlockPos pPos, BlockState state)
@@ -328,5 +306,31 @@ public class MiscHelper
 			}
 		}
 		return touching;
+	}
+
+	//whether something is in front of a shield raised along look: within about 70 degrees either side
+	public static boolean inShieldCone(Vec3 look, Vec3 toSource)
+	{
+		return toSource.lengthSqr() > 1.0e-8 && look.normalize().dot(toSource.normalize()) > 0.3;
+	}
+
+	//a wall standing on centre, running across facing, rows listed bottom first so it can rise
+	public static List<BlockPos> wallBlocks(BlockPos centre, Direction facing, int width, int height)
+	{
+		return wallBlocks(centre, facing.getClockWise(), Direction.UP, width, height);
+	}
+
+	//the same, for any way up: rows run along across and rise toward up
+	public static List<BlockPos> wallBlocks(BlockPos centre, Direction across, Direction up, int width, int height)
+	{
+		final List<BlockPos> blocks = new ArrayList<>();
+		for (int y = 0; y < height; y++)
+		{
+			for (int i = 0; i < width; i++)
+			{
+				blocks.add(centre.relative(across, i - width / 2).relative(up, y));
+			}
+		}
+		return blocks;
 	}
 }

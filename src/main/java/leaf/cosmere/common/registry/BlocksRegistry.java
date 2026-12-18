@@ -24,8 +24,6 @@ import net.minecraft.world.level.material.MapColor;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /* Special thank you to SizableShrimp from the Forge Project discord!
  * Java isn't my first programming language, so I didn't know you could collect and set up items like this!
@@ -51,8 +49,8 @@ public class BlocksRegistry
 	public static final Map<Metals.MetalType, BlockRegistryObject<MetalBlock, BlockItem>> METAL_BLOCKS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(type -> type.hasMaterialItem() && type != Metals.MetalType.COPPER)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							metalType -> BLOCKS.registerWithRarity(
 									metalType.getName() + Constants.RegNameStubs.BLOCK,
 									() -> new MetalBlock(metalType),
@@ -61,8 +59,8 @@ public class BlocksRegistry
 
 	public static final Map<OreType, OreBlockType> METAL_ORE =
 			Arrays.stream(CosmereEnumUtils.ORE_TYPES)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							OreType.class,
 							oreType ->
 							{
 								final Metals.MetalType metalType = oreType.getMetalType();

@@ -22,7 +22,20 @@ public class SurgebindingDimensions
 	public static final ResourceKey<DimensionType> ROSHAR_DIM_TYPE =
 			ResourceKey.create(
 					Registries.DIMENSION_TYPE,
-					ROSHAR_DIM_KEY.registry()
+					Surgebinding.rl("roshar_type")
+			);
+
+	//roshar's subastral, land and sea swapped
+	public static final ResourceKey<Level> SHADESMAR_DIM_KEY =
+			ResourceKey.create(
+					Registries.DIMENSION,
+					Surgebinding.rl("shadesmar")
+			);
+
+	public static final ResourceKey<DimensionType> SHADESMAR_DIM_TYPE =
+			ResourceKey.create(
+					Registries.DIMENSION_TYPE,
+					Surgebinding.rl("shadesmar_type")
 			);
 
 	public static void register()

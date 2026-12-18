@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "surgebinding:shadesmar_obsidian_plains",
+  "features": "surgebinding:shadesmar_flora",
+  "step": "vegetal_decoration"
+}

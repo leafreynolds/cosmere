@@ -15,9 +15,11 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.data.AdvancementProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @EventBusSubscriber(modid = Surgebinding.MODID)
@@ -36,6 +38,7 @@ public class SurgebindingDataGenerator
 
 
 		generator.addProvider(true, new SurgebindingEngLangGen(packOutput));
+		generator.addProvider(true, new SurgebindingDataMapGen(packOutput, lookupProvider));
 
 		generator.addProvider(true, new SurgebindingTagsProvider(packOutput, event.getLookupProvider(), existingFileHelper));
 
@@ -45,6 +48,12 @@ public class SurgebindingDataGenerator
 		generator.addProvider(true, new SurgebindingRecipeGen(packOutput, event.getLookupProvider()));
 
 		generator.addProvider(true, new SurgebindingPatchouliGen(packOutput));
+		generator.addProvider(true, new AdvancementProvider(
+				packOutput,
+				lookupProvider,
+				existingFileHelper,
+				List.of(new SurgebindingAdvancementGen()))
+		);
 		generator.addProvider(true, new SurgebindingDatapackRegistryProvider(packOutput, event.getLookupProvider()));
 		generator.addProvider(true, new SurgebindingCuriosProvider(packOutput, existingFileHelper, lookupProvider));
 	}

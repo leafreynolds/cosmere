@@ -18,6 +18,15 @@ public class AllomancyServerConfig implements ICosmereConfig
 	public final ModConfigSpec.DoubleValue MAX_PUSH_PULL_WEIGHT;
 	public final ModConfigSpec.IntValue MAX_INGESTIBLE_METAL;
 
+	public final ModConfigSpec.BooleanValue MISTS_ENABLED;
+	public final ModConfigSpec.DoubleValue MISTY_SHARE;
+	public final ModConfigSpec.DoubleValue SIGHT_THICKEST;
+	public final ModConfigSpec.DoubleValue SIGHT_THINNEST;
+	public final ModConfigSpec.DoubleValue MIST_DENSITY;
+	public final ModConfigSpec.DoubleValue MOB_DETECTION_LOSS;
+	public final ModConfigSpec.DoubleValue MISTCLOAK_DODGE;
+	public final ModConfigSpec.BooleanValue GAMEPLAY_FOLLOWS_VISIBLE_MIST;
+
 	// Boost amount for Duralumin and Nicrosil
 	//public final ModConfigSpec.DoubleValue boostAmount;
 
@@ -37,6 +46,19 @@ public class AllomancyServerConfig implements ICosmereConfig
 		MAX_PUSH_PULL_WEIGHT = builder.comment("Maximum pull/push weight adjustment. At 1.0 (default), push/pull power maxes out at 2 times (20 blocks)").defineInRange("maxPushPullWeight", 1.0D, 0D, 999999.0D);
 
 		MAX_INGESTIBLE_METAL = builder.comment("Maximum amount of metal possible to ingest in nuggets").defineInRange("maxIngestibleMetal", 27, 1, 999999);
+
+		builder.comment("Night mists on Scadrial. Strengths here are first guesses for playtesting.").push("mists");
+		MISTS_ENABLED = builder.comment("Master switch for the night mists").define("mistsEnabled", true);
+		MISTY_SHARE = builder.comment("Share of nights that are misty").defineInRange("mistyShare", 0.4D, 0D, 1D);
+		SIGHT_THICKEST = builder.comment("Sight in blocks on the thickest night").defineInRange("sightThickest", 16D, 1D, 512D);
+		SIGHT_THINNEST = builder.comment("Sight in blocks on the thinnest misty night").defineInRange("sightThinnest", 48D, 1D, 512D);
+		MIST_DENSITY = builder
+				.comment("Mist extinction is this divided by sight, so 3 leaves about 5% visible at sight")
+				.defineInRange("mistDensity", 3D, 0.1D, 20D);
+		MOB_DETECTION_LOSS = builder.comment("Share of mob detection range lost at full strength").defineInRange("mobDetectionLoss", 0.5D, 0D, 1D);
+		MISTCLOAK_DODGE = builder.comment("Chance to dodge an attack in a mistcloak at full strength").defineInRange("mistcloakDodge", 0.15D, 0D, 1D);
+		GAMEPLAY_FOLLOWS_VISIBLE_MIST = builder.comment("Gameplay effects only apply where the mist is drawn").define("gameplayFollowsVisibleMist", true);
+		builder.pop();
 
 		builder.pop();
 		configSpec = builder.build();

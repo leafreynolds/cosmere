@@ -9,6 +9,8 @@ import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.helpers.EffectsHelper;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +45,7 @@ public class SurgeDivision extends SurgebindingManifestation
 				SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) iSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 				if (iSpiritweb.getLiving().isShiftKeyDown())
 				{
-					if (submodule.adjustStormlight(-15, true))
+					if (submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.DIVISION_IGNITE_BEU), true))
 					{
 						if (event.getLevel() instanceof ServerLevel serverLevel)
 						{
@@ -55,7 +57,7 @@ public class SurgeDivision extends SurgebindingManifestation
 				}
 				else
 				{
-					if (submodule.adjustStormlight(-15, true))
+					if (submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.DIVISION_DESTROY_BEU), true))
 					{
 						if (event.getLevel() instanceof ServerLevel serverLevel)
 						{
@@ -79,7 +81,7 @@ public class SurgeDivision extends SurgebindingManifestation
 						sg.isActive(iSpiritweb))
 				{
 					SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) iSpiritweb.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
-					if (submodule.adjustStormlight(-40, true))
+					if (submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.DIVISION_WITHER_BEU), true))
 					{
 						target.addEffect(EffectsHelper.getNewEffect(MobEffects.WITHER, 1, 80));
 					}

@@ -4,6 +4,7 @@
 
 package leaf.cosmere.allomancy.common.items;
 
+import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.registries.AllomancyItems;
 import leaf.cosmere.allomancy.common.utils.MiscHelper;
 import leaf.cosmere.api.IHasMetalType;
@@ -17,6 +18,7 @@ import leaf.cosmere.common.registry.ItemsRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,6 +44,10 @@ public class MetalVialItem extends BaseItem implements IHasMetalType
 	private static final String metal_ids = "metalIDs";
 	private static final String metal_amounts = "metalAmounts";
 	private static final int MAX_METALS_COUNT = 16;
+	//item model predicate, read by the vial's fill overrides
+	public static final ResourceLocation FILL = Allomancy.rl("fill");
+	//the vial model has a pair of shaving pixels per step
+	public static final int FILL_STEPS = 16;
 
 
 	public void addFilled(CreativeModeTab.Output output)
@@ -188,6 +194,40 @@ public class MetalVialItem extends BaseItem implements IHasMetalType
 			count += metalCount;
 
 		return count;
+	}
+
+	//how many steps of shavings the model shows, at least one once anything is inside
+	public static int fillSteps(ItemStack stack)
+	{
+		final int count = containedMetalCount(stack);
+		if (count <= 0)
+		{
+			return 0;
+		}
+		return Math.min(FILL_STEPS, Math.max(1, count * FILL_STEPS / getMaxFillCount(stack)));
+	}
+
+	//metals settle in the order they went in, so each step shows the metal at its height
+	public static int stepColour(ItemStack stack, int step)
+	{
+		final int steps = fillSteps(stack);
+		if (step < 0 || step >= steps)
+		{
+			return -1;
+		}
+		final int unit = (int) ((step + 0.5) * containedMetalCount(stack) / steps);
+		int seen = 0;
+		for (Map.Entry<Integer, Integer> entry : getStoredMetalsMap(getContainedMetalsTag(stack)).entrySet())
+		{
+			seen += entry.getValue();
+			if (unit < seen)
+			{
+				return Metals.MetalType.valueOf(entry.getKey())
+						.map(Metals.MetalType::getColorValue)
+						.orElse(-1);
+			}
+		}
+		return -1;
 	}
 
 	public static void addMetals(ItemStack stack, int metalID, int count)

@@ -24,5 +24,3 @@ versionRange = "[${version}]"
 ordering = "AFTER"
 side = "BOTH"
 
-[[mixins]]
-config = "cosmeretools.mixins.json"

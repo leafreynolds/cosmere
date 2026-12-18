@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "retracted=false": [
+      {
+        "model": "surgebinding:block/large_rockbud"
+      },
+      {
+        "model": "surgebinding:block/large_rockbud",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/large_rockbud",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/large_rockbud",
+        "y": 270
+      }
+    ],
+    "retracted=true": {
+      "model": "surgebinding:block/large_rockbud_retracted"
+    }
+  }
+}

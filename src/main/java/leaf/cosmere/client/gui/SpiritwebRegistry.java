@@ -2,13 +2,13 @@ package leaf.cosmere.client.gui;
 
 import leaf.cosmere.api.Manifestations;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.function.Supplier;
 
 public class SpiritwebRegistry
 {
 	private static volatile SpiritwebRegistry INSTANCE = new SpiritwebRegistry();
-	private final HashMap<Manifestations.ManifestationTypes, Supplier<CosmereScreen>> manifestationScreenMap = new HashMap<>();
+	private final EnumMap<Manifestations.ManifestationTypes, Supplier<CosmereScreen>> manifestationScreenMap = new EnumMap<>(Manifestations.ManifestationTypes.class);
 
 	public static SpiritwebRegistry getInstance()
 	{
@@ -20,7 +20,7 @@ public class SpiritwebRegistry
 		manifestationScreenMap.put(maniType, subScreen);
 	}
 
-	public HashMap<Manifestations.ManifestationTypes, Supplier<CosmereScreen>> getManifestationScreenMap()
+	public EnumMap<Manifestations.ManifestationTypes, Supplier<CosmereScreen>> getManifestationScreenMap()
 	{
 		return manifestationScreenMap;
 	}

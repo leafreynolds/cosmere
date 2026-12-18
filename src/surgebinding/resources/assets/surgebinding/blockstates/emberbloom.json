@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "surgebinding:block/emberbloom"
+      },
+      {
+        "model": "surgebinding:block/emberbloom",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/emberbloom",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/emberbloom",
+        "y": 270
+      }
+    ]
+  }
+}

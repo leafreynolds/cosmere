@@ -4,6 +4,7 @@
 	"texture_size": [64, 64],
 	"textures": {
 		"1": "sandmastery:block/glowing_sand_jar",
+		"sand": "sandmastery:block/glowing_sand",
 		"particle": "sandmastery:block/glowing_sand_jar"
 	},
 	"elements": [
@@ -25,12 +26,12 @@
 			"to": [12, 12, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 7]},
 			"faces": {
-				"north": {"uv": [8.5, 2, 10.5, 5], "texture": "#1"},
-				"east": {"uv": [5.5, 8.75, 7.5, 11.75], "texture": "#1"},
-				"south": {"uv": [0, 9.75, 2, 12.75], "texture": "#1"},
-				"west": {"uv": [2, 9.75, 4, 12.75], "texture": "#1"},
-				"up": {"uv": [11.5, 2, 9.5, 0], "texture": "#1"},
-				"down": {"uv": [11.5, 0, 9.5, 2], "texture": "#1"}
+				"north": {"uv": [4, 4, 12, 16], "texture": "#sand"},
+				"east": {"uv": [4, 4, 12, 16], "texture": "#sand"},
+				"south": {"uv": [4, 4, 12, 16], "texture": "#sand"},
+				"west": {"uv": [4, 4, 12, 16], "texture": "#sand"},
+				"up": {"uv": [4, 4, 12, 12], "texture": "#sand"},
+				"down": {"uv": [4, 4, 12, 12], "texture": "#sand"}
 			}
 		},
 		{

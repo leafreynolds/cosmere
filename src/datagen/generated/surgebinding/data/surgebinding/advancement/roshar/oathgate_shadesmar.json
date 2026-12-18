@@ -1,0 +1,30 @@
+{
+  "parent": "surgebinding:roshar/use_oathgate",
+  "criteria": {
+    "cross": {
+      "conditions": {
+        "crossed_realms": true
+      },
+      "trigger": "surgebinding:oathgate_travel"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.surgebinding.roshar.oathgate_shadesmar.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.surgebinding.roshar.oathgate_shadesmar.title"
+    }
+  },
+  "requirements": [
+    [
+      "cross"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

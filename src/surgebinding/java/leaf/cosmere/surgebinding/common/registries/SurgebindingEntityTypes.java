@@ -8,6 +8,7 @@ import leaf.cosmere.common.registration.impl.EntityTypeDeferredRegister;
 import leaf.cosmere.common.registration.impl.EntityTypeRegistryObject;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.entity.Chull;
+import leaf.cosmere.surgebinding.common.entity.bridge.BridgeEntity;
 import leaf.cosmere.surgebinding.common.entity.spren.Cryptic;
 import leaf.cosmere.surgebinding.common.entity.spren.Honorspren;
 import net.minecraft.world.entity.EntityType;
@@ -48,5 +49,12 @@ public class SurgebindingEntityTypes
 							.sized(0.35F, 0.6F)
 			);
 
-
+	public static final EntityTypeRegistryObject<BridgeEntity> BRIDGE =
+			ENTITY_TYPES.register(
+					"bridge",
+					EntityType.Builder.<BridgeEntity>of(BridgeEntity::new, MobCategory.MISC)
+							.sized(BridgeEntity.WIDTH, BridgeEntity.DECK_HEIGHT)
+							.clientTrackingRange(10)
+							.updateInterval(2)
+			);
 }

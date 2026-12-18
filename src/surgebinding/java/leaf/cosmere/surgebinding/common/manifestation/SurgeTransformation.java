@@ -1,5 +1,5 @@
 /*
- * File updated ~ 8 - 10 - 2022 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.manifestation;
@@ -9,6 +9,8 @@ import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,8 +44,10 @@ public class SurgeTransformation extends SurgebindingManifestation
 					sg.isActive(iSpiritweb))
 			{
 				int mode = sg.getMode(iSpiritweb);
-				int cost = mode == 8 ? -150 : -50;
-				if (submodule.adjustStormlight(cost, true))
+				long cost = SurgebindingServerConfig.units(
+						mode == 8 ? SurgebindingConfigs.SERVER.SOULCAST_METAL_BEU
+						          : SurgebindingConfigs.SERVER.SOULCAST_BEU);
+				if (submodule.spendStormlight(cost, true))
 				{
 					switch (mode)
 					{

@@ -9,7 +9,6 @@ import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
-import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -50,10 +49,10 @@ public class HUDHandler
 					{
 						var sbModule = (SurgebindingSpiritwebSubmodule) data.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
 
-						final int heldStormlight = sbModule.getStormlight();
+						final long heldStormlight = sbModule.getStormlight();
 						if (heldStormlight > 0)
 						{
-							final int maxPlayerStormlight = SurgebindingConfigs.SERVER.PLAYER_MAX_STORMLIGHT.get();
+							final long maxPlayerStormlight = sbModule.maxStormlight();
 							renderStormlightBar(guiGraphics, heldStormlight, maxPlayerStormlight);
 						}
 					}
@@ -67,7 +66,7 @@ public class HUDHandler
 		RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 	}
 
-	private static void renderStormlightBar(GuiGraphics gui, int heldStormlight, int maxPlayerStormlight)
+	private static void renderStormlightBar(GuiGraphics gui, long heldStormlight, long maxPlayerStormlight)
 	{
 		Minecraft mc = Minecraft.getInstance();
 		int barWidth = 182;

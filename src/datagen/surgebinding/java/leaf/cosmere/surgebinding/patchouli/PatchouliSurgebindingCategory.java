@@ -5,6 +5,7 @@
 package leaf.cosmere.surgebinding.patchouli;
 
 import leaf.cosmere.patchouli.data.BookStuff;
+import leaf.cosmere.surgebinding.SurgebindingAdvancementGen;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,18 @@ public class PatchouliSurgebindingCategory
 		pages.add(new BookStuff.EntityPage("Look how cute they are!", "Chull", "surgebinding:chull"));
 		chullEntry.pages = pages.toArray(BookStuff.Page[]::new);
 		entries.add(chullEntry);
+		pages.clear();
+
+		//locked until you find a gate
+		BookStuff.Entry oathgates = new BookStuff.Entry("oathgates", surgebindingCategory, "surgebinding:oathgate_keyhole");
+		oathgates.advancement = SurgebindingAdvancementGen.FIND_OATHGATE.toString();
+		pages.add(new BookStuff.TextPage("Ten Oathgates link the old cities of Roshar to the tower of Urithiru. Each stands on a raised platform with a control room at its heart, and a keyhole in the control room wall.", "Oathgates"));
+		pages.add(new BookStuff.TextPage("Hold a living Shardblade or an Honorblade by the keyhole and use it on the keyhole. The fabrial does not listen to the dead."));
+		pages.add(new BookStuff.TextPage("Ten gemstone lamps hang on the control room wall. The gate will not turn until all ten are lit. Look at a lamp and infuse it with your Stormlight. A trip empties the lamps and carries one traveller. Each traveller past the first pays three marks of their own. Those who have sworn more Ideals are also more efficient in their use of investiture."));
+		pages.add(new BookStuff.TextPage("Most oathgates are locked on both sides. When a gate is activated, entities at the destination will swap gate locations with those at the origin gate."));
+		pages.add(new BookStuff.TextPage("When instead crossing into shadesmar, only those in the control room will make the trip."));
+		oathgates.pages = pages.toArray(BookStuff.Page[]::new);
+		entries.add(oathgates);
 		pages.clear();
 
 		BookStuff.Entry adhesionSurge = new BookStuff.Entry("adhesion_surge", surgebindingCategory, "surgebinding:sapphire");

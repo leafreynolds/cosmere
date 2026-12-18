@@ -1,7 +1,6 @@
 
 /*
- * File updated ~ 8 - 10 - 2024 ~ Leaf
- * File updated ~ 12 - 7 - 2025 ~ Soar
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.allomancy;
@@ -34,9 +33,10 @@ public class AllomancyDataGenerator
 		generator.addProvider(true, new AllomancyRecipeGen(packOutput, event.getLookupProvider()));
 		generator.addProvider(true, new AllomancyPatchouliGen(packOutput));
 		generator.addProvider(true, new AllomancyTagProvider(packOutput, event.getLookupProvider(), existingFileHelper));
-		generator.addProvider(event.includeServer(), new AllomancyCuriosProvider(packOutput,existingFileHelper,lookupProvider));
+		generator.addProvider(event.includeServer(), new AllomancyCuriosProvider(packOutput, existingFileHelper, lookupProvider));
 
 		generator.addProvider(true, new AllomancyDatapackRegistryProvider(packOutput, event.getLookupProvider()));
+		generator.addProvider(true, new AllomancyDataMapGen(packOutput, lookupProvider));
 	}
 
 }

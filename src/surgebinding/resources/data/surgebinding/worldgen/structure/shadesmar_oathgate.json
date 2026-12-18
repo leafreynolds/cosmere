@@ -1,0 +1,8 @@
+{
+  "type": "surgebinding:oathgate",
+  "kind": "shadesmar_city",
+  "biomes": ["surgebinding:shadesmar_bead_sea", "surgebinding:shadesmar_obsidian_plains"],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

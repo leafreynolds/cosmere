@@ -4,34 +4,34 @@
 
 package leaf.cosmere.allomancy.common.capabilities.world;
 
-import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.systems.RenderSystem;
-import leaf.cosmere.allomancy.common.manifestation.AllomancyManifestation;
+import leaf.cosmere.allomancy.common.Allomancy;
+import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
+import leaf.cosmere.allomancy.common.mists.MistOverride;
+import leaf.cosmere.allomancy.common.mists.MistSchedule;
+import leaf.cosmere.allomancy.common.network.packets.MistStateMessage;
 import leaf.cosmere.allomancy.common.registries.AllomancyAttachments;
-import leaf.cosmere.allomancy.common.registries.AllomancyManifestations;
-import leaf.cosmere.api.Metals;
-import leaf.cosmere.api.math.Easing;
-import leaf.cosmere.api.spiritweb.ISpiritweb;
-import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.fog.FogManager;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.attributes.RangedAttribute;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class ScadrialCapability implements IScadrial
 {
-	Level level;
+	private static final String OVERRIDE_KEY = "mistOverride";
 
-	CompoundTag nbt = null;
+	final Level level;
+
+	private MistOverride override = MistOverride.NONE;
+
+	//seed from world seed or sync
+	private long mistSeed;
+	private boolean hasSeed;
+	private MistSchedule schedule;
+	private double scheduleShare;
 
 	public ScadrialCapability(Level level)
 	{
@@ -57,205 +57,92 @@ public class ScadrialCapability implements IScadrial
 	@Override
 	public CompoundTag serializeNBT(HolderLookup.Provider provider)
 	{
-		if (nbt == null)
-		{
-			nbt = new CompoundTag();
-		}
-
+		//seed is not saved
+		CompoundTag nbt = new CompoundTag();
+		nbt.putByte(OVERRIDE_KEY, (byte) override.ordinal());
 		return nbt;
 	}
 
 	@Override
 	public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)
 	{
-		this.nbt = nbt;
+		override = overrideFrom(nbt.getByte(OVERRIDE_KEY));
 	}
 
-	private boolean isMistNight()
+	@Nullable
+	@Override
+	public MistSchedule schedule()
 	{
-		int day = (int) (level.getDayTime() / 24000L % 2147483647L);
-
-		//todo - decide how we want to pick misty nights. Right now is prime numbers.
-		if (day < 2)
+		if (level instanceof ServerLevel serverLevel && !hasSeed)
 		{
-			return false;
+			mistSeed = MistSchedule.seedFrom(serverLevel.getSeed());
+			hasSeed = true;
 		}
-		if (day % 2 == 0)
+		if (!hasSeed)
 		{
-			return day == 2;
-		}
-		for (int i = 3; i * i <= day; i += 2)
-		{
-			if (day % i == 0)
-			{
-				return false;
-			}
+			return null;
 		}
 
-		return true;
+		//rebuild when the share changes
+		double share = AllomancyConfigs.SERVER.MISTY_SHARE.get();
+		if (schedule == null || share != scheduleShare)
+		{
+			schedule = new MistSchedule(mistSeed, share);
+			scheduleShare = share;
+		}
+		return schedule;
 	}
 
 	@Override
-	public float getMistNearDistance()
+	public MistOverride override()
 	{
-
-		final long timeOfDay = level.getDayTime() % 24000L;
-
-		final float easeTime = 3500;
-		final float fogInStartTime = 11500;
-		final float fogInEndTime = fogInStartTime + easeTime;
-		final float fogOutStartTime = 20499;
-		final float fogOutEndTime = fogOutStartTime + easeTime;
-
-		if (timeOfDay <= fogInStartTime || timeOfDay >= fogOutEndTime)
-		{
-			return 0.9f;//basically put the fog as far away as possible
-		}
-
-		float i;
-
-		//if time is more than start time, and less than end time
-		if (timeOfDay < fogInEndTime)
-		{
-			final float percentageThroughFogTransition = (timeOfDay - fogInStartTime) / easeTime;
-			i = Easing.easeOutQuad(percentageThroughFogTransition);
-		}
-		//if time is after fog in, and before fog out
-		//basically the default state for The Mists surrounding the player
-		else if (timeOfDay < fogOutStartTime)
-		{
-			//max strength?
-			//todo config? do we even want people to have control over it?
-			//this means it should be as close as it can possibly be.
-			return 0f;
-		}
-		else // start decreasing mists level
-		{
-			final float percentageThroughFogTransition = (timeOfDay - fogOutStartTime) / easeTime;
-			//invert the value so that the mists ease away
-			i = 1 - Easing.easeInQuad(percentageThroughFogTransition);
-		}
-
-
-		//1 means it's pushed back as far as possible
-		//0.1 means it's as close as it can be
-		return (float) Mth.lerp(i, 0.9f, 0.0f);
+		return override;
 	}
 
 	@Override
-	public float getMistFarDistance()
+	public void setOverride(MistOverride override)
 	{
+		this.override = override;
 
-		final long timeOfDay = level.getDayTime() % 24000L;
-
-		final float easeTime = 3500;
-		final float fogInStartTime = 12500;
-		final float fogInEndTime = fogInStartTime + easeTime;
-		final float fogOutStartTime = 19500;
-
-		if (timeOfDay <= fogInStartTime)
+		if (level instanceof ServerLevel serverLevel)
 		{
-			return 1;//basically put the fog as far away as possible
+			Allomancy.packetHandler().sendToAllInWorld(stateMessage(), serverLevel);
 		}
-
-		float i;
-
-		//if time is more than start time, and less than end time
-		if (timeOfDay < fogInEndTime)
-		{
-			final float percentageThroughFogTransition = (timeOfDay - fogInStartTime) / easeTime;
-			i = Easing.easeOutQuad(percentageThroughFogTransition);
-		}
-		//if time is after fog in, and before fog out
-		//basically the default state for The Mists surrounding the player
-		else if (timeOfDay < fogOutStartTime)
-		{
-			//max strength?
-			//todo config? do we even want people to have control over it?
-			//this means it should be as close as it can possibly be.
-			return 0.1f;
-		}
-		else // start decreasing mists level
-		{
-			final float percentageThroughFogTransition = (timeOfDay - fogOutStartTime) / easeTime;
-			//invert the value so that the mists ease away
-			i = 1 - Easing.easeInQuad(percentageThroughFogTransition);
-		}
-
-
-		//1 means it's pushed back as far as possible
-		//0.1 means it's as close as it can be
-		return (float) Mth.lerp(i, 1f, 0.1f);
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void tickFog(ViewportEvent.RenderFog event, Player player)
+	public float strengthNow()
 	{
-		//once again, special thank you to the fog looks good now team - it helped a lot without requiring another dependency
-		//https://github.com/birsy/Fog-Looks-Good-Now/blob/main/src/main/java/birsy/foglooksgoodnow/client/ClientEvents.java
-		FogManager densityManager = FogManager.getDensityManager();
-
-		//this checks time of day, don't bring the mists in until it's night
-		//near plane moves first
-		final float mistNearDistance = this.getMistNearDistance();
-		//far plane moves after that
-		final float mistFarDistance = this.getMistFarDistance();
-		float startFogDistance = 0.9f;
-		float endFogDistance = 1f;
-
-		if (isMistNight())
+		if (!AllomancyConfigs.SERVER.MISTS_ENABLED.get())
 		{
-			//if it's nighttime, we want to make the mists more dense
-			//except when they are burning tin, in which case we want to make them less dense right out to render distance
-			//check burning tin, if it even exists
-			float tinAlloVal = 0;
-			{
-				final Optional<ISpiritweb> iSpiritwebLazyOptional = SpiritwebCapability.get(player);
-
-				if (iSpiritwebLazyOptional.isPresent())
-				{
-					var spiritweb = iSpiritwebLazyOptional.get();
-					final AllomancyManifestation tinAllomancy = AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.TIN).get();
-					//if tin allomancy exists in this mod pack and it's currently active
-					if (spiritweb instanceof SpiritwebCapability data && tinAllomancy != null && tinAllomancy.isMetalBurning(data))
-					{
-						//burning or flaring strength
-						double currentBurnStrength = tinAllomancy.getStrength(data, false) * data.getMode(tinAllomancy);
-						final RangedAttribute attribute = (RangedAttribute) tinAllomancy.getAttribute();
-						double maxTinFlareStrengthPossible = attribute.getMaxValue() * 2;
-
-						//tin takes actual strength into account, as compared to total possible strength including flaring.
-						//todo - move the min/max night vision to config, ideally server side that gets synced to client
-						tinAlloVal = (float) Mth.lerp(currentBurnStrength / maxTinFlareStrengthPossible, 0.0f, 0.95f);
-					}
-				}
-			}
-
-			//a low mist distance means it is closer, so we add tin allo value to it to push it further away.
-			startFogDistance = Mth.clamp(mistNearDistance + tinAlloVal, 0.0f, 1.0f);
-			endFogDistance = Mth.clamp(mistFarDistance + tinAlloVal, 0.0f, 1.0f);
+			return 0F;
 		}
+		MistSchedule current = schedule();
+		return current == null ? 0F : current.strengthAt(level.getDayTime(), override);
+	}
 
-		//that said, we are probably never going to otherwise want it to be less than 0.1 at night.
-		densityManager.fogStart.setDefaultValue(startFogDistance);
-		densityManager.fogEnd.setDefaultValue(endFogDistance);
+	//server side, join sync
+	public MistStateMessage stateMessage()
+	{
+		schedule();
+		return new MistStateMessage(mistSeed, (byte) override.ordinal());
+	}
 
-		float renderDistance = event.getRenderer().getRenderDistance();
+	//client side, from MistStateMessage
+	public void applyState(long seed, MistOverride override)
+	{
+		if (!hasSeed || seed != mistSeed)
+		{
+			mistSeed = seed;
+			hasSeed = true;
+			schedule = null;
+		}
+		this.override = override;
+	}
 
-		// render distance matters a bit here, obviously beefier computers will have a more pronounced effect.
-		// hopefully not too bad on low render distance, but there may not be much we can do about it.
-		final float pShaderFogStart = renderDistance * densityManager.fogStart.get((float) event.getPartialTick());
-		final float pShaderFogEnd = renderDistance * densityManager.fogEnd.get((float) event.getPartialTick());
-
-		//but end fog is what actually matters
-		//if fog is at 1, it's as far away as it can be
-		//if fog is at 0, they're basically blind,
-		// which todo - maybe we can transition to using that instead of blindness, just means moving this to cosmere instead of allomancy
-		RenderSystem.setShaderFogStart(pShaderFogStart);
-		RenderSystem.setShaderFogEnd(pShaderFogEnd);
-
-		//should probably test cylinder at some point.
-		RenderSystem.setShaderFogShape(FogShape.SPHERE);
+	public static MistOverride overrideFrom(byte id)
+	{
+		MistOverride[] all = MistOverride.values();
+		return id >= 0 && id < all.length ? all[id] : MistOverride.NONE;
 	}
 }

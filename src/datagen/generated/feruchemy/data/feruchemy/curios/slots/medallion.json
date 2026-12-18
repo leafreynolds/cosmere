@@ -1,0 +1,6 @@
+{
+  "drop_rule": "ALWAYS_KEEP",
+  "icon": "curios:slot/empty_necklace_slot",
+  "order": 61,
+  "size": 1
+}

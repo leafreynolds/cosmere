@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "wet=0": {
+      "model": "surgebinding:block/snarlbrush"
+    },
+    "wet=1": {
+      "model": "surgebinding:block/snarlbrush_damp"
+    },
+    "wet=2": {
+      "model": "surgebinding:block/snarlbrush_wet"
+    }
+  }
+}

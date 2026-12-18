@@ -4,6 +4,9 @@
 
 package leaf.cosmere.sandmastery.common.items.sandpouch;
 
+import leaf.cosmere.common.investiture.InvestitureClock;
+import leaf.cosmere.common.registry.CosmereDataComponents;
+import leaf.cosmere.sandmastery.common.investiture.SandPouchInvestitureStore;
 import leaf.cosmere.sandmastery.common.items.SandPouchItem;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryDataComponents;
@@ -66,9 +69,10 @@ public class SandpouchItemHandler implements IItemHandlerModifiable
 			setChargedLayers(layers);
 	}
 
+	//leak aware, the same count the ribbons draw from
 	public int getChargedLayers()
 	{
-		return pouch.get().getOrDefault(SandmasteryDataComponents.CHARGED_SAND_LAYERS.get(), 0);
+		return new SandPouchInvestitureStore(pouch.get()).getChargedLayers();
 	}
 
 	private void setChargedLayers(int layers)
@@ -185,7 +189,11 @@ public class SandpouchItemHandler implements IItemHandlerModifiable
 		{
 			setTotalLayers(getTotalLayers() + layerValue(stack) * stack.getCount());
 			if (isSandCharged(stack))
+			{
 				setChargedLayers(getChargedLayers() + layerValue(stack) * stack.getCount());
+				//fresh charge restarts the leak, as charging through the investiture store does
+				pouch.get().set(CosmereDataComponents.INVESTITURE_SETTLED_AT.get(), InvestitureClock.now());
+			}
 		}
 
 		//the pouch swallows sand whole

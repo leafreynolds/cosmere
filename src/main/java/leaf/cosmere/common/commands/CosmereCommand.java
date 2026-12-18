@@ -25,12 +25,14 @@ public class CosmereCommand
 		dispatcher.register(Commands.literal(Cosmere.MODID)
 				.then(EyeCommand.register(dispatcher))
 				.then(ManifestationCommand.register(dispatcher))
-				.then(CosmereEffectCommand.register(dispatcher))
 				.then(ChooseMetalbornPowersCommand.register(dispatcher))
-				.then(StructureCommand.register(dispatcher))
 		);
-		dispatcher.register(debug(Commands.literal(Cosmere.MODID)
-				.then(SummonCommand.register(dispatcher))));
+		//testing tools shared by every module, op only
+		dispatcher.register(debug(Commands.literal("shared")
+				.then(SummonCommand.register(dispatcher))
+				.then(StructureCommand.register(dispatcher))
+				.then(CosmereEffectCommand.register(dispatcher))
+				.then(RealmCommand.register())));
 	}
 
 	public static LiteralArgumentBuilder<CommandSourceStack> debug(ArgumentBuilder<CommandSourceStack, ?> module)

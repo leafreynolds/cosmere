@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "top=false": {
+      "model": "surgebinding:block/pilevine"
+    },
+    "fruit=true,top=true": [
+      {
+        "model": "surgebinding:block/pilevine_top"
+      },
+      {
+        "model": "surgebinding:block/pilevine_top",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/pilevine_top",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/pilevine_top",
+        "y": 270
+      }
+    ],
+    "fruit=false,top=true": {
+      "model": "surgebinding:block/pilevine_top_bare"
+    }
+  }
+}

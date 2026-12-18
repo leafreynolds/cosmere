@@ -5,21 +5,19 @@
 package leaf.cosmere.sandmastery.common.items;
 
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.items.ChargeableItemBase;
+import leaf.cosmere.common.items.BaseItem;
 import leaf.cosmere.common.properties.PropTypes;
 import leaf.cosmere.sandmastery.common.diem.trial.DiemTrials;
 import leaf.cosmere.sandmastery.common.entities.SandProjectile;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
+import leaf.cosmere.sandmastery.common.investiture.SandPouchInvestitureStore;
 import leaf.cosmere.sandmastery.common.items.sandpouch.SandPouchContainerMenu;
 import leaf.cosmere.sandmastery.common.items.sandpouch.SandpouchItemHandler;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
-import leaf.cosmere.sandmastery.common.registries.SandmasteryDataComponents;
 import leaf.cosmere.sandmastery.common.utils.MiscHelper;
-import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
@@ -35,7 +33,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Predicate;
 
-public class SandPouchItem extends ChargeableItemBase
+//its sand layers are its storage, and main sees it through SandPouchInvestitureStore
+public class SandPouchItem extends BaseItem
 {
 	public SandPouchItem()
 	{
@@ -53,52 +52,35 @@ public class SandPouchItem extends ChargeableItemBase
 	@Override
 	public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected)
 	{
-		if (pLevel.isClientSide() || !MiscHelper.checkIfNearbyInvestiture((ServerLevel) pLevel, pEntity.blockPosition(), false))
-		{
-			return;
-		}
-
-		int charged = pStack.getOrDefault(SandmasteryDataComponents.CHARGED_SAND_LAYERS, 0);
-		if (charged < totalLayers(pStack))
-		{
-			pStack.set(SandmasteryDataComponents.CHARGED_SAND_LAYERS, charged + 1);
-		}
-	}
-
-	private static final int CHARGE_PER_LAYER = SandmasteryConstants.CHARGE_PER_SAND_LAYER;
-
-	private static int totalLayers(ItemStack itemStack)
-	{
-		return itemStack.getOrDefault(SandmasteryDataComponents.SAND_LAYERS, 0);
+		//active investiture nearby charges one layer per tick
+		MiscHelper.chargeFromNearbyInvestiture(new SandPouchInvestitureStore(pStack), pLevel, pEntity, SandCharge.UNITS_PER_LAYER);
 	}
 
 	@Override
-	public int getCharge(ItemStack itemStack)
+	public int getEntityLifespan(ItemStack itemStack, Level world)
 	{
-		return Math.min(itemStack.getOrDefault(SandmasteryDataComponents.CHARGED_SAND_LAYERS, 0), totalLayers(itemStack)) * CHARGE_PER_LAYER;
-	}
-
-	@Override 
-	public void setCharge(ItemStack itemStack, int chargeLevel)
-	{
-		int layers = Mth.clamp(chargeLevel / CHARGE_PER_LAYER, 0, totalLayers(itemStack));
-		itemStack.set(SandmasteryDataComponents.CHARGED_SAND_LAYERS, layers);
+		return Integer.MAX_VALUE;
 	}
 
 	@Override
-	public int getMaxCharge(ItemStack itemStack)
+	public boolean isBarVisible(@NotNull ItemStack stack)
 	{
-		return totalLayers(itemStack) * CHARGE_PER_LAYER;
+		return new SandPouchInvestitureStore(stack).getChargedLayers() > 0;
 	}
 
-	/*@Override
-	public void fillItemCategory(@Nonnull CreativeModeTab tab, @Nonnull NonNullList<ItemStack> stacks)
+	@Override
+	public int getBarWidth(@NotNull ItemStack stack)
 	{
-		if (allowedIn(tab))
-		{
-			stacks.add(new ItemStack(this));
-		}
-	}*/
+		SandPouchInvestitureStore store = new SandPouchInvestitureStore(stack);
+		return getBarWidth(store.getChargedLayers(), store.getTotalLayers());
+	}
+
+	@Override
+	public int getBarColor(@NotNull ItemStack stack)
+	{
+		SandPouchInvestitureStore store = new SandPouchInvestitureStore(stack);
+		return getBarColour(store.getChargedLayers(), store.getTotalLayers());
+	}
 
 	@Override
 	public boolean isFoil(@NotNull ItemStack stack)

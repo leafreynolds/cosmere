@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "c:ingots/pewter"
+    },
+    "R": {
+      "item": "surgebinding:ruby"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PRP",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "surgebinding:heatrial"
+  }
+}

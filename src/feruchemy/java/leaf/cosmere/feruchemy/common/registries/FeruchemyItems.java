@@ -15,8 +15,6 @@ import net.minecraft.world.item.Item;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class FeruchemyItems
 {
@@ -28,8 +26,8 @@ public class FeruchemyItems
 	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_RINGS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasFeruchemicalEffect)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.RING + RegNameStubs.METALMIND,
 									() -> {
@@ -47,8 +45,8 @@ public class FeruchemyItems
 	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_BRACELETS =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasFeruchemicalEffect)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.BRACELET + RegNameStubs.METALMIND,
 									() -> {
@@ -66,8 +64,8 @@ public class FeruchemyItems
 	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_NECKLACES =
 			Arrays.stream(EnumUtils.METAL_TYPES)
 					.filter(Metals.MetalType::hasFeruchemicalEffect)
-					.collect(Collectors.toMap(
-							Function.identity(),
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
 							type -> ITEMS.register(
 									type.getName() + RegNameStubs.NECKLACE + RegNameStubs.METALMIND,
 									() -> {
@@ -81,5 +79,17 @@ public class FeruchemyItems
 										}
 									})
 							));
+
+	public static final Map<Metals.MetalType, ItemRegistryObject<Item>> METAL_MEDALLIONS =
+			Arrays.stream(EnumUtils.METAL_TYPES)
+					.filter(Metals.MetalType::hasFeruchemicalEffect)
+					.collect(EnumUtils.toEnumMap(
+							Metals.MetalType.class,
+							type -> ITEMS.register(
+									type.getName() + RegNameStubs.MEDALLION + RegNameStubs.METALMIND,
+									() -> type == Metals.MetalType.NICROSIL
+									      ? new NicrosilMedallionMetalmindItem(type)
+									      : new MedallionMetalmindItem(type))
+					));
 
 }

@@ -7,10 +7,8 @@ package leaf.cosmere.tools;
 import leaf.cosmere.api.CosmereTags;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.api.providers.IBlockProvider;
 import leaf.cosmere.tag.BaseTagProvider;
 import leaf.cosmere.tools.common.CosmereTools;
-import leaf.cosmere.tools.common.registries.ToolsBlocks;
 import leaf.cosmere.tools.common.registries.ToolsItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -70,13 +68,6 @@ public class ToolsTagProvider extends BaseTagProvider
 			}
 		}
 	}
-
-	@Override
-	protected List<IBlockProvider> getAllBlocks()
-	{
-		return ToolsBlocks.BLOCKS.getAllBlocks();
-	}
-
 
 	@Override
 	protected void registerTags(HolderLookup.Provider registries)

@@ -50,7 +50,6 @@
   "hemalurgy.configuration.lerasatiumMaxSpikeStrength": "Lerasatium Max Spike Strength",
   "hemalurgy.configuration.linchpinSpikeSpiritwebBonus": "Linchpin Spike Spiritweb Bonus",
   "hemalurgy.configuration.powerMaxSpikeStrength": "Power Max Spike Strength",
-  "hemalurgy.configuration.spikeMaxTotalStrength": "Spike Max Total Strength",
   "item.hemalurgy.aluminum_spike": "Aluminum Spike",
   "item.hemalurgy.aluminum_spike.tooltip": "Removes all powers.",
   "item.hemalurgy.atium_spike": "Atium Spike",

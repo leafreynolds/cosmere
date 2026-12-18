@@ -1,5 +1,5 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.surgebinding.common.items;
@@ -10,15 +10,18 @@ import leaf.cosmere.api.Constants;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.helpers.EffectsHelper;
+import leaf.cosmere.api.helpers.StackNBTHelper;
+import leaf.cosmere.api.investiture.InvestitureKey;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.api.text.TextHelper;
-import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.items.ChargeableItemBase;
+import leaf.cosmere.common.items.InvestitureItemBase;
 import leaf.cosmere.surgebinding.common.Surgebinding;
 import leaf.cosmere.surgebinding.common.capabilities.DynamicShardplateData;
 import leaf.cosmere.surgebinding.common.capabilities.RadiantShardData;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.investiture.Stormlight;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingDataComponents;
 import leaf.cosmere.surgebinding.common.utils.ParticleHelper;
 import net.minecraft.ChatFormatting;
@@ -46,7 +49,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-public class ShardplateCurioItem extends ChargeableItemBase implements ICurioItem, IRadiantShardItem
+public class ShardplateCurioItem extends InvestitureItemBase implements ICurioItem, IRadiantShardItem
 {
 
 
@@ -55,22 +58,44 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 		super(properties);
 	}
 
+	public static final int CAPACITY_BEU = 2500;
+
 	@Override
-	public int getMaxCharge(ItemStack itemStack)
+	public long getInvestitureCapacity(ItemStack stack)
 	{
-		return 84000;
+		return InvestitureUnits.fromBeu(CAPACITY_BEU);
 	}
 
-	public int chargeWithRadiant(ISpiritweb spiritweb, ItemStack itemStack, int amount)
+	@Override
+	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
 	{
-		ShardplateCurioItem item = (ShardplateCurioItem) itemStack.getItem();
-		int charge = Math.min(amount, item.getMaxCharge(itemStack) - item.getCharge(itemStack));
-		if (SurgebindingSpiritwebSubmodule.getSubmodule(spiritweb).getStormlight() >= charge)
+		return Stormlight.isRosharan(key);
+	}
+
+	@Override
+	protected InvestitureKey getFilledKey(ItemStack stack)
+	{
+		return Stormlight.KEY;
+	}
+
+	public static boolean canRechargeFrom(ItemStack stack, LivingEntity entity)
+	{
+		UUID owner = StackNBTHelper.getUuid(stack, Constants.NBT.ATTUNED_PLAYER);
+		if (owner == null)
 		{
-			item.adjustCharge(itemStack, charge);
-			return charge;
+			StackNBTHelper.setUuid(stack, Constants.NBT.ATTUNED_PLAYER, entity.getUUID());
+			StackNBTHelper.setString(stack, Constants.NBT.ATTUNED_PLAYER_NAME, entity.getDisplayName().getString());
+			return true;
 		}
-		return 0;
+		return owner.equals(entity.getUUID());
+	}
+
+	public long chargeWithRadiant(ISpiritweb spiritweb, ItemStack itemStack, long amount)
+	{
+		SurgebindingSpiritwebSubmodule submodule = SurgebindingSpiritwebSubmodule.getSubmodule(spiritweb);
+		long moved = Stormlight.insert(itemStack, Math.min(amount, submodule.getStormlight()), false);
+		submodule.adjustStormlight(-moved, true);
+		return moved;
 	}
 
 	@Override
@@ -107,7 +132,7 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 
 	public boolean isFullCharged(ItemStack itemStack)
 	{
-		return getMaxCharge(itemStack) == getCharge(itemStack);
+		return getStored(itemStack) >= getCapacity(itemStack);
 	}
 
 	public boolean isFoil(@NotNull ItemStack stack)
@@ -120,29 +145,18 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 	public void curioTick(SlotContext slotContext, ItemStack stack)
 	{
 		LivingEntity entity = slotContext.entity();
-		SpiritwebCapability cap;
 		final ShardplateCurioItem shardplateCurioItem = (ShardplateCurioItem) stack.getItem();
 
-		if (SpiritwebCapability.get(entity).isPresent())
-		{
-			cap = (SpiritwebCapability) SpiritwebCapability.get(entity).get();
-			SurgebindingSpiritwebSubmodule ssm = SurgebindingSpiritwebSubmodule.getSubmodule(cap);
-			if (ssm.getStormlight() > 0 && !shardplateCurioItem.isFullCharged(stack))
-			{
-				int charge = chargeWithRadiant(cap, stack, Math.min(ssm.getStormlight(), 30));
-				ssm.adjustStormlight(-charge, true);
-			}
-		}
 		if (!entity.level().isClientSide)
 		{
 			//appearance is rolled server side
 			seedShardData(stack);
 
-			if (shardplateCurioItem.getCharge(stack) != 0)
+			if (shardplateCurioItem.getStored(stack) != 0)
 			{
 				entity.addEffect(EffectsHelper.getNewEffect(MobEffects.JUMP, 1));
 			}
-			if (shardplateCurioItem.getCharge(stack) <= shardplateCurioItem.getMaxCharge(stack) / 4)
+			if (shardplateCurioItem.getStored(stack) <= shardplateCurioItem.getCapacity(stack) / 4)
 			{
 				ParticleHelper.spawnLeakEffect((ServerLevel) entity.level(), 2, entity);
 			}
@@ -216,7 +230,7 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 		ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
 
 		builder.putAll(ICurioItem.super.getAttributeModifiers(slotContext, id, stack));
-		if (getCharge(stack) > 0)
+		if (getStored(stack) > 0)
 		{
 			builder.put(Attributes.ARMOR, new AttributeModifier(modifierId(id, "armor"), 22, AttributeModifier.Operation.ADD_VALUE));
 			builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(modifierId(id, "armor_toughness"), 0.4f, AttributeModifier.Operation.ADD_VALUE));
@@ -243,13 +257,13 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 	@Override
 	public void appendHoverText(ItemStack pStack, TooltipContext pContext, List<net.minecraft.network.chat.Component> pTooltipComponents, TooltipFlag pIsAdvanced)
 	{
-		String attunedPlayerName = getAttunedPlayerName(pStack);
-		UUID attunedPlayer = getAttunedPlayer(pStack);
-		if (attunedPlayer != null)
+		pTooltipComponents.add(TextHelper.createText(String.format("%s/%s BEU", InvestitureUnits.format(getStored(pStack)), InvestitureUnits.format(getCapacity(pStack)))).withStyle(ChatFormatting.GRAY));
+
+		final String ownerName = StackNBTHelper.getString(pStack, Constants.NBT.ATTUNED_PLAYER_NAME, "");
+		if (!ownerName.isEmpty())
 		{
-			pTooltipComponents.add(TextHelper.createText(attunedPlayerName));
+			pTooltipComponents.add(TextHelper.createText(ownerName));
 		}
-		pTooltipComponents.add(TextHelper.createText(String.format("%s/%s", getCharge(pStack), getMaxCharge(pStack))).withStyle(ChatFormatting.GRAY));
 
 		final DynamicShardplateData data = getShardData(pStack);
 
@@ -284,6 +298,11 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 	}
 
 
+	private void fill(ItemStack stack)
+	{
+		getStore(stack).insert(getFilledKey(stack), getInvestitureCapacity(stack), false);
+	}
+
 	@Override
 	public void addFilled(CreativeModeTab.Output output)
 	{
@@ -296,14 +315,14 @@ public class ShardplateCurioItem extends ChargeableItemBase implements ICurioIte
 			//dead
 			output.accept(buildData(new ItemStack(this), order, false));
 			ItemStack fullPower = new ItemStack(this);
-			setCharge(fullPower, getMaxCharge(fullPower));
+			fill(fullPower);
 			buildData(fullPower, order, false);
 			output.accept(fullPower);
 
 			//living
 			output.accept(buildData(new ItemStack(this), order, true));
 			ItemStack fullPowerLiving = new ItemStack(this);
-			setCharge(fullPowerLiving, getMaxCharge(fullPower));
+			fill(fullPowerLiving);
 			buildData(fullPowerLiving, order, true);
 			output.accept(fullPowerLiving);
 		}

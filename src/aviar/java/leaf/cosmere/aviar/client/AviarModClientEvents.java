@@ -28,8 +28,8 @@ public class AviarModClientEvents
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		//register the parrot as a normal rendering mob entity
-		EntityRenderers.register(AviarEntityTypes.AVIAR_ENTITY.get(), ParrotRenderer::new);
+		//register the parrot as a normal rendering mob entity, queued since client setup runs mods in parallel
+		event.enqueueWork(() -> EntityRenderers.register(AviarEntityTypes.AVIAR_ENTITY.get(), ParrotRenderer::new));
 		CosmereAPI.logger.info("Cosmere Aviar mod client setup complete!");
 	}
 

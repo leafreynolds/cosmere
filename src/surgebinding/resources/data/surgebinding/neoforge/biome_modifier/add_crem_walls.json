@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "surgebinding:shattered_plains",
+    "surgebinding:shattered_chasms"
+  ],
+  "features": "surgebinding:crem_walls",
+  "step": "raw_generation"
+}

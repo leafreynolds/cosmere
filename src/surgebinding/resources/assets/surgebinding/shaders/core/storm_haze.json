@@ -1,0 +1,26 @@
+{
+    "vertex": "surgebinding:storm_haze",
+    "fragment": "surgebinding:storm_haze",
+    "samplers": [
+        { "name": "DepthSampler" },
+        { "name": "HeightSampler" }
+    ],
+    "uniforms": [
+        { "name": "InvViewProj", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "CameraPos", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "HazeColor", "type": "float", "count": 3, "values": [ 0.3, 0.33, 0.38 ] },
+        { "name": "FogColor", "type": "float", "count": 3, "values": [ 0.7, 0.75, 0.8 ] },
+        { "name": "Density", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Flash", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "MapOrigin", "type": "float", "count": 2, "values": [ 0.0, 0.0 ] },
+        { "name": "MapSize", "type": "float", "count": 1, "values": [ 128.0 ] },
+        { "name": "FrontX", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TailX", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Detail", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "TopY", "type": "float", "count": 1, "values": [ 400.0 ] },
+        { "name": "SkyDist", "type": "float", "count": 1, "values": [ 4096.0 ] },
+        { "name": "FogStart", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "FogEnd", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

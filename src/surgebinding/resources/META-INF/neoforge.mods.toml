@@ -21,6 +21,7 @@ AlaharranHonor - For Rosharan plant blocks and textures.
 '''
 logoFile = "logo.png"
 description = '''Surgebinding module for Cosmere.'''
+enumExtensions = "META-INF/enumextensions.json"
 
 [[dependencies.surgebinding]]
 modId = "cosmere"

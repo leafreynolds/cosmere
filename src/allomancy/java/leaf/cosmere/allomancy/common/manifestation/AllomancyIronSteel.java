@@ -4,6 +4,7 @@
 
 package leaf.cosmere.allomancy.common.manifestation;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
 import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
@@ -342,7 +343,8 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		Vec3 normalize = direction.normalize();
 
 		double shortenFactor = isPush ? 0.2 : 0.4;
-		Vec3 add = entity.getDeltaMovement().add(normalize.multiply(shortenFactor, shortenFactor, shortenFactor));
+		//the push is along a world-space line to the anchor, but velocity is stored relative to the entity's gravity, so work in world velocity
+		Vec3 add = GravityChangerAPI.getWorldVelocity(entity).add(normalize.multiply(shortenFactor, shortenFactor, shortenFactor));
 
 		// cannot have flat multiplier; can get ridiculous
 		double adjustedWeight = 1d + Math.min(AllomancyConfigs.SERVER.MAX_PUSH_PULL_WEIGHT.get(), (weight - 1) * AllomancyConfigs.SERVER.PUSH_PULL_WEIGHT.get());
@@ -350,7 +352,7 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		//get flung off rides
 		entity.stopRiding();
 		//don't let the motion go crazy large
-		entity.setDeltaMovement(VectorHelper.ClampMagnitude(add, 1).multiply(adjustedWeight, adjustedWeight, adjustedWeight));
+		GravityChangerAPI.setWorldVelocity(entity, VectorHelper.ClampMagnitude(add, 1).multiply(adjustedWeight, adjustedWeight, adjustedWeight));
 		//hurt marked true means it will tell clients that they are moving.
 		entity.hurtMarked = true;
 

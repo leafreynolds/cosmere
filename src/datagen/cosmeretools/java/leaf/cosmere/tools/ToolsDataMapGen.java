@@ -13,6 +13,7 @@ import leaf.cosmere.api.Metals;
 import leaf.cosmere.common.datamaps.CosmereDataMaps;
 import leaf.cosmere.common.datamaps.MetalmindProperties;
 import leaf.cosmere.common.datamaps.SpikeProperties;
+import leaf.cosmere.common.investiture.MetalStorage;
 import leaf.cosmere.tools.common.registries.ToolsItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -43,20 +44,19 @@ public class ToolsDataMapGen extends DataMapProvider
 
 			if (metalType.hasHemalurgicEffect())
 			{
-				final SpikeProperties spike = new SpikeProperties(metalType, SpikeProperties.DEFAULT_CHARGE_MODIFIER);
-				spikes.add(ToolsItems.METAL_SWORDS.get(metalType).get().builtInRegistryHolder(), spike, false);
-				spikes.add(ToolsItems.METAL_AXES.get(metalType).get().builtInRegistryHolder(), spike, false);
-				spikes.add(ToolsItems.METAL_PICKAXES.get(metalType).get().builtInRegistryHolder(), spike, false);
-				spikes.add(ToolsItems.METAL_SHOVEL.get(metalType).get().builtInRegistryHolder(), spike, false);
-				spikes.add(ToolsItems.METAL_HOE.get(metalType).get().builtInRegistryHolder(), spike, false);
+				spikes.add(ToolsItems.METAL_SWORDS.get(metalType).get().builtInRegistryHolder(), new SpikeProperties(metalType, 2 * MetalStorage.NUGGETS_PER_INGOT), false);
+				spikes.add(ToolsItems.METAL_AXES.get(metalType).get().builtInRegistryHolder(), new SpikeProperties(metalType, 3 * MetalStorage.NUGGETS_PER_INGOT), false);
+				spikes.add(ToolsItems.METAL_PICKAXES.get(metalType).get().builtInRegistryHolder(), new SpikeProperties(metalType, 3 * MetalStorage.NUGGETS_PER_INGOT), false);
+				spikes.add(ToolsItems.METAL_SHOVEL.get(metalType).get().builtInRegistryHolder(), new SpikeProperties(metalType, MetalStorage.NUGGETS_PER_INGOT), false);
+				spikes.add(ToolsItems.METAL_HOE.get(metalType).get().builtInRegistryHolder(), new SpikeProperties(metalType, 2 * MetalStorage.NUGGETS_PER_INGOT), false);
 			}
 
 			if (metalType.hasFeruchemicalEffect())
 			{
-				metalminds.add(ToolsItems.METAL_HELMETS.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 5f / 9f), false);
-				metalminds.add(ToolsItems.METAL_CHESTPLATES.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 8f / 9f), false);
-				metalminds.add(ToolsItems.METAL_LEGGINGS.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 7f / 9f), false);
-				metalminds.add(ToolsItems.METAL_BOOTS.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 4f / 9f), false);
+				metalminds.add(ToolsItems.METAL_HELMETS.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 5 * MetalStorage.NUGGETS_PER_INGOT), false);
+				metalminds.add(ToolsItems.METAL_CHESTPLATES.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 8 * MetalStorage.NUGGETS_PER_INGOT), false);
+				metalminds.add(ToolsItems.METAL_LEGGINGS.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 7 * MetalStorage.NUGGETS_PER_INGOT), false);
+				metalminds.add(ToolsItems.METAL_BOOTS.get(metalType).get().builtInRegistryHolder(), new MetalmindProperties(metalType, 4 * MetalStorage.NUGGETS_PER_INGOT), false);
 			}
 		}
 	}

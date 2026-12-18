@@ -242,12 +242,9 @@ public class IronSteelLinesThread implements Runnable
 							if (entityContainsMetal(entity)
 									&& !isEntityObscured(entity, player, level))
 							{
-								nextScan.foundEntities.add(
-										entity.position().add(
-												0,
-												entity.getBoundingBox().getYsize() / 2,
-												0));
-								closestMetalThingLookedAt.set(compareVectors(entity.position().add(0, entity.getBoundingBox().getYsize() / 2, 0), player, closestMetalThingLookedAt.get()));
+								final Vec3 centre = entity.getBoundingBox().getCenter();
+								nextScan.foundEntities.add(centre);
+								closestMetalThingLookedAt.set(compareVectors(centre, player, closestMetalThingLookedAt.get()));
 							}
 						}
 						catch (ConcurrentModificationException coModE)
@@ -319,7 +316,7 @@ public class IronSteelLinesThread implements Runnable
 		{
 			Vec3 currVec = player.getEyePosition();
 			currVec = currVec.add(-0.75D, 0D, 0D);
-			Vec3 endPos = entity.position();
+			Vec3 endPos = entity.getBoundingBox().getCenter();
 			endPos = endPos.add(-0.75D, 0D, 0D);
 
 			// linear interpolation to see if the entity is obscured by blocks

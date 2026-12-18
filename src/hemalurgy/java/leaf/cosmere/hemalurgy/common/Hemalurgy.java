@@ -4,6 +4,7 @@
 
 package leaf.cosmere.hemalurgy.common;
 
+import leaf.cosmere.hemalurgy.common.eventHandlers.HemalurgyModBusEventHandler;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.IModModule;
 import leaf.cosmere.api.ISpiritwebSubmodule;
@@ -49,6 +50,8 @@ public class Hemalurgy implements IModModule
 		HemalurgyCreativeTabs.CREATIVE_TABS.register(modBus);
 		HemalurgyAttachments.ATTACHMENTS.register(modBus);
 		HemalurgyDataComponents.DATA_COMPONENTS.register(modBus);
+
+		HemalurgyModBusEventHandler.addDataMapCapabilities();
 
 		versionNumber = new Version(ModLoadingContext.get().getActiveContainer());
 	}

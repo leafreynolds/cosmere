@@ -1,0 +1,24 @@
+{
+  "ultrawarm": false,
+  "natural": false,
+  "piglin_safe": false,
+  "respawn_anchor_works": false,
+  "bed_works": false,
+  "has_raids": false,
+  "has_skylight": false,
+  "has_ceiling": false,
+  "coordinate_scale": 0.5,
+  "ambient_light": 0.0,
+  "fixed_time": 6000,
+  "logical_height": 448,
+  "effects": "surgebinding:shadesmar",
+  "infiniburn": "#minecraft:infiniburn_end",
+  "min_y": -64,
+  "height": 448,
+  "monster_spawn_light_level": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 0,
+    "max_inclusive": 7
+  },
+  "monster_spawn_block_light_limit": 0
+}

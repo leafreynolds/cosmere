@@ -13,6 +13,7 @@ import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +29,9 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Optional;
+
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
 
 public class AllomancyTin extends AllomancyManifestation
 {
@@ -85,9 +89,10 @@ public class AllomancyTin extends AllomancyManifestation
 		{
 			soundPosMap.entrySet().removeIf(entry -> entry.getValue() <= 0);
 
-			Vec3 playerPos = new Vec3(living.position().x, living.position().y, living.position().z);
+			Direction gravity = GravityChangerAPI.getGravityDirection(living);
 			Vec3 lookAngle = living.getLookAngle();
-			playerPos = playerPos.add(lookAngle.x, 1.2D, lookAngle.z);
+			Vec3 look = RotationUtil.vecWorldToPlayer(lookAngle, gravity);
+			Vec3 playerPos = living.position().add(RotationUtil.vecPlayerToWorld(look.x, 1.2D, look.z, gravity));
 
 			AbsolutePositionSource playerSource = new AbsolutePositionSource(playerPos);
 			for (Vec3 v : soundPosMap.keySet())

@@ -11,7 +11,6 @@ import leaf.cosmere.client.gui.SpiritwebMenu;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
 import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.fog.FogManager;
 import leaf.cosmere.common.network.packets.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,7 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
@@ -55,7 +54,7 @@ public class ClientNeoForgeEvents
 	}
 
 	@SubscribeEvent
-	public static void onInput(InputEvent.Key event)
+	public static void onInput(ClientTickEvent.Post event)
 	{
 		final LocalPlayer player = Minecraft.getInstance().player;
 
@@ -153,29 +152,38 @@ public class ClientNeoForgeEvents
 					}
 				}
 			}
+		});
+	}
 
-			//PowerSaveActivator/Saver
-			boolean activateSave = Keybindings.ACTIVATE_POWER_SAVE.isDown();
-			boolean savePowerState = Keybindings.SAVE_POWER_SAVE.isDown();
-			if (activateSave || savePowerState)
+	@SubscribeEvent
+	public static void onPowerSaveInput(ClientTickEvent.Pre event)
+	{
+		if (Minecraft.getInstance().player == null || SpiritwebCapability.get(Minecraft.getInstance().player).isEmpty())
+		{
+			return;
+		}
+
+		//PowerSaveActivator/Saver
+		boolean activateSave = Keybindings.ACTIVATE_POWER_SAVE.isDown();
+		boolean savePowerState = Keybindings.SAVE_POWER_SAVE.isDown();
+		if (activateSave || savePowerState)
+		{
+			for (ClientPowerSaveState.PowerSaves powerSave : ClientPowerSaveState.PowerSaves.values())
 			{
-				for (ClientPowerSaveState.PowerSaves powerSave : ClientPowerSaveState.PowerSaves.values())
+				boolean numKeyPressed = Keybindings.getKey(powerSave.getNum()).consumeClick();
+				if (numKeyPressed)
 				{
-					boolean numKeyPressed = Keybindings.getKey(powerSave.getNum()).consumeClick();
-					if (numKeyPressed)
+					if (activateSave)
 					{
-						if (activateSave)
-						{
-							Cosmere.packetHandler().sendToServer(new TogglePowerStateMessage(powerSave.getNum()));
-						}
-						else if (savePowerState)
-						{
-							Cosmere.packetHandler().sendToServer(new SavePowerStateMessage(powerSave.getNum()));
-						}
+						Cosmere.packetHandler().sendToServer(new TogglePowerStateMessage(powerSave.getNum()));
+					}
+					else if (savePowerState)
+					{
+						Cosmere.packetHandler().sendToServer(new SavePowerStateMessage(powerSave.getNum()));
 					}
 				}
 			}
-		});
+		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -203,8 +211,8 @@ public class ClientNeoForgeEvents
 	}
 
 	@SubscribeEvent
-	public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event)
+	public static void onClientTick(ClientTickEvent.Post event)
 	{
-		FogManager.resetFog();
+		NightVisionHelper.tick();
 	}
 }
