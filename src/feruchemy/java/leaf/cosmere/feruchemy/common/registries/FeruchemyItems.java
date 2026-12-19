@@ -11,6 +11,7 @@ import leaf.cosmere.common.registration.impl.ItemDeferredRegister;
 import leaf.cosmere.common.registration.impl.ItemRegistryObject;
 import leaf.cosmere.feruchemy.common.Feruchemy;
 import leaf.cosmere.feruchemy.common.items.*;
+import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
 
 import java.util.Arrays;
@@ -22,6 +23,7 @@ public class FeruchemyItems
 {
 	public static final ItemDeferredRegister ITEMS = new ItemDeferredRegister(Feruchemy.MODID);
 
+	public static final ItemRegistryObject<BannerPatternItem> FERUCHEMY_BANNER_PATTERN = ITEMS.register("feruchemy_banner_pattern", () -> new BannerPatternItem(FeruchemyTags.BannerPatterns.PATTERN_ITEM_FERUCHEMY, new Item.Properties().stacksTo(1)));
 
 	public static final ItemRegistryObject<BandsOfMourningItem> BANDS_OF_MOURNING = ITEMS.register("bands_of_mourning", BandsOfMourningItem::new);
 

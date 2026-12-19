@@ -85,7 +85,7 @@ public class AllomancyEngLangGen extends LanguageProvider
 			}
 		}
 		add("item.allomancy.allomancy_banner_pattern", "Banner Pattern");
-		add("item.allomancy.allomancy_banner_pattern.desc", "Allomancy Symbols");
+		add("item.allomancy.allomancy_banner_pattern.desc", "Allomantic Symbols");
 	}
 
 	private void addEntities()
@@ -256,7 +256,7 @@ public class AllomancyEngLangGen extends LanguageProvider
 						.map(StringUtils::capitalize)
 						.collect(Collectors.joining(" "));
 				String translationKey = "block.minecraft.banner.allomancy."+ bannerPattern.getKey().location().getPath()+"." + color.getName();
-				add(translationKey, colorName + " " + bannerName);
+				add(translationKey, colorName + " Allomantic " + bannerName + " Symbol");
 			}
 		}
 	}

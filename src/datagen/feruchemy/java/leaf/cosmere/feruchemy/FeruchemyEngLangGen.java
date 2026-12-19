@@ -12,17 +12,26 @@ import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.common.items.ChargeableMetalCurioItem;
 import leaf.cosmere.common.items.PowerMetalCurioItem;
 import leaf.cosmere.feruchemy.common.Feruchemy;
+import leaf.cosmere.feruchemy.common.registries.FeruchemyBannerPatterns;
 import leaf.cosmere.feruchemy.common.registries.FeruchemyEffects;
+import leaf.cosmere.feruchemy.common.registries.FeruchemyItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraftforge.common.data.LanguageProvider;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import org.apache.commons.lang3.StringUtils;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static leaf.cosmere.feruchemy.common.registries.FeruchemyAttributes.FERUCHEMY_ATTRIBUTES;
 
@@ -54,13 +63,14 @@ public class FeruchemyEngLangGen extends LanguageProvider
 		addCommands();
 		addKeybindings();
 		addStats();
-
+		addBannerPattern();
 	}
 
 
 	private void addItemsAndBlocks()
 	{
 		//Items and Blocks
+		List<Item> customNames = List.of(FeruchemyItems.FERUCHEMY_BANNER_PATTERN.get());
 		for (Item item : ForgeRegistries.ITEMS.getValues())
 		{
 			final ResourceLocation registryName = RegistryHelper.get(item);
@@ -74,10 +84,14 @@ public class FeruchemyEngLangGen extends LanguageProvider
 					add("item.feruchemy." + registryName.getPath() + ".tooltip", use);
 				}
 
-
-				add(item.getDescriptionId(), localisedString);
+				if(!customNames.contains(item))
+					add(item.getDescriptionId(), localisedString);
 			}
 		}
+
+		add("item.feruchemy.feruchemy_banner_pattern", "Banner Pattern");
+		add("item.feruchemy.feruchemy_banner_pattern.desc", "Feruchemical Symbols");
+
 	}
 
 	private void addEntities()
@@ -226,5 +240,23 @@ public class FeruchemyEngLangGen extends LanguageProvider
 
 	private void addStats()
 	{
+	}
+
+	private void addBannerPattern()
+	{
+		for (RegistryObject<BannerPattern> bannerPattern : FeruchemyBannerPatterns.BANNER_PATTERNS.getEntries())
+		{
+			String bannerName = Arrays.stream(bannerPattern.getKey().location().getPath().split("_"))
+					.map(StringUtils::capitalize)
+					.collect(Collectors.joining(" "));
+			for (DyeColor color : DyeColor.values())
+			{
+				String colorName = Arrays.stream(color.getName().split("_"))
+						.map(StringUtils::capitalize)
+						.collect(Collectors.joining(" "));
+				String translationKey = "block.minecraft.banner.feruchemy."+ bannerPattern.getKey().location().getPath()+"." + color.getName();
+				add(translationKey, colorName + " Feruchemical " + bannerName + " Symbol");
+			}
+		}
 	}
 }
