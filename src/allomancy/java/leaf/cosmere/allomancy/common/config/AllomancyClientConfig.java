@@ -13,6 +13,7 @@ public class AllomancyClientConfig implements ICosmereConfig
 	private final ModConfigSpec configSpec;
 	public final ModConfigSpec.BooleanValue drawMetalLines;
 	public final ModConfigSpec.BooleanValue drawMetalBoxes;
+	public final ModConfigSpec.BooleanValue drawMetalEntities;
 	public final ModConfigSpec.BooleanValue canHearRain;
 	public final ModConfigSpec.IntValue pixelationAmount;
 	public final ModConfigSpec.BooleanValue muffledSound;
@@ -39,6 +40,7 @@ public class AllomancyClientConfig implements ICosmereConfig
 
 		drawMetalLines = builder.comment("Iron/Steel vision draws metal lines between the user and the source of metal").define("drawMetalLines", true);
 		drawMetalBoxes = builder.comment("Iron/Steel vision draws a blue box overlay over blocks that contain metal").define("drawMetalBoxes", true);
+		drawMetalEntities = builder.comment("Iron/Steel vision draws a blue highlight over metal entities, dropped metal items, and worn/held metal gear").define("drawMetalEntities", true);
 		canHearRain = builder.comment("Allomantic Tin picks up rain sounds, generating a sculk particle to player and showing an image at position of sound").define("canHearRain", true);
 		pixelationAmount = builder.comment("Amount of pixelation on the Allomancy power wheel").defineInRange("pixelationAmount", 1, 1, 10);
 
@@ -94,6 +96,7 @@ public class AllomancyClientConfig implements ICosmereConfig
 	public void clearCache()
 	{
 		drawMetalBoxes.clearCache();
+		drawMetalEntities.clearCache();
 		drawMetalLines.clearCache();
 		canHearRain.clearCache();
 		muffledSound.clearCache();

@@ -4,6 +4,7 @@
 
 package leaf.cosmere.allomancy.client.metalScanning;
 
+import leaf.cosmere.allomancy.common.entities.CoinProjectile;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyIronSteel;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.CosmereTags;
@@ -15,6 +16,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -244,6 +247,15 @@ public class IronSteelLinesThread implements Runnable
 							{
 								final Vec3 centre = entity.getBoundingBox().getCenter();
 								nextScan.foundEntities.add(centre);
+								ScanResult.EntityScanResult entry = new ScanResult.EntityScanResult(entity.getId(), centre);
+								if (containsMetal(entity) || entity instanceof ItemEntity || entity instanceof CoinProjectile)
+								{
+									nextScan.foundFullEntities.add(entry);
+								}
+								else if (entity instanceof LivingEntity)
+								{
+									nextScan.foundEquipmentEntities.add(entry);
+								}
 								closestMetalThingLookedAt.set(compareVectors(centre, player, closestMetalThingLookedAt.get()));
 							}
 						}

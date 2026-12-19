@@ -2,6 +2,12 @@ package leaf.cosmere.allomancy.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexMultiConsumer;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import leaf.cosmere.allomancy.client.metalScanning.BlockScanResult;
 import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
@@ -21,10 +27,20 @@ import leaf.cosmere.common.registry.CosmereAttachmentsRegistry;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -38,6 +54,8 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.ARBInstancedArrays;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
@@ -49,18 +67,27 @@ import org.lwjgl.system.MemoryStack;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringWriter;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
+import java.nio.DoubleBuffer;
 import java.nio.FloatBuffer;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
-//instanced shader passes for Iron/Steel metal lines and metal block highlights
+//shader passes for Iron/Steel metal lines, block highlights, and entity-shaped dropped item highlights
 @EventBusSubscriber(modid = Allomancy.MODID, value = Dist.CLIENT)
 public final class IronSteelRenderer
 {
 	private static final String LINE_SHADER = "metal_lines";
 	private static final String BOX_SHADER = "metal_boxes";
+	private static final String ENTITY_MASK_SHADER = "metal_entity_mask";
+	private static final String ENTITY_SHADER = "metal_entities";
 	private static final float DEFAULT_LINE_WIDTH = 2.5F;
 
 	//line instance: TargetPos (vec3) + LineMeta (highlighted, weight)
@@ -74,13 +101,21 @@ public final class IronSteelRenderer
 	private static final int FLOATS_PER_BOX = 4;
 	private static final int BOX_STRIDE_BYTES = FLOATS_PER_BOX * Float.BYTES;
 
+	//entity mask vertex: Position (vec3) + UV0 (vec2) + EntityMeta (highlighted, distRatio)
+	private static final int FLOATS_PER_ENTITY_VERTEX = 7;
+	private static final int ENTITY_VERTEX_STRIDE_BYTES = FLOATS_PER_ENTITY_VERTEX * Float.BYTES;
+
 	private static final int INITIAL_CAPACITY = 128;
 	private static final long START = Util.getMillis();
 
 	private static int lineProgram;
 	private static int boxProgram;
+	private static int entityMaskProgram;
+	private static int entityProgram;
 	private static final Object2IntOpenHashMap<String> LINE_LOCS = createLocMap();
 	private static final Object2IntOpenHashMap<String> BOX_LOCS = createLocMap();
+	private static final Object2IntOpenHashMap<String> ENTITY_MASK_LOCS = createLocMap();
+	private static final Object2IntOpenHashMap<String> ENTITY_LOCS = createLocMap();
 
 	private static int lineVao;
 	private static int lineQuadVbo;
@@ -92,8 +127,28 @@ public final class IronSteelRenderer
 	private static int boxInstanceVbo;
 	private static FloatBuffer boxInstanceBuffer;
 
+	private static int entityMeshVao;
+	private static int entityMeshVbo;
+	private static int fsQuadVao;
+	private static int fsQuadVbo;
+	private static EntityMaskTarget entityMaskTarget;
+
+	private static final EntityMeshCollector ENTITY_COLLECTOR = new EntityMeshCollector();
+	private static final MultiBufferSource NOOP_BUFFER_SOURCE = rt -> EntityMeshCollector.NOOP;
+	private static final Int2ObjectOpenHashMap<EquipmentTarget> ACTIVE_EQUIPMENT_TARGETS = new Int2ObjectOpenHashMap<>();
+	private static final IntOpenHashSet CAPTURED_EQUIPMENT_IDS = new IntOpenHashSet();
+	private static boolean captureEquipmentActive;
+	private static boolean framePrepared;
+
+	private static final Map<RenderType, ResourceLocation> TEXTURE_CACHE = new IdentityHashMap<>();
+	private static boolean textureReflectInit;
+	private static Field compositeStateField;
+	private static Field textureStateField;
+	private static Method cutoutTextureMethod;
+
 	private static boolean instancingUnsupported;
 	private static boolean loggedGlError;
+	private static boolean loggedEntityRenderError;
 
 	private IronSteelRenderer()
 	{
@@ -113,6 +168,7 @@ public final class IronSteelRenderer
 		free();
 		instancingUnsupported = false;
 		loggedGlError = false;
+		loggedEntityRenderError = false;
 		ResourceProvider provider = event.getResourceProvider();
 
 		try
@@ -132,6 +188,24 @@ public final class IronSteelRenderer
 		{
 			CosmereAPI.logger.error("Metal boxes shader failed to load", e);
 		}
+
+		try
+		{
+			entityMaskProgram = loadProgram(provider, ENTITY_MASK_SHADER, "Position", "UV0", "EntityMeta");
+		}
+		catch (Exception e)
+		{
+			CosmereAPI.logger.error("Metal entity mask shader failed to load", e);
+		}
+
+		try
+		{
+			entityProgram = loadProgram(provider, ENTITY_SHADER, "Position");
+		}
+		catch (Exception e)
+		{
+			CosmereAPI.logger.error("Metal entities shader failed to load", e);
+		}
 	}
 
 	private static void deletePrograms()
@@ -146,8 +220,20 @@ public final class IronSteelRenderer
 			GL20.glDeleteProgram(boxProgram);
 			boxProgram = 0;
 		}
+		if (entityMaskProgram != 0)
+		{
+			GL20.glDeleteProgram(entityMaskProgram);
+			entityMaskProgram = 0;
+		}
+		if (entityProgram != 0)
+		{
+			GL20.glDeleteProgram(entityProgram);
+			entityProgram = 0;
+		}
 		LINE_LOCS.clear();
 		BOX_LOCS.clear();
+		ENTITY_MASK_LOCS.clear();
+		ENTITY_LOCS.clear();
 	}
 
 	private static int loadProgram(ResourceProvider provider, String name, String... attribs) throws IOException
@@ -238,7 +324,11 @@ public final class IronSteelRenderer
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public static void onRenderLevelStage(RenderLevelStageEvent event)
 	{
-		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
+		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY)
+		{
+			prepareEquipmentCapture(event);
+		}
+		else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
 		{
 			render(event);
 		}
@@ -293,6 +383,145 @@ public final class IronSteelRenderer
 			boxInstanceVbo = 0;
 		}
 		boxInstanceBuffer = null;
+
+		if (entityMeshVao != 0)
+		{
+			GL30.glDeleteVertexArrays(entityMeshVao);
+			entityMeshVao = 0;
+		}
+		if (entityMeshVbo != 0)
+		{
+			GL15.glDeleteBuffers(entityMeshVbo);
+			entityMeshVbo = 0;
+		}
+		if (fsQuadVao != 0)
+		{
+			GL30.glDeleteVertexArrays(fsQuadVao);
+			fsQuadVao = 0;
+		}
+		if (fsQuadVbo != 0)
+		{
+			GL15.glDeleteBuffers(fsQuadVbo);
+			fsQuadVbo = 0;
+		}
+		if (entityMaskTarget != null)
+		{
+			entityMaskTarget.close();
+			entityMaskTarget = null;
+		}
+		ENTITY_COLLECTOR.clearAll();
+		ACTIVE_EQUIPMENT_TARGETS.clear();
+		CAPTURED_EQUIPMENT_IDS.clear();
+		captureEquipmentActive = false;
+		framePrepared = false;
+		TEXTURE_CACHE.clear();
+	}
+
+	//called from client mixins on ItemInHandRenderer, HumanoidArmorLayer, and HorseArmorLayer
+	public static MultiBufferSource wrapEquipmentBuffer(LivingEntity entity, ItemStack stack, MultiBufferSource original)
+	{
+		if (!captureEquipmentActive
+				|| MistIris.renderingShadowPass()
+				|| entity == null
+				|| stack == null
+				|| stack.isEmpty())
+		{
+			return original;
+		}
+
+		EquipmentTarget target = ACTIVE_EQUIPMENT_TARGETS.get(entity.getId());
+		if (target == null || !AllomancyIronSteel.containsMetal(stack))
+		{
+			return original;
+		}
+
+		CAPTURED_EQUIPMENT_IDS.add(entity.getId());
+		return rt ->
+		{
+			VertexConsumer extra = ENTITY_COLLECTOR.getBuffer(rt, target.highlighted(), target.distRatio());
+			if (original == NOOP_BUFFER_SOURCE)
+			{
+				return extra;
+			}
+			VertexConsumer orig = original.getBuffer(rt);
+			return extra == EntityMeshCollector.NOOP ? orig : VertexMultiConsumer.create(extra, orig);
+		};
+	}
+
+	private static void prepareEquipmentCapture(RenderLevelStageEvent event)
+	{
+		if (MistIris.renderingShadowPass())
+		{
+			return;
+		}
+
+		ENTITY_COLLECTOR.reset();
+		ACTIVE_EQUIPMENT_TARGETS.clear();
+		CAPTURED_EQUIPMENT_IDS.clear();
+		captureEquipmentActive = false;
+		framePrepared = true;
+
+		if (entityMaskProgram == 0 || entityProgram == 0 || !AllomancyConfigs.CLIENT.drawMetalEntities.get())
+		{
+			return;
+		}
+
+		Minecraft mc = Minecraft.getInstance();
+		int range = activeRange(mc);
+		if (range <= 0)
+		{
+			return;
+		}
+
+		IronSteelLinesThread.getInstance().setScanRange(range);
+		ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
+		if (scanResult.foundEquipmentEntities.isEmpty())
+		{
+			return;
+		}
+
+		Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
+		Vec3 cam = event.getCamera().getPosition();
+		float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+
+		for (ScanResult.EntityScanResult entry : scanResult.foundEquipmentEntities)
+		{
+			Entity entity = mc.level.getEntity(entry.entityId());
+			if (entity == null || !entity.isAlive())
+			{
+				continue;
+			}
+			Vec3 interp = entity.getPosition(partial);
+			float distRatio = (float) (interp.distanceTo(cam) / Math.max(range, 0.001F));
+			if (distRatio >= 1.0F)
+			{
+				continue;
+			}
+			float highlighted = (closestMetalObject != null && entry.scanCentre().equals(closestMetalObject)) ? 1.0F : 0.0F;
+			ACTIVE_EQUIPMENT_TARGETS.put(entry.entityId(), new EquipmentTarget(highlighted, distRatio));
+		}
+
+		captureEquipmentActive = !ACTIVE_EQUIPMENT_TARGETS.isEmpty();
+	}
+
+	private static int activeRange(Minecraft mc)
+	{
+		if (mc.level == null || mc.player == null || !mc.player.hasData(CosmereAttachmentsRegistry.SPIRITWEB))
+		{
+			return 0;
+		}
+		ISpiritweb spiritweb = SpiritwebCapability.get(mc.player).orElse(null);
+		if (spiritweb == null)
+		{
+			return 0;
+		}
+		AllomancyIronSteel ironAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.IRON).get();
+		AllomancyIronSteel steelAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.STEEL).get();
+		if (!spiritweb.hasManifestation(ironAllomancy) && !spiritweb.hasManifestation(steelAllomancy))
+		{
+			return 0;
+		}
+		return Math.max(ironAllomancy.getRange(spiritweb), steelAllomancy.getRange(spiritweb));
 	}
 
 	private static void render(RenderLevelStageEvent event)
@@ -302,68 +531,79 @@ public final class IronSteelRenderer
 			return;
 		}
 
+		captureEquipmentActive = false;
+
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null || !mc.player.hasData(CosmereAttachmentsRegistry.SPIRITWEB))
+		int range = activeRange(mc);
+		if (range <= 0)
 		{
+			framePrepared = false;
 			return;
 		}
-
 		ISpiritweb spiritweb = SpiritwebCapability.get(mc.player).orElse(null);
 		if (spiritweb == null)
 		{
-			return;
-		}
-
-		AllomancyIronSteel ironAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.IRON).get();
-		AllomancyIronSteel steelAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.STEEL).get();
-		if (!spiritweb.hasManifestation(ironAllomancy) && !spiritweb.hasManifestation(steelAllomancy))
-		{
-			return;
-		}
-
-		int range = Math.max(ironAllomancy.getRange(spiritweb), steelAllomancy.getRange(spiritweb));
-		if (range <= 0)
-		{
+			framePrepared = false;
 			return;
 		}
 
 		//always keep scan range updated for Iron/Steel push/pull targeting even if visuals are toggled off
 		IronSteelLinesThread.getInstance().setScanRange(range);
 
-		boolean drawLines = lineProgram != 0 && AllomancyConfigs.CLIENT.drawMetalLines.get();
-		boolean drawBoxes = boxProgram != 0 && AllomancyConfigs.CLIENT.drawMetalBoxes.get();
-		if (instancingUnsupported || (!drawLines && !drawBoxes))
+		boolean drawLines = !instancingUnsupported && lineProgram != 0 && AllomancyConfigs.CLIENT.drawMetalLines.get();
+		boolean drawBoxes = !instancingUnsupported && boxProgram != 0 && AllomancyConfigs.CLIENT.drawMetalBoxes.get();
+		boolean drawEntities = entityMaskProgram != 0 && entityProgram != 0 && AllomancyConfigs.CLIENT.drawMetalEntities.get();
+		if (!drawLines && !drawBoxes && !drawEntities)
 		{
+			framePrepared = false;
 			return;
 		}
 
 		RenderTarget main = mc.getMainRenderTarget();
 		if (main == null || main.width <= 0 || main.height <= 0)
 		{
+			framePrepared = false;
 			return;
 		}
 
 		mc.getProfiler().push("cosmere-iron-steel");
 		try
 		{
+			if (!framePrepared)
+			{
+				ENTITY_COLLECTOR.reset();
+				ACTIVE_EQUIPMENT_TARGETS.clear();
+				CAPTURED_EQUIPMENT_IDS.clear();
+			}
+			framePrepared = false;
+
 			ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
 			Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
 
 			int lineCount = drawLines ? scanResult.foundEntities.size() + scanResult.clusterResults.size() : 0;
 			int boxCount = drawBoxes ? scanResult.foundBlocks.size() : 0;
-			if (lineCount == 0 && boxCount == 0)
+			int rawEntityCount = drawEntities
+					? scanResult.foundFullEntities.size() + scanResult.foundEquipmentEntities.size()
+					: 0;
+			if (lineCount == 0 && boxCount == 0 && rawEntityCount == 0 && !ENTITY_COLLECTOR.hasPendingOrStored())
 			{
 				return;
 			}
 
 			Vec3 cam = event.getCamera().getPosition();
+			float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+
 			FloatBuffer boxInstances = boxCount > 0 ? packBoxInstances(scanResult, closestMetalObject, cam, boxCount) : null;
 			FloatBuffer lineInstances = lineCount > 0 ? packLineInstances(scanResult, closestMetalObject, cam, lineCount) : null;
+			boolean hasEntityMeshes = drawEntities && collectRemainingEntityMeshes(mc, scanResult, closestMetalObject, cam, range, partial);
+			if (lineCount == 0 && boxCount == 0 && !hasEntityMeshes)
+			{
+				return;
+			}
 
 			Vec3 originRel = null;
 			if (lineCount > 0)
 			{
-				float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
 				LivingEntity living = spiritweb.getLiving();
 				//a chest point under the eyes, moved with the body when a lashed radiant flies head first
 				Vec3 eyes = new Vec3(0, living.getEyeHeight(), 0);
@@ -379,10 +619,17 @@ public final class IronSteelRenderer
 			GlSnapshot saved = GlSnapshot.take();
 			try
 			{
-				if (!ensureBuffers())
+				Matrix4f modelView = event.getModelViewMatrix();
+				Matrix4f projection = event.getProjectionMatrix();
+
+				boolean maskRendered = false;
+				if (hasEntityMeshes && ensureEntityBuffers() && ensureMaskTarget(main.width, main.height))
 				{
-					return;
+					renderEntityMask(mc, modelView, projection, saved.hasSamplers);
+					maskRendered = true;
 				}
+
+				boolean instancedReady = (boxCount > 0 || lineCount > 0) && ensureInstancedBuffers();
 
 				int targetFbo = saved.drawFbo != 0 ? saved.drawFbo : main.frameBufferId;
 				GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, targetFbo);
@@ -401,10 +648,7 @@ public final class IronSteelRenderer
 						GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
 						GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
-				Matrix4f modelView = event.getModelViewMatrix();
-				Matrix4f projection = event.getProjectionMatrix();
-
-				if (boxCount > 0)
+				if (instancedReady && boxCount > 0)
 				{
 					GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, boxInstanceVbo);
 					GL15.glBufferData(GL15.GL_ARRAY_BUFFER, boxInstances, GL15.GL_STREAM_DRAW);
@@ -418,7 +662,23 @@ public final class IronSteelRenderer
 					GL31.glDrawArraysInstanced(GL11.GL_TRIANGLES, 0, CUBE_VERTEX_COUNT, boxCount);
 				}
 
-				if (lineCount > 0)
+				if (maskRendered)
+				{
+					GL13.glActiveTexture(GL13.GL_TEXTURE0);
+					GL11.glBindTexture(GL11.GL_TEXTURE_2D, entityMaskTarget.texture);
+					if (saved.hasSamplers)
+					{
+						GL33.glBindSampler(0, 0);
+					}
+
+					GL20.glUseProgram(entityProgram);
+					setInt(entityProgram, ENTITY_LOCS, "MaskSampler", 0);
+
+					GL30.glBindVertexArray(fsQuadVao);
+					GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
+				}
+
+				if (instancedReady && lineCount > 0)
 				{
 					GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, lineInstanceVbo);
 					GL15.glBufferData(GL15.GL_ARRAY_BUFFER, lineInstances, GL15.GL_STREAM_DRAW);
@@ -448,6 +708,185 @@ public final class IronSteelRenderer
 		finally
 		{
 			mc.getProfiler().pop();
+		}
+	}
+
+	private static boolean collectRemainingEntityMeshes(
+			Minecraft mc,
+			ScanResult scanResult,
+			Vec3 closestMetalObject,
+			Vec3 cam,
+			float range,
+			float partial)
+	{
+		PoseStack poseStack = new PoseStack();
+
+		//1. Whole-metal entities (dropped metal items, iron golems, minecarts, coins)
+		captureEquipmentActive = false;
+		for (ScanResult.EntityScanResult entry : scanResult.foundFullEntities)
+		{
+			Entity entity = mc.level.getEntity(entry.entityId());
+			if (entity == null || !entity.isAlive())
+			{
+				continue;
+			}
+
+			Vec3 interp = entity.getPosition(partial);
+			double rx = interp.x - cam.x;
+			double ry = interp.y - cam.y;
+			double rz = interp.z - cam.z;
+			float distRatio = (float) (Math.sqrt(rx * rx + ry * ry + rz * rz) / Math.max(range, 0.001F));
+			if (distRatio >= 1.0F)
+			{
+				continue;
+			}
+
+			float highlighted = (closestMetalObject != null && entry.scanCentre().equals(closestMetalObject)) ? 1.0F : 0.0F;
+			EntityRenderer<? super Entity> renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
+			if (renderer == null)
+			{
+				continue;
+			}
+
+			float yaw = Mth.lerp(partial, entity.yRotO, entity.getYRot());
+			poseStack.pushPose();
+			poseStack.translate(rx, ry, rz);
+			ENTITY_COLLECTOR.beginEntity(highlighted, distRatio);
+			try
+			{
+				renderer.render(entity, yaw, partial, poseStack, ENTITY_COLLECTOR, LightTexture.FULL_BRIGHT);
+			}
+			catch (Exception e)
+			{
+				if (!loggedEntityRenderError)
+				{
+					loggedEntityRenderError = true;
+					CosmereAPI.logger.warn("Failed to capture metal entity geometry for highlight", e);
+				}
+			}
+			finally
+			{
+				poseStack.popPose();
+			}
+		}
+
+		//2. Occluded/behind-wall mobs carrying metal gear that were skipped during the main entity pass
+		for (ScanResult.EntityScanResult entry : scanResult.foundEquipmentEntities)
+		{
+			if (CAPTURED_EQUIPMENT_IDS.contains(entry.entityId()))
+			{
+				continue;
+			}
+			Entity entity = mc.level.getEntity(entry.entityId());
+			if (entity == null || !entity.isAlive())
+			{
+				continue;
+			}
+
+			Vec3 interp = entity.getPosition(partial);
+			double rx = interp.x - cam.x;
+			double ry = interp.y - cam.y;
+			double rz = interp.z - cam.z;
+			float distRatio = (float) (Math.sqrt(rx * rx + ry * ry + rz * rz) / Math.max(range, 0.001F));
+			if (distRatio >= 1.0F)
+			{
+				continue;
+			}
+
+			float highlighted = (closestMetalObject != null && entry.scanCentre().equals(closestMetalObject)) ? 1.0F : 0.0F;
+			EntityRenderer<? super Entity> renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
+			if (renderer == null)
+			{
+				continue;
+			}
+
+			ACTIVE_EQUIPMENT_TARGETS.put(entry.entityId(), new EquipmentTarget(highlighted, distRatio));
+			float yaw = Mth.lerp(partial, entity.yRotO, entity.getYRot());
+			poseStack.pushPose();
+			poseStack.translate(rx, ry, rz);
+			captureEquipmentActive = true;
+			try
+			{
+				//body vertices go to NOOP_BUFFER_SOURCE; mixins intercept only metal held items and armor
+				renderer.render(entity, yaw, partial, poseStack, NOOP_BUFFER_SOURCE, LightTexture.FULL_BRIGHT);
+			}
+			catch (Exception e)
+			{
+				if (!loggedEntityRenderError)
+				{
+					loggedEntityRenderError = true;
+					CosmereAPI.logger.warn("Failed to capture occluded metal equipment geometry for highlight", e);
+				}
+			}
+			finally
+			{
+				captureEquipmentActive = false;
+				poseStack.popPose();
+			}
+		}
+
+		ACTIVE_EQUIPMENT_TARGETS.clear();
+		CAPTURED_EQUIPMENT_IDS.clear();
+		ENTITY_COLLECTOR.finish();
+		return ENTITY_COLLECTOR.hasVertices();
+	}
+
+	private static void renderEntityMask(Minecraft mc, Matrix4f modelView, Matrix4f projection, boolean hasSamplers)
+	{
+		GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, entityMaskTarget.fbo);
+		GL11.glViewport(0, 0, entityMaskTarget.width, entityMaskTarget.height);
+
+		GL11.glDisable(GL11.GL_SCISSOR_TEST);
+		GL11.glDisable(GL11.GL_STENCIL_TEST);
+		GL11.glDisable(GL11.GL_CULL_FACE);
+		GL11.glDisable(GL11.GL_BLEND);
+		GL11.glColorMask(true, true, true, true);
+		GL11.glEnable(GL11.GL_DEPTH_TEST);
+		GL11.glDepthMask(true);
+		GL11.glDepthFunc(GL11.GL_LESS);
+
+		clearMaskPreserving();
+
+		GL20.glUseProgram(entityMaskProgram);
+		setMat(entityMaskProgram, ENTITY_MASK_LOCS, "ModelViewMat", modelView);
+		setMat(entityMaskProgram, ENTITY_MASK_LOCS, "ProjMat", projection);
+		setInt(entityMaskProgram, ENTITY_MASK_LOCS, "Sampler0", 0);
+
+		GL13.glActiveTexture(GL13.GL_TEXTURE0);
+		if (hasSamplers)
+		{
+			GL33.glBindSampler(0, 0);
+		}
+
+		GL30.glBindVertexArray(entityMeshVao);
+		for (Map.Entry<ResourceLocation, EntityBatch> e : ENTITY_COLLECTOR.batches.entrySet())
+		{
+			EntityBatch batch = e.getValue();
+			if (batch.vertexCount == 0)
+			{
+				continue;
+			}
+			int texId = mc.getTextureManager().getTexture(e.getKey()).getId();
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, texId);
+			GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, entityMeshVbo);
+			GL15.glBufferData(GL15.GL_ARRAY_BUFFER, batch.buffer, GL15.GL_STREAM_DRAW);
+			GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, batch.vertexCount);
+		}
+	}
+
+	private static void clearMaskPreserving()
+	{
+		try (MemoryStack stack = MemoryStack.stackPush())
+		{
+			FloatBuffer prevColor = stack.mallocFloat(4);
+			DoubleBuffer prevDepth = stack.mallocDouble(1);
+			GL11.glGetFloatv(GL11.GL_COLOR_CLEAR_VALUE, prevColor);
+			GL11.glGetDoublev(GL11.GL_DEPTH_CLEAR_VALUE, prevDepth);
+			GL11.glClearColor(0F, 0F, 0F, 0F);
+			GL11.glClearDepth(1.0);
+			GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+			GL11.glClearColor(prevColor.get(0), prevColor.get(1), prevColor.get(2), prevColor.get(3));
+			GL11.glClearDepth(prevDepth.get(0));
 		}
 	}
 
@@ -515,7 +954,61 @@ public final class IronSteelRenderer
 		return boxInstanceBuffer;
 	}
 
-	private static boolean ensureBuffers()
+	private static boolean ensureMaskTarget(int width, int height)
+	{
+		if (entityMaskTarget != null && (entityMaskTarget.width != width || entityMaskTarget.height != height))
+		{
+			entityMaskTarget.close();
+			entityMaskTarget = null;
+		}
+		if (entityMaskTarget == null)
+		{
+			entityMaskTarget = new EntityMaskTarget(width, height);
+		}
+		return entityMaskTarget.complete;
+	}
+
+	private static boolean ensureEntityBuffers()
+	{
+		if (entityMeshVao == 0)
+		{
+			entityMeshVao = GL30.glGenVertexArrays();
+			entityMeshVbo = GL15.glGenBuffers();
+			GL30.glBindVertexArray(entityMeshVao);
+			GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, entityMeshVbo);
+			GL20.glEnableVertexAttribArray(0);
+			GL20.glVertexAttribPointer(0, 3, GL11.GL_FLOAT, false, ENTITY_VERTEX_STRIDE_BYTES, 0L);
+			GL20.glEnableVertexAttribArray(1);
+			GL20.glVertexAttribPointer(1, 2, GL11.GL_FLOAT, false, ENTITY_VERTEX_STRIDE_BYTES, 3L * Float.BYTES);
+			GL20.glEnableVertexAttribArray(2);
+			GL20.glVertexAttribPointer(2, 2, GL11.GL_FLOAT, false, ENTITY_VERTEX_STRIDE_BYTES, 5L * Float.BYTES);
+		}
+
+		if (fsQuadVao == 0)
+		{
+			fsQuadVao = GL30.glGenVertexArrays();
+			fsQuadVbo = GL15.glGenBuffers();
+			GL30.glBindVertexArray(fsQuadVao);
+			GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, fsQuadVbo);
+			try (MemoryStack stack = MemoryStack.stackPush())
+			{
+				FloatBuffer verts = stack.floats(
+						0F, 0F,
+						1F, 0F,
+						0F, 1F,
+						1F, 1F);
+				GL15.glBufferData(GL15.GL_ARRAY_BUFFER, verts, GL15.GL_STATIC_DRAW);
+			}
+			GL20.glEnableVertexAttribArray(0);
+			GL20.glVertexAttribPointer(0, 2, GL11.GL_FLOAT, false, 0, 0L);
+		}
+
+		GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+		GL30.glBindVertexArray(0);
+		return true;
+	}
+
+	private static boolean ensureInstancedBuffers()
 	{
 		if (lineVao != 0 && boxVao != 0)
 		{
@@ -526,7 +1019,7 @@ public final class IronSteelRenderer
 		if (!hasGl33 && !hasArb)
 		{
 			instancingUnsupported = true;
-			CosmereAPI.logger.warn("Instanced arrays not supported by OpenGL driver; skipping Iron/Steel shaders");
+			CosmereAPI.logger.warn("Instanced arrays not supported by OpenGL driver; skipping instanced Iron/Steel shaders");
 			return false;
 		}
 
@@ -656,6 +1149,78 @@ public final class IronSteelRenderer
 		}
 	}
 
+	private static boolean isGlint(RenderType rt)
+	{
+		return rt == RenderType.glint()
+				|| rt == RenderType.glintTranslucent()
+				|| rt == RenderType.entityGlint()
+				|| rt == RenderType.entityGlintDirect()
+				|| rt == RenderType.armorEntityGlint();
+	}
+
+	private static ResourceLocation resolveTexture(RenderType rt)
+	{
+		ResourceLocation cached = TEXTURE_CACHE.get(rt);
+		if (cached != null)
+		{
+			return cached;
+		}
+
+		ResourceLocation resolved = InventoryMenu.BLOCK_ATLAS;
+		if (rt != Sheets.cutoutBlockSheet()
+				&& rt != Sheets.solidBlockSheet()
+				&& rt != Sheets.translucentCullBlockSheet()
+				&& rt != Sheets.translucentItemSheet()
+				&& rt != RenderType.cutout()
+				&& rt != RenderType.cutoutMipped()
+				&& rt != RenderType.solid()
+				&& rt != RenderType.translucent())
+		{
+			ResourceLocation reflected = extractTextureLocation(rt);
+			if (reflected != null)
+			{
+				resolved = reflected;
+			}
+		}
+
+		TEXTURE_CACHE.put(rt, resolved);
+		return resolved;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static ResourceLocation extractTextureLocation(RenderType rt)
+	{
+		try
+		{
+			if (!textureReflectInit)
+			{
+				textureReflectInit = true;
+				Class<?> compositeType = Class.forName("net.minecraft.client.renderer.RenderType$CompositeRenderType");
+				compositeStateField = compositeType.getDeclaredField("state");
+				compositeStateField.setAccessible(true);
+				textureStateField = RenderType.CompositeState.class.getDeclaredField("textureState");
+				textureStateField.setAccessible(true);
+				cutoutTextureMethod = RenderStateShard.EmptyTextureStateShard.class.getDeclaredMethod("cutoutTexture");
+				cutoutTextureMethod.setAccessible(true);
+			}
+			if (compositeStateField != null && compositeStateField.getDeclaringClass().isInstance(rt))
+			{
+				Object state = compositeStateField.get(rt);
+				Object texShard = textureStateField.get(state);
+				Optional<ResourceLocation> opt = (Optional<ResourceLocation>) cutoutTextureMethod.invoke(texShard);
+				if (opt != null && opt.isPresent())
+				{
+					return opt.get();
+				}
+			}
+		}
+		catch (ReflectiveOperationException | RuntimeException ignored)
+		{
+			//fall back to block atlas
+		}
+		return null;
+	}
+
 	private static void checkGlError(String stage)
 	{
 		int err = GL11.glGetError();
@@ -675,6 +1240,15 @@ public final class IronSteelRenderer
 			cache.put(name, l);
 		}
 		return l;
+	}
+
+	private static void setInt(int prog, Object2IntOpenHashMap<String> c, String name, int v)
+	{
+		int l = loc(prog, c, name);
+		if (l >= 0)
+		{
+			GL20.glUniform1i(l, v);
+		}
 	}
 
 	private static void set1(int prog, Object2IntOpenHashMap<String> c, String name, float v)
@@ -719,13 +1293,350 @@ public final class IronSteelRenderer
 		}
 	}
 
+	private record EquipmentTarget(float highlighted, float distRatio)
+	{
+	}
+
+	//offscreen RGBA8 mask + depth renderbuffer for exact entity silhouettes
+	private static final class EntityMaskTarget
+	{
+		final int width;
+		final int height;
+		final int texture;
+		final int depthRbo;
+		final int fbo;
+		final boolean complete;
+
+		EntityMaskTarget(int width, int height)
+		{
+			this.width = width;
+			this.height = height;
+
+			GL13.glActiveTexture(GL13.GL_TEXTURE0);
+			texture = GL11.glGenTextures();
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+			GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8,
+					width, height, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+
+			depthRbo = GL30.glGenRenderbuffers();
+			GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, depthRbo);
+			GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, GL14.GL_DEPTH_COMPONENT24, width, height);
+			GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, 0);
+
+			fbo = GL30.glGenFramebuffers();
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, fbo);
+			GL30.glFramebufferTexture2D(GL30.GL_DRAW_FRAMEBUFFER,
+					GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, texture, 0);
+			GL30.glFramebufferRenderbuffer(GL30.GL_DRAW_FRAMEBUFFER,
+					GL30.GL_DEPTH_ATTACHMENT, GL30.GL_RENDERBUFFER, depthRbo);
+			GL11.glDrawBuffer(GL30.GL_COLOR_ATTACHMENT0);
+			int status = GL30.glCheckFramebufferStatus(GL30.GL_DRAW_FRAMEBUFFER);
+			complete = status == GL30.GL_FRAMEBUFFER_COMPLETE;
+			if (!complete)
+			{
+				CosmereAPI.logger.error("Metal entity mask target incomplete, status 0x{}", Integer.toHexString(status));
+			}
+		}
+
+		void close()
+		{
+			GL30.glDeleteFramebuffers(fbo);
+			GL30.glDeleteRenderbuffers(depthRbo);
+			GL11.glDeleteTextures(texture);
+		}
+	}
+
+	//captures item/entity triangles grouped by texture without touching vanilla RenderType state
+	private static final class EntityMeshCollector implements MultiBufferSource
+	{
+		private static final VertexConsumer NOOP = new VertexConsumer()
+		{
+			@Override
+			public VertexConsumer addVertex(float x, float y, float z)
+			{
+				return this;
+			}
+
+			@Override
+			public VertexConsumer setColor(int r, int g, int b, int a)
+			{
+				return this;
+			}
+
+			@Override
+			public VertexConsumer setUv(float u, float v)
+			{
+				return this;
+			}
+
+			@Override
+			public VertexConsumer setUv1(int u, int v)
+			{
+				return this;
+			}
+
+			@Override
+			public VertexConsumer setUv2(int u, int v)
+			{
+				return this;
+			}
+
+			@Override
+			public VertexConsumer setNormal(float nx, float ny, float nz)
+			{
+				return this;
+			}
+		};
+
+		final Map<ResourceLocation, EntityBatch> batches = new HashMap<>();
+		private float curHighlighted;
+		private float curDistRatio;
+		private int totalVertices;
+
+		void reset()
+		{
+			totalVertices = 0;
+			for (EntityBatch batch : batches.values())
+			{
+				batch.reset();
+			}
+		}
+
+		void clearAll()
+		{
+			batches.clear();
+			totalVertices = 0;
+		}
+
+		void beginEntity(float highlighted, float distRatio)
+		{
+			curHighlighted = highlighted;
+			curDistRatio = distRatio;
+		}
+
+		void finish()
+		{
+			totalVertices = 0;
+			for (EntityBatch batch : batches.values())
+			{
+				batch.finish();
+				totalVertices += batch.vertexCount;
+			}
+		}
+
+		boolean hasVertices()
+		{
+			return totalVertices > 0;
+		}
+
+		boolean hasPendingOrStored()
+		{
+			for (EntityBatch batch : batches.values())
+			{
+				if (batch.vertexCount > 0 || batch.hasPending || batch.staged > 0)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		@Override
+		public VertexConsumer getBuffer(RenderType rt)
+		{
+			return getBuffer(rt, curHighlighted, curDistRatio);
+		}
+
+		VertexConsumer getBuffer(RenderType rt, float highlighted, float distRatio)
+		{
+			VertexFormat.Mode mode = rt.mode();
+			if (isGlint(rt) || (mode != VertexFormat.Mode.QUADS && mode != VertexFormat.Mode.TRIANGLES))
+			{
+				return NOOP;
+			}
+			ResourceLocation tex = resolveTexture(rt);
+			EntityBatch batch = batches.computeIfAbsent(tex, k -> new EntityBatch());
+			batch.prepare(mode == VertexFormat.Mode.QUADS, highlighted, distRatio);
+			return batch;
+		}
+	}
+
+	private static final class EntityBatch implements VertexConsumer
+	{
+		private static final int INITIAL_VERTS = 256;
+
+		FloatBuffer buffer = BufferUtils.createFloatBuffer(INITIAL_VERTS * FLOATS_PER_ENTITY_VERTEX);
+		int vertexCount;
+
+		private boolean isQuads = true;
+		private float curHighlighted;
+		private float curDistRatio;
+
+		private boolean hasPending;
+		private float px, py, pz, pu, pv, ph, pd;
+
+		private final float[] qx = new float[4];
+		private final float[] qy = new float[4];
+		private final float[] qz = new float[4];
+		private final float[] qu = new float[4];
+		private final float[] qv = new float[4];
+		private final float[] qh = new float[4];
+		private final float[] qd = new float[4];
+		private int staged;
+
+		void reset()
+		{
+			buffer.clear();
+			vertexCount = 0;
+			hasPending = false;
+			staged = 0;
+		}
+
+		void prepare(boolean quads, float highlighted, float distRatio)
+		{
+			if (hasPending)
+			{
+				commitPending();
+			}
+			if (this.isQuads != quads)
+			{
+				staged = 0;
+				this.isQuads = quads;
+			}
+			this.curHighlighted = highlighted;
+			this.curDistRatio = distRatio;
+		}
+
+		void finish()
+		{
+			if (hasPending)
+			{
+				commitPending();
+			}
+			staged = 0;
+			buffer.flip();
+		}
+
+		@Override
+		public VertexConsumer addVertex(float x, float y, float z)
+		{
+			if (hasPending)
+			{
+				commitPending();
+			}
+			px = x;
+			py = y;
+			pz = z;
+			pu = 0F;
+			pv = 0F;
+			ph = curHighlighted;
+			pd = curDistRatio;
+			hasPending = true;
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setColor(int r, int g, int b, int a)
+		{
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv(float u, float v)
+		{
+			pu = u;
+			pv = v;
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv1(int u, int v)
+		{
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv2(int u, int v)
+		{
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setNormal(float nx, float ny, float nz)
+		{
+			return this;
+		}
+
+		private void commitPending()
+		{
+			hasPending = false;
+			int i = staged++;
+			qx[i] = px;
+			qy[i] = py;
+			qz[i] = pz;
+			qu[i] = pu;
+			qv[i] = pv;
+			qh[i] = ph;
+			qd[i] = pd;
+
+			if (isQuads && staged == 4)
+			{
+				emitTriangle(0, 1, 2);
+				emitTriangle(0, 2, 3);
+				staged = 0;
+			}
+			else if (!isQuads && staged == 3)
+			{
+				emitTriangle(0, 1, 2);
+				staged = 0;
+			}
+		}
+
+		private void emitTriangle(int a, int b, int c)
+		{
+			ensureCapacity(3 * FLOATS_PER_ENTITY_VERTEX);
+			putStaged(a);
+			putStaged(b);
+			putStaged(c);
+			vertexCount += 3;
+		}
+
+		private void putStaged(int idx)
+		{
+			buffer.put(qx[idx]).put(qy[idx]).put(qz[idx])
+					.put(qu[idx]).put(qv[idx])
+					.put(qh[idx]).put(qd[idx]);
+		}
+
+		private void ensureCapacity(int additionalFloats)
+		{
+			if (buffer.remaining() >= additionalFloats)
+			{
+				return;
+			}
+			int needed = buffer.position() + additionalFloats;
+			int newCap = Math.max(buffer.capacity() * 2, Integer.highestOneBit(needed) << 1);
+			FloatBuffer grown = BufferUtils.createFloatBuffer(newCap);
+			buffer.flip();
+			grown.put(buffer);
+			buffer = grown;
+		}
+	}
+
 	//save and restore touched GL state so GlStateManager and Iris caches remain consistent
 	private record GlSnapshot(
 			boolean blend, int srcRgb, int dstRgb, int srcAlpha, int dstAlpha, int blendEqRgb, int blendEqAlpha,
-			boolean depthTest, boolean depthMask, boolean cull, boolean scissor, boolean stencil,
+			boolean depthTest, boolean depthMask, int depthFunc,
+			boolean cull, boolean scissor, boolean stencil,
 			boolean colorMaskR, boolean colorMaskG, boolean colorMaskB, boolean colorMaskA,
 			int[] viewport, int drawFbo,
-			int program, int vao, int vbo)
+			int program, int vao, int vbo,
+			int activeTexture, int tex2dUnit0, boolean hasSamplers, int samplerUnit0)
 	{
 		static GlSnapshot take()
 		{
@@ -746,6 +1657,13 @@ public final class IronSteelRenderer
 				maskA = mask.get(3) != 0;
 			}
 
+			int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+			boolean hasSamplers = GL.getCapabilities().OpenGL33;
+			GL13.glActiveTexture(GL13.GL_TEXTURE0);
+			int tex2dUnit0 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+			int samplerUnit0 = hasSamplers ? GL11.glGetInteger(GL33.GL_SAMPLER_BINDING) : 0;
+			GL13.glActiveTexture(activeTexture);
+
 			return new GlSnapshot(
 					GL11.glIsEnabled(GL11.GL_BLEND),
 					GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB),
@@ -756,6 +1674,7 @@ public final class IronSteelRenderer
 					GL11.glGetInteger(GL20.GL_BLEND_EQUATION_ALPHA),
 					GL11.glIsEnabled(GL11.GL_DEPTH_TEST),
 					GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK),
+					GL11.glGetInteger(GL11.GL_DEPTH_FUNC),
 					GL11.glIsEnabled(GL11.GL_CULL_FACE),
 					GL11.glIsEnabled(GL11.GL_SCISSOR_TEST),
 					GL11.glIsEnabled(GL11.GL_STENCIL_TEST),
@@ -764,7 +1683,11 @@ public final class IronSteelRenderer
 					GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING),
 					GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM),
 					GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING),
-					GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING));
+					GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING),
+					activeTexture,
+					tex2dUnit0,
+					hasSamplers,
+					samplerUnit0);
 		}
 
 		void restore()
@@ -774,6 +1697,7 @@ public final class IronSteelRenderer
 			GL20.glBlendEquationSeparate(blendEqRgb, blendEqAlpha);
 			setEnabled(GL11.GL_DEPTH_TEST, depthTest);
 			GL11.glDepthMask(depthMask);
+			GL11.glDepthFunc(depthFunc);
 			setEnabled(GL11.GL_CULL_FACE, cull);
 			setEnabled(GL11.GL_SCISSOR_TEST, scissor);
 			setEnabled(GL11.GL_STENCIL_TEST, stencil);
@@ -783,6 +1707,13 @@ public final class IronSteelRenderer
 			GL20.glUseProgram(program);
 			GL30.glBindVertexArray(vao);
 			GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vbo);
+			GL13.glActiveTexture(GL13.GL_TEXTURE0);
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, tex2dUnit0);
+			if (hasSamplers)
+			{
+				GL33.glBindSampler(0, samplerUnit0);
+			}
+			GL13.glActiveTexture(activeTexture);
 		}
 
 		private static void setEnabled(int cap, boolean on)
