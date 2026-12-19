@@ -58,8 +58,22 @@
 
   "item.surgebinding.surge_banner_pattern": "Banner Pattern",
   "item.surgebinding.surge_banner_pattern.desc": "Surges",
+  "block.minecraft.banner.surgebinding.windrunner.white": "White Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.light_gray": "Light Gray Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.gray": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.black": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.brown": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.red": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.orange": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.yellow": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.lime": "Blue Windrunner Glyph",
   "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
-  "block.minecraft.banner.surgebinding.windrunner.light_gray": "Light Gray Open Circle",
+  "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
+  "block.minecraft.banner.surgebinding.windrunner.blue": "Blue Windrunner Glyph",
 
 
   "entity.surgebinding.chull": "Chull",
@@ -133,7 +147,5 @@
   "manifestation.surgebinding.transformation": "Transformation",
   "manifestation.surgebinding.transformation.description": "Needs description",
   "manifestation.surgebinding.transportation": "Transportation",
-  "manifestation.surgebinding.transportation.description": "Needs description",
-
-
+  "manifestation.surgebinding.transportation.description": "Needs description"
 }

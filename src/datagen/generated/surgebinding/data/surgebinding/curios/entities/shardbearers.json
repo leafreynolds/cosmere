@@ -1,10 +1,10 @@
 {
   "entities": [
+    "minecraft:vindicator",
+    "minecraft:villager",
     "minecraft:armor_stand",
     "minecraft:pillager",
-    "minecraft:player",
-    "minecraft:vindicator",
-    "minecraft:villager"
+    "minecraft:player"
   ],
   "slots": [
     "shardplate"

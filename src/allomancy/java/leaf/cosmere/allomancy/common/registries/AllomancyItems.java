@@ -13,6 +13,8 @@ import leaf.cosmere.common.registration.impl.ItemDeferredRegister;
 import leaf.cosmere.common.registration.impl.ItemRegistryObject;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.BannerPatternItem;
+import net.minecraft.world.item.Item;
 
 public class AllomancyItems
 {
@@ -22,5 +24,7 @@ public class AllomancyItems
 
 	public static final ItemRegistryObject<MetalVialItem> METAL_VIAL = ITEMS.register("metal_vial", MetalVialItem::new);
 	public static final ItemRegistryObject<MistcloakItem> MISTCLOAK = ITEMS.register("mistcloak", () -> new MistcloakItem(PropTypes.Items.MISTCLOAK.get()));
+
+	public static final ItemRegistryObject<BannerPatternItem> ALLOMANCY_BANNER_PATTERN = ITEMS.register("allomancy_banner_pattern", () -> new BannerPatternItem(AllomancyTags.BannerPatterns.PATTERN_ITEM_ALLOMANCY, new Item.Properties().stacksTo(1)));
 
 }
