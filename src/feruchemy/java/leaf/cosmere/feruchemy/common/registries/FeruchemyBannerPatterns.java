@@ -34,4 +34,8 @@ public class FeruchemyBannerPatterns
 	public static final RegistryObject<BannerPattern> GOLD = BANNER_PATTERNS.register("gold", () -> new BannerPattern("ta3"));
 	public static final RegistryObject<BannerPattern> ELECTRUM = BANNER_PATTERNS.register("electrum", () -> new BannerPattern("ta4"));
 
+	public static final RegistryObject<BannerPattern> LERASIUM = BANNER_PATTERNS.register("lerasium", () -> new BannerPattern("ga1"));
+	public static final RegistryObject<BannerPattern> ATIUM = BANNER_PATTERNS.register("atium", () -> new BannerPattern("ga2"));
+	public static final RegistryObject<BannerPattern> HARMONIUM = BANNER_PATTERNS.register("harmonium", () -> new BannerPattern("ga3"));
+
 }

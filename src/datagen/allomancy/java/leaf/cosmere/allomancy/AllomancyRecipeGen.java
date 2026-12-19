@@ -47,6 +47,14 @@ public class AllomancyRecipeGen extends BaseRecipeProvider implements ICondition
 				.special(AllomancyRecipes.VIAL_MIX.get())
 				.save(consumer, Allomancy.rl("vial_mixing").toString());
 
+		ShapelessRecipeBuilder
+				.shapeless(RecipeCategory.MISC, AllomancyItems.ALLOMANCY_BANNER_PATTERN)
+				.requires(Items.PAPER)
+				.requires(Tags.Items.NUGGETS)
+				.group("misc")
+				.unlockedBy("has_material", has(Tags.Items.NUGGETS))
+				.save(consumer);
+
 	}
 
 	@Override

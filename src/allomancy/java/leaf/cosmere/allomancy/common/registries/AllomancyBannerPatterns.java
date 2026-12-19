@@ -33,4 +33,10 @@ public class AllomancyBannerPatterns
 	public static final RegistryObject<BannerPattern> BENDALLOY = BANNER_PATTERNS.register("bendalloy", () -> new BannerPattern("tm2"));
 	public static final RegistryObject<BannerPattern> GOLD = BANNER_PATTERNS.register("gold", () -> new BannerPattern("tm3"));
 	public static final RegistryObject<BannerPattern> ELECTRUM = BANNER_PATTERNS.register("electrum", () -> new BannerPattern("tm4"));
+
+	public static final RegistryObject<BannerPattern> LERASIUM = BANNER_PATTERNS.register("lerasium", () -> new BannerPattern("gm1"));
+	public static final RegistryObject<BannerPattern> ATIUM = BANNER_PATTERNS.register("atium", () -> new BannerPattern("gm2"));
+	public static final RegistryObject<BannerPattern> MALATIUM = BANNER_PATTERNS.register("malatium", () -> new BannerPattern("gm3"));
+	public static final RegistryObject<BannerPattern> HARMONIUM = BANNER_PATTERNS.register("harmonium", () -> new BannerPattern("gm4"));
+
 }
