@@ -6,8 +6,6 @@ package leaf.cosmere.allomancy.common.capabilities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import leaf.cosmere.allomancy.client.gui.AllomancySpiritwebMenu;
-import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
-import leaf.cosmere.allomancy.client.metalScanning.ScanResult;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
 import leaf.cosmere.allomancy.common.datamaps.AllomancyDataMaps;
@@ -22,9 +20,7 @@ import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
 import leaf.cosmere.api.helpers.DrawHelper;
-import leaf.cosmere.api.helpers.LashPose;
 import leaf.cosmere.api.helpers.PlayerHelper;
-import leaf.cosmere.api.helpers.RotationHelper;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.client.gui.SpiritwebRegistry;
@@ -33,17 +29,14 @@ import leaf.cosmere.common.registration.impl.AttributeRegistryObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -256,58 +249,10 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	@Override
 	public void renderWorldEffects(ISpiritweb spiritweb, RenderLevelStageEvent event)
 	{
-		AllomancyIronSteel ironAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.IRON).get();
-		AllomancyIronSteel steelAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.STEEL).get();
 		AllomancyTin tinAllomancy = (AllomancyTin) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.TIN).get();
-
 		PoseStack viewModelStack = event.getPoseStack();
 
-		//if user has iron or steel manifestation
-		if (spiritweb.hasManifestation(ironAllomancy) || spiritweb.hasManifestation(steelAllomancy))
-		{
-			//is zero if the manifestation is not active.
-			int range = Math.max(ironAllomancy.getRange(spiritweb), steelAllomancy.getRange(spiritweb));
-
-			if (range > 0)
-			{
-				Minecraft.getInstance().getProfiler().push("cosmere-getDrawLines");
-				//todo - does this mean it's wrong on the first check? probably doesn't matter
-				IronSteelLinesThread.getInstance().setScanRange(range);
-				ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
-				Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
-
-				float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
-				LivingEntity living = spiritweb.getLiving();
-				//a chest point under the eyes, moved with the body when a lashed radiant flies head first
-				Vec3 eyes = new Vec3(0, living.getEyeHeight(), 0);
-				Vec3 chest = LashPose.posed(living, partial, eyes.add(0, -0.6, 0)).subtract(eyes);
-				Vec3 originPoint = RotationHelper.bodyPoint(living.getLightProbePosition(partial), RotationHelper.bodyRotation(living, partial), chest.x, chest.y, chest.z);
-
-				final Boolean drawMetalLines = AllomancyConfigs.CLIENT.drawMetalLines.get();
-				if (drawMetalLines && !scanResult.foundEntities.isEmpty())
-				{
-					DrawHelper.drawLinesFromPoint(viewModelStack, originPoint, range, Color.BLUE, scanResult.foundEntities, closestMetalObject);
-				}
-				if (drawMetalLines && !scanResult.clusterResults.isEmpty())
-				{
-					DrawHelper.drawLinesFromPoint(viewModelStack, originPoint, range, Color.BLUE, scanResult.clusterCenters, closestMetalObject);
-				}
-				if (AllomancyConfigs.CLIENT.drawMetalBoxes.get() && !scanResult.foundBlocks.isEmpty())
-				{
-					if (scanResult.hasTargetedCluster)
-					{
-						DrawHelper.drawBlocksAtPoint(viewModelStack, Color.BLUE, scanResult.foundBlocks, range, closestMetalObject, scanResult.targetedCluster.getBlocks());
-					}
-					else
-					{
-						DrawHelper.drawBlocksAtPoint(viewModelStack, Color.BLUE, scanResult.foundBlocks, range, closestMetalObject, new ArrayList<>());
-					}
-				}
-
-				Minecraft.getInstance().getProfiler().pop();
-			}
-		}
-
+		//iron/steel lines and block highlights are rendered by IronSteelRenderer at AFTER_LEVEL
 		if (spiritweb.hasManifestation(tinAllomancy))
 		{
 			viewModelStack.last().pose().get(event.getPoseStack().last().pose());   // not sure that get() is right here

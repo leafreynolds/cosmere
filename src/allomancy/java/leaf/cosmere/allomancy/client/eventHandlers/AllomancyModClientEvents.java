@@ -8,6 +8,7 @@ import leaf.cosmere.allomancy.client.gui.CoinPouchContainerScreen;
 import leaf.cosmere.allomancy.client.mists.MistRenderer;
 import leaf.cosmere.allomancy.client.render.AllomancyLayerDefinitions;
 import leaf.cosmere.allomancy.client.render.AllomancyRenderers;
+import leaf.cosmere.allomancy.client.render.IronSteelRenderer;
 import leaf.cosmere.allomancy.client.render.model.MistcloakModel;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.coinpouch.CoinPouchContainerMenu;
@@ -73,11 +74,12 @@ public class AllomancyModClientEvents
 		evt.registerLayerDefinition(AllomancyLayerDefinitions.MISTCLOAK, MistcloakModel::createBodyLayer);
 	}
 
-	//mist shaders
+	//mist and iron/steel shaders
 	@SubscribeEvent
 	public static void registerShaders(RegisterShadersEvent event)
 	{
 		MistRenderer.registerShaders(event);
+		IronSteelRenderer.registerShaders(event);
 	}
 
 	/* todo - re setup power icon registration

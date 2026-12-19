@@ -37,6 +37,7 @@ public class DrawHelper
 {
 
 	//Draw our allomancy lines
+	@Deprecated
 	public static void drawLinesFromPoint(PoseStack poseStack, Vec3 originPoint, float range, Color color, List<Vec3> lineEndPositions, Vec3 highlightVector)
 	{
 		poseStack.pushPose();
@@ -178,6 +179,7 @@ public class DrawHelper
 				.setNormal(normal, 0.0F, 1.0F, 0.0F);
 	}
 
+	@Deprecated
 	public static void drawBlocksAtPoint(PoseStack poseStack, Color color, List<BlockPos> blockPosList, float range, Vec3 highlightVector, ArrayList<BlockPos> targetedClusterBlockList)
 	{
 		poseStack.pushPose();
@@ -300,7 +302,9 @@ public class DrawHelper
 	//Special thanks to Chisels and Bits for showing how this works
 	public enum CosmereAPIRenderTypes
 	{
+		@Deprecated
 		LINE_OVERLAY(() -> Internal.LINE_OVERLAY),
+		@Deprecated
 		BLOCK_OVERLAY(() -> Internal.BLOCK_OVERLAY);
 
 		private final Supplier<RenderType> typeSupplier;
