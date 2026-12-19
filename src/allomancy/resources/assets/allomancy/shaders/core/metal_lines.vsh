@@ -17,6 +17,7 @@ const float AA_PAD_PX = 0.5;
 
 smooth out float lineAlong;
 noperspective out float lineAcross;
+noperspective out float linePx;
 flat out float distRatio;
 flat out float highlighted;
 flat out float weight;
@@ -83,6 +84,8 @@ void main()
     gl_Position = clip;
     lineAlong = u;
     lineAcross = Corner.y;
+    // pixel distance from the target end so near-plane clipping at the origin does not shift the grain
+    linePx = (1.0 - Corner.x) * segLen;
     distRatio = ratio;
     highlighted = LineMeta.x;
     weight = LineMeta.y;

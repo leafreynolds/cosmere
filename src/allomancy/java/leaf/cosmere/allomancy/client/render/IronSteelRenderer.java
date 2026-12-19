@@ -18,6 +18,7 @@ import leaf.cosmere.api.helpers.RotationHelper;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.registry.CosmereAttachmentsRegistry;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
@@ -74,6 +75,7 @@ public final class IronSteelRenderer
 	private static final int BOX_STRIDE_BYTES = FLOATS_PER_BOX * Float.BYTES;
 
 	private static final int INITIAL_CAPACITY = 128;
+	private static final long START = Util.getMillis();
 
 	private static int lineProgram;
 	private static int boxProgram;
@@ -422,6 +424,7 @@ public final class IronSteelRenderer
 					GL15.glBufferData(GL15.GL_ARRAY_BUFFER, lineInstances, GL15.GL_STREAM_DRAW);
 
 					GL20.glUseProgram(lineProgram);
+					float time = (float) ((Util.getMillis() - START) % 100_000_000L / 1000D);
 					setMat(lineProgram, LINE_LOCS, "ModelViewMat", modelView);
 					setMat(lineProgram, LINE_LOCS, "ProjMat", projection);
 					set3(lineProgram, LINE_LOCS, "Origin", originRel);
@@ -429,6 +432,7 @@ public final class IronSteelRenderer
 					set1(lineProgram, LINE_LOCS, "Near", GameRenderer.PROJECTION_Z_NEAR);
 					set1(lineProgram, LINE_LOCS, "Range", range);
 					set1(lineProgram, LINE_LOCS, "LineWidth", DEFAULT_LINE_WIDTH);
+					set1(lineProgram, LINE_LOCS, "Time", time);
 
 					GL30.glBindVertexArray(lineVao);
 					GL31.glDrawArraysInstanced(GL11.GL_TRIANGLE_STRIP, 0, 4, lineCount);
