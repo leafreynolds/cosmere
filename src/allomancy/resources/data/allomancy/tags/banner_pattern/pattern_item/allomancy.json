@@ -1,0 +1,24 @@
+{
+  "values": [
+    "allomancy:iron",
+    "allomancy:steel",
+    "allomancy:tin",
+    "allomancy:pewter",
+    "allomancy:zinc",
+    "allomancy:brass",
+    "allomancy:copper",
+    "allomancy:bronze",
+    "allomancy:chromium",
+    "allomancy:nicrosil",
+    "allomancy:aluminum",
+    "allomancy:duralumin",
+    "allomancy:cadmium",
+    "allomancy:bendalloy",
+    "allomancy:gold",
+    "allomancy:electrum",
+    "allomancy:lerasium",
+    "allomancy:atium",
+    "allomancy:malatium",
+    "allomancy:harmonium"
+  ]
+}

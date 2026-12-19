@@ -13,11 +13,17 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.common.data.ForgeItemTagsProvider;
 
 import java.util.function.Consumer;
 
@@ -41,6 +47,13 @@ public class FeruchemyRecipeGen extends BaseRecipeProvider implements ICondition
 		{
 			addBasicMetalmindRecipes(consumer, metalType);
 		}
+
+		ShapelessRecipeBuilder
+				.shapeless(RecipeCategory.MISC,FeruchemyItems.FERUCHEMY_BANNER_PATTERN)
+				.requires(Items.PAPER)
+				.requires(Tags.Items.INGOTS)
+				.unlockedBy("has_material", has(Tags.Items.INGOTS))
+				.save(consumer);
 	}
 
 	protected static void addBasicMetalmindRecipes(Consumer<FinishedRecipe> consumer, Metals.MetalType metalType)

@@ -1,4 +1,5 @@
-// 1.20.1	2024-10-09T13:22:13.3756835	Recipes
+// 1.20.1	2026-12-20T02:29:01.3070516	Recipes
+f8d4c91b516fdce3664bf3c05ef58890a56b4662 data/feruchemy/advancements/recipes/misc/feruchemy_banner_pattern.json
 b504c331ba025516b9585ca99f428ba41e8cb6dc data/feruchemy/advancements/recipes/tools/aluminum_bracelet_metalmind.json
 81222d13d16c275a43d5b457452d8b8b882f4d3a data/feruchemy/advancements/recipes/tools/aluminum_necklace_metalmind.json
 21951c706c32c4bd9e7615336cdc5f618896c24a data/feruchemy/advancements/recipes/tools/aluminum_ring_metalmind.json
@@ -80,6 +81,7 @@ e54d8de25c2aa1ca7f534ab97da5b3a0edd12e90 data/feruchemy/recipes/duralumin_neckla
 6edf8d677f4e28544a3dfcf4032af0e71dd259ca data/feruchemy/recipes/electrum_bracelet_metalmind.json
 ab1d33609668e83ea621738e02355187edf03681 data/feruchemy/recipes/electrum_necklace_metalmind.json
 0489b37762f53fa30d8aa158b850988a6c73e1f8 data/feruchemy/recipes/electrum_ring_metalmind.json
+22386ac8d66a59c8551784119fc6b6ed975e7dc9 data/feruchemy/recipes/feruchemy_banner_pattern.json
 662412b62176477449c243a207f55c2f71010c72 data/feruchemy/recipes/gold_bracelet_metalmind.json
 80952ba5ceb07070e691aa1f905620cb2b723468 data/feruchemy/recipes/gold_necklace_metalmind.json
 2c1385cb471e585634777452b94e9725c5c6fa9e data/feruchemy/recipes/gold_ring_metalmind.json

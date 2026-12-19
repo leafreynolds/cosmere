@@ -1,7 +1,9 @@
-// 1.20.1	2026-05-02T23:37:02.49612847	Recipes
+// 1.20.1	2026-12-20T02:23:23.809162	Recipes
 445aa9f7a583225384441480a5bbeb7fe0b2e4da data/allomancy/advancements/recipes/combat/mistcloak.json
+f93b9e087f3091acbc6ae0ca7e48b4b608f5dda7 data/allomancy/advancements/recipes/misc/allomancy_banner_pattern.json
 2ab76b8b72d83f1207051efc1cb9174ae9ae4a61 data/allomancy/advancements/recipes/tools/coin_pouch.json
 ff01905c7528be493d7b447b09e20762cd818089 data/allomancy/advancements/recipes/tools/metal_vial.json
+abb969a50b3bc3b27bd33b54e7b978aef4ece140 data/allomancy/recipes/allomancy_banner_pattern.json
 97699dc7b7a7cd857564421ad0cafff04b654089 data/allomancy/recipes/coin_pouch.json
 8ad78df11acb7d92cf1169192b00ab592dc78b93 data/allomancy/recipes/metal_vial.json
 08f1f6f97e7fca3553d79b739ffb4ec0038a3230 data/allomancy/recipes/mistcloak.json

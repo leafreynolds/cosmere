@@ -11,16 +11,24 @@ import leaf.cosmere.api.providers.IEntityTypeProvider;
 import leaf.cosmere.api.text.StringHelper;
 import leaf.cosmere.common.registration.impl.ManifestationRegistryObject;
 import leaf.cosmere.surgebinding.common.Surgebinding;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingBannerPatterns;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingEntityTypes;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingItems;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraftforge.common.data.LanguageProvider;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import org.apache.commons.lang3.StringUtils;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static leaf.cosmere.api.Constants.Strings.*;
 import static leaf.cosmere.surgebinding.common.registries.SurgebindingAttributes.SURGEBINDING_ATTRIBUTES;
@@ -53,6 +61,7 @@ public class SurgebindingEngLangGen extends LanguageProvider
 		addCommands();
 		addKeybindings();
 		addStats();
+		addBannerPattern();
 
 	}
 
@@ -189,5 +198,23 @@ public class SurgebindingEngLangGen extends LanguageProvider
 	private void addStats()
 	{
 
+	}
+
+	private void addBannerPattern()
+	{
+		for (RegistryObject<BannerPattern> bannerPattern : SurgebindingBannerPatterns.BANNER_PATTERNS.getEntries())
+		{
+			String bannerName = Arrays.stream(bannerPattern.getKey().location().getPath().split("_"))
+					.map(StringUtils::capitalize)
+					.collect(Collectors.joining(" "));
+			for (DyeColor color : DyeColor.values())
+			{
+				String colorName = Arrays.stream(color.getName().split("_"))
+						.map(StringUtils::capitalize)
+						.collect(Collectors.joining(" "));
+				String translationKey = "block.minecraft.banner.surgebinding."+ bannerPattern.getKey().location().getPath()+"." + color.getName();
+				add(translationKey, colorName + " " + bannerName + " Glyph");
+			}
+		}
 	}
 }

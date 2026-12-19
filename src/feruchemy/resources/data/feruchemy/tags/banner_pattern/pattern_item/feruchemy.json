@@ -1,0 +1,23 @@
+{
+  "values": [
+    "feruchemy:iron",
+    "feruchemy:steel",
+    "feruchemy:tin",
+    "feruchemy:pewter",
+    "feruchemy:zinc",
+    "feruchemy:brass",
+    "feruchemy:copper",
+    "feruchemy:bronze",
+    "feruchemy:chromium",
+    "feruchemy:nicrosil",
+    "feruchemy:aluminum",
+    "feruchemy:duralumin",
+    "feruchemy:cadmium",
+    "feruchemy:bendalloy",
+    "feruchemy:gold",
+    "feruchemy:electrum",
+    "feruchemy:lerasium",
+    "feruchemy:atium",
+    "feruchemy:harmonium"
+  ]
+}
