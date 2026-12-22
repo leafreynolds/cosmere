@@ -2,7 +2,6 @@
 
 const vec3 BASE_COLOR = vec3(0.0, 0.0, 1.0);          // #0000ff
 const vec3 HIGHLIGHT_COLOR = vec3(0.4, 0.698039, 1.0); // #66b2ff
-const float BASE_ALPHA = 0.35;
 
 uniform sampler2D MaskSampler;
 
@@ -17,9 +16,10 @@ void main()
         discard;
     }
 
+    float baseAlpha = mask.r;
     float highlighted = mask.g;
     float distRatio = mask.b;
-    float alpha = BASE_ALPHA * clamp(1.0 - distRatio, 0.0, 1.0);
+    float alpha = baseAlpha * clamp(1.0 - distRatio, 0.0, 1.0);
     if (alpha <= 0.001)
     {
         discard;

@@ -3,7 +3,7 @@
 uniform sampler2D Sampler0;
 
 in vec2 texCoord;
-in vec2 entityMeta;
+in vec3 entityMeta;
 
 out vec4 fragColor;
 
@@ -14,6 +14,6 @@ void main()
         discard;
     }
 
-    // R = coverage, G = highlighted, B = distRatio, A = mask valid
-    fragColor = vec4(1.0, entityMeta.x, entityMeta.y, 1.0);
+    // R = baseAlpha, G = highlighted, B = distRatio, A = mask valid
+    fragColor = vec4(entityMeta.z, entityMeta.x, entityMeta.y, 1.0);
 }

@@ -32,7 +32,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -41,6 +44,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BellBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -48,6 +55,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
@@ -80,40 +88,32 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-//shader passes for Iron/Steel metal lines, block highlights, and entity-shaped dropped item highlights
+//shader passes for Iron/Steel metal lines and model-accurate block/entity highlights
 @EventBusSubscriber(modid = Allomancy.MODID, value = Dist.CLIENT)
 public final class IronSteelRenderer
 {
 	private static final String LINE_SHADER = "metal_lines";
-	private static final String BOX_SHADER = "metal_boxes";
 	private static final String ENTITY_MASK_SHADER = "metal_entity_mask";
 	private static final String ENTITY_SHADER = "metal_entities";
 	private static final float DEFAULT_LINE_WIDTH = 2.5F;
+	private static final float BLOCK_BASE_ALPHA = 0.28F;
+	private static final float ENTITY_BASE_ALPHA = 0.35F;
 
 	//line instance: TargetPos (vec3) + LineMeta (highlighted, weight)
 	private static final int FLOATS_PER_LINE = 5;
 	private static final int LINE_STRIDE_BYTES = FLOATS_PER_LINE * Float.BYTES;
 
-	//cube vertex: CornerPos (vec3) + FaceNormal (vec3) + FaceUv (vec2)
-	private static final int CUBE_VERTEX_COUNT = 36;
-	private static final int CUBE_VERTEX_STRIDE_BYTES = 8 * Float.BYTES;
-	//box instance: BoxPos (vec3) + Highlighted (float)
-	private static final int FLOATS_PER_BOX = 4;
-	private static final int BOX_STRIDE_BYTES = FLOATS_PER_BOX * Float.BYTES;
-
-	//entity mask vertex: Position (vec3) + UV0 (vec2) + EntityMeta (highlighted, distRatio)
-	private static final int FLOATS_PER_ENTITY_VERTEX = 7;
+	//mask vertex: Position (vec3) + UV0 (vec2) + EntityMeta (highlighted, distRatio, baseAlpha)
+	private static final int FLOATS_PER_ENTITY_VERTEX = 8;
 	private static final int ENTITY_VERTEX_STRIDE_BYTES = FLOATS_PER_ENTITY_VERTEX * Float.BYTES;
 
 	private static final int INITIAL_CAPACITY = 128;
 	private static final long START = Util.getMillis();
 
 	private static int lineProgram;
-	private static int boxProgram;
 	private static int entityMaskProgram;
 	private static int entityProgram;
 	private static final Object2IntOpenHashMap<String> LINE_LOCS = createLocMap();
-	private static final Object2IntOpenHashMap<String> BOX_LOCS = createLocMap();
 	private static final Object2IntOpenHashMap<String> ENTITY_MASK_LOCS = createLocMap();
 	private static final Object2IntOpenHashMap<String> ENTITY_LOCS = createLocMap();
 
@@ -121,11 +121,6 @@ public final class IronSteelRenderer
 	private static int lineQuadVbo;
 	private static int lineInstanceVbo;
 	private static FloatBuffer lineInstanceBuffer;
-
-	private static int boxVao;
-	private static int boxCubeVbo;
-	private static int boxInstanceVbo;
-	private static FloatBuffer boxInstanceBuffer;
 
 	private static int entityMeshVao;
 	private static int entityMeshVbo;
@@ -149,6 +144,7 @@ public final class IronSteelRenderer
 	private static boolean instancingUnsupported;
 	private static boolean loggedGlError;
 	private static boolean loggedEntityRenderError;
+	private static boolean loggedBlockRenderError;
 
 	private IronSteelRenderer()
 	{
@@ -169,6 +165,7 @@ public final class IronSteelRenderer
 		instancingUnsupported = false;
 		loggedGlError = false;
 		loggedEntityRenderError = false;
+		loggedBlockRenderError = false;
 		ResourceProvider provider = event.getResourceProvider();
 
 		try
@@ -178,15 +175,6 @@ public final class IronSteelRenderer
 		catch (Exception e)
 		{
 			CosmereAPI.logger.error("Metal lines shader failed to load", e);
-		}
-
-		try
-		{
-			boxProgram = loadProgram(provider, BOX_SHADER, "CornerPos", "FaceNormal", "FaceUv", "BoxPos", "Highlighted");
-		}
-		catch (Exception e)
-		{
-			CosmereAPI.logger.error("Metal boxes shader failed to load", e);
 		}
 
 		try
@@ -215,11 +203,6 @@ public final class IronSteelRenderer
 			GL20.glDeleteProgram(lineProgram);
 			lineProgram = 0;
 		}
-		if (boxProgram != 0)
-		{
-			GL20.glDeleteProgram(boxProgram);
-			boxProgram = 0;
-		}
 		if (entityMaskProgram != 0)
 		{
 			GL20.glDeleteProgram(entityMaskProgram);
@@ -231,7 +214,6 @@ public final class IronSteelRenderer
 			entityProgram = 0;
 		}
 		LINE_LOCS.clear();
-		BOX_LOCS.clear();
 		ENTITY_MASK_LOCS.clear();
 		ENTITY_LOCS.clear();
 	}
@@ -367,23 +349,6 @@ public final class IronSteelRenderer
 		}
 		lineInstanceBuffer = null;
 
-		if (boxVao != 0)
-		{
-			GL30.glDeleteVertexArrays(boxVao);
-			boxVao = 0;
-		}
-		if (boxCubeVbo != 0)
-		{
-			GL15.glDeleteBuffers(boxCubeVbo);
-			boxCubeVbo = 0;
-		}
-		if (boxInstanceVbo != 0)
-		{
-			GL15.glDeleteBuffers(boxInstanceVbo);
-			boxInstanceVbo = 0;
-		}
-		boxInstanceBuffer = null;
-
 		if (entityMeshVao != 0)
 		{
 			GL30.glDeleteVertexArrays(entityMeshVao);
@@ -438,7 +403,7 @@ public final class IronSteelRenderer
 		CAPTURED_EQUIPMENT_IDS.add(entity.getId());
 		return rt ->
 		{
-			VertexConsumer extra = ENTITY_COLLECTOR.getBuffer(rt, target.highlighted(), target.distRatio());
+			VertexConsumer extra = ENTITY_COLLECTOR.getBuffer(rt, target.highlighted(), target.distRatio(), ENTITY_BASE_ALPHA);
 			if (original == NOOP_BUFFER_SOURCE)
 			{
 				return extra;
@@ -551,9 +516,9 @@ public final class IronSteelRenderer
 		IronSteelLinesThread.getInstance().setScanRange(range);
 
 		boolean drawLines = !instancingUnsupported && lineProgram != 0 && AllomancyConfigs.CLIENT.drawMetalLines.get();
-		boolean drawBoxes = !instancingUnsupported && boxProgram != 0 && AllomancyConfigs.CLIENT.drawMetalBoxes.get();
+		boolean drawBlocks = entityMaskProgram != 0 && entityProgram != 0 && AllomancyConfigs.CLIENT.drawMetalBoxes.get();
 		boolean drawEntities = entityMaskProgram != 0 && entityProgram != 0 && AllomancyConfigs.CLIENT.drawMetalEntities.get();
-		if (!drawLines && !drawBoxes && !drawEntities)
+		if (!drawLines && !drawBlocks && !drawEntities)
 		{
 			framePrepared = false;
 			return;
@@ -581,11 +546,11 @@ public final class IronSteelRenderer
 			Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
 
 			int lineCount = drawLines ? scanResult.foundEntities.size() + scanResult.clusterResults.size() : 0;
-			int boxCount = drawBoxes ? scanResult.foundBlocks.size() : 0;
+			int blockCount = drawBlocks ? scanResult.foundBlocks.size() : 0;
 			int rawEntityCount = drawEntities
 					? scanResult.foundFullEntities.size() + scanResult.foundEquipmentEntities.size()
 					: 0;
-			if (lineCount == 0 && boxCount == 0 && rawEntityCount == 0 && !ENTITY_COLLECTOR.hasPendingOrStored())
+			if (lineCount == 0 && blockCount == 0 && rawEntityCount == 0 && !ENTITY_COLLECTOR.hasPendingOrStored())
 			{
 				return;
 			}
@@ -593,10 +558,23 @@ public final class IronSteelRenderer
 			Vec3 cam = event.getCamera().getPosition();
 			float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
 
-			FloatBuffer boxInstances = boxCount > 0 ? packBoxInstances(scanResult, closestMetalObject, cam, boxCount) : null;
 			FloatBuffer lineInstances = lineCount > 0 ? packLineInstances(scanResult, closestMetalObject, cam, lineCount) : null;
-			boolean hasEntityMeshes = drawEntities && collectRemainingEntityMeshes(mc, scanResult, closestMetalObject, cam, range, partial);
-			if (lineCount == 0 && boxCount == 0 && !hasEntityMeshes)
+			if (blockCount > 0)
+			{
+				collectBlockMeshes(mc, scanResult, closestMetalObject, cam, range, partial);
+			}
+			if (drawEntities)
+			{
+				collectRemainingEntityMeshes(mc, scanResult, closestMetalObject, cam, range, partial);
+			}
+			else
+			{
+				ACTIVE_EQUIPMENT_TARGETS.clear();
+				CAPTURED_EQUIPMENT_IDS.clear();
+			}
+			ENTITY_COLLECTOR.finish();
+			boolean hasMaskMeshes = ENTITY_COLLECTOR.hasVertices();
+			if (lineCount == 0 && !hasMaskMeshes)
 			{
 				return;
 			}
@@ -623,13 +601,13 @@ public final class IronSteelRenderer
 				Matrix4f projection = event.getProjectionMatrix();
 
 				boolean maskRendered = false;
-				if (hasEntityMeshes && ensureEntityBuffers() && ensureMaskTarget(main.width, main.height))
+				if (hasMaskMeshes && ensureEntityBuffers() && ensureMaskTarget(main.width, main.height))
 				{
 					renderEntityMask(mc, modelView, projection, saved.hasSamplers);
 					maskRendered = true;
 				}
 
-				boolean instancedReady = (boxCount > 0 || lineCount > 0) && ensureInstancedBuffers();
+				boolean instancedReady = lineCount > 0 && ensureInstancedBuffers();
 
 				int targetFbo = saved.drawFbo != 0 ? saved.drawFbo : main.frameBufferId;
 				GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, targetFbo);
@@ -647,20 +625,6 @@ public final class IronSteelRenderer
 				GL14.glBlendFuncSeparate(
 						GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
 						GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-
-				if (instancedReady && boxCount > 0)
-				{
-					GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, boxInstanceVbo);
-					GL15.glBufferData(GL15.GL_ARRAY_BUFFER, boxInstances, GL15.GL_STREAM_DRAW);
-
-					GL20.glUseProgram(boxProgram);
-					setMat(boxProgram, BOX_LOCS, "ModelViewMat", modelView);
-					setMat(boxProgram, BOX_LOCS, "ProjMat", projection);
-					set1(boxProgram, BOX_LOCS, "Range", range);
-
-					GL30.glBindVertexArray(boxVao);
-					GL31.glDrawArraysInstanced(GL11.GL_TRIANGLES, 0, CUBE_VERTEX_COUNT, boxCount);
-				}
 
 				if (maskRendered)
 				{
@@ -711,7 +675,95 @@ public final class IronSteelRenderer
 		}
 	}
 
-	private static boolean collectRemainingEntityMeshes(
+	private static void collectBlockMeshes(
+			Minecraft mc,
+			ScanResult scanResult,
+			Vec3 closestMetalObject,
+			Vec3 cam,
+			float range,
+			float partial)
+	{
+		Set<BlockPos> targetedBlocks = scanResult.hasTargetedCluster && scanResult.targetedCluster != null
+				? new HashSet<>(scanResult.targetedCluster.getBlocks())
+				: Collections.emptySet();
+
+		BlockRenderDispatcher blockRenderer = mc.getBlockRenderer();
+		PoseStack poseStack = new PoseStack();
+
+		for (BlockPos blockPos : scanResult.foundBlocks)
+		{
+			BlockState state = mc.level.getBlockState(blockPos);
+			if (state.isAir())
+			{
+				continue;
+			}
+
+			double cx = blockPos.getX() + 0.5D - cam.x;
+			double cy = blockPos.getY() + 0.5D - cam.y;
+			double cz = blockPos.getZ() + 0.5D - cam.z;
+			float distRatio = (float) (Math.sqrt(cx * cx + cy * cy + cz * cz) / Math.max(range, 0.001F));
+			if (distRatio >= 1.0F)
+			{
+				continue;
+			}
+
+			float highlighted = (closestMetalObject != null
+					&& (targetedBlocks.contains(blockPos) || blockPos.getCenter().equals(closestMetalObject)))
+					? 1.0F : 0.0F;
+
+			Vec3 offset = state.getOffset(mc.level, blockPos);
+			poseStack.pushPose();
+			poseStack.translate(
+					blockPos.getX() - cam.x + offset.x,
+					blockPos.getY() - cam.y + offset.y,
+					blockPos.getZ() - cam.z + offset.z);
+
+			ENTITY_COLLECTOR.beginBlock(highlighted, distRatio);
+
+			RenderShape shape = state.getRenderShape();
+			if (shape == RenderShape.MODEL)
+			{
+				BakedModel model = blockRenderer.getBlockModel(state);
+				ModelData modelData = mc.level.getModelData(blockPos);
+				VertexConsumer consumer = ENTITY_COLLECTOR.getBuffer(RenderType.cutout());
+				//renderModel skips neighbor face-culling (so buried metal blocks stay visible) and skips AO/light sampling
+				blockRenderer.getModelRenderer().renderModel(
+						poseStack.last(),
+						consumer,
+						state,
+						model,
+						1F, 1F, 1F,
+						LightTexture.FULL_BRIGHT,
+						OverlayTexture.NO_OVERLAY,
+						modelData,
+						null);
+			}
+
+			if (state.hasBlockEntity())
+			{
+				BlockEntity be = mc.level.getBlockEntity(blockPos);
+				if (be != null && (shape == RenderShape.ENTITYBLOCK_ANIMATED || be instanceof BellBlockEntity))
+				{
+					try
+					{
+						mc.getBlockEntityRenderDispatcher().render(be, partial, poseStack, ENTITY_COLLECTOR);
+					}
+					catch (Exception e)
+					{
+						if (!loggedBlockRenderError)
+						{
+							loggedBlockRenderError = true;
+							CosmereAPI.logger.warn("Failed to capture metal block entity geometry for highlight", e);
+						}
+					}
+				}
+			}
+
+			poseStack.popPose();
+		}
+	}
+
+	private static void collectRemainingEntityMeshes(
 			Minecraft mc,
 			ScanResult scanResult,
 			Vec3 closestMetalObject,
@@ -827,8 +879,6 @@ public final class IronSteelRenderer
 
 		ACTIVE_EQUIPMENT_TARGETS.clear();
 		CAPTURED_EQUIPMENT_IDS.clear();
-		ENTITY_COLLECTOR.finish();
-		return ENTITY_COLLECTOR.hasVertices();
 	}
 
 	private static void renderEntityMask(Minecraft mc, Matrix4f modelView, Matrix4f projection, boolean hasSamplers)
@@ -926,34 +976,6 @@ public final class IronSteelRenderer
 		return lineInstanceBuffer;
 	}
 
-	private static FloatBuffer packBoxInstances(ScanResult scanResult, Vec3 closestMetalObject, Vec3 cam, int totalBoxes)
-	{
-		int requiredFloats = totalBoxes * FLOATS_PER_BOX;
-		if (boxInstanceBuffer == null || boxInstanceBuffer.capacity() < requiredFloats)
-		{
-			int cap = Math.max(INITIAL_CAPACITY * FLOATS_PER_BOX, Integer.highestOneBit(requiredFloats) << 1);
-			boxInstanceBuffer = BufferUtils.createFloatBuffer(cap);
-		}
-		boxInstanceBuffer.clear();
-
-		Set<BlockPos> targetedBlocks = scanResult.hasTargetedCluster && scanResult.targetedCluster != null
-				? new HashSet<>(scanResult.targetedCluster.getBlocks())
-				: Collections.emptySet();
-
-		for (BlockPos blockPos : scanResult.foundBlocks)
-		{
-			boolean isHighlighted = closestMetalObject != null
-					&& (targetedBlocks.contains(blockPos) || blockPos.getCenter().equals(closestMetalObject));
-			boxInstanceBuffer.put((float) (blockPos.getX() - cam.x))
-					.put((float) (blockPos.getY() - cam.y))
-					.put((float) (blockPos.getZ() - cam.z))
-					.put(isHighlighted ? 1F : 0F);
-		}
-
-		boxInstanceBuffer.flip();
-		return boxInstanceBuffer;
-	}
-
 	private static boolean ensureMaskTarget(int width, int height)
 	{
 		if (entityMaskTarget != null && (entityMaskTarget.width != width || entityMaskTarget.height != height))
@@ -981,7 +1003,7 @@ public final class IronSteelRenderer
 			GL20.glEnableVertexAttribArray(1);
 			GL20.glVertexAttribPointer(1, 2, GL11.GL_FLOAT, false, ENTITY_VERTEX_STRIDE_BYTES, 3L * Float.BYTES);
 			GL20.glEnableVertexAttribArray(2);
-			GL20.glVertexAttribPointer(2, 2, GL11.GL_FLOAT, false, ENTITY_VERTEX_STRIDE_BYTES, 5L * Float.BYTES);
+			GL20.glVertexAttribPointer(2, 3, GL11.GL_FLOAT, false, ENTITY_VERTEX_STRIDE_BYTES, 5L * Float.BYTES);
 		}
 
 		if (fsQuadVao == 0)
@@ -1010,7 +1032,7 @@ public final class IronSteelRenderer
 
 	private static boolean ensureInstancedBuffers()
 	{
-		if (lineVao != 0 && boxVao != 0)
+		if (lineVao != 0)
 		{
 			return true;
 		}
@@ -1023,14 +1045,7 @@ public final class IronSteelRenderer
 			return false;
 		}
 
-		if (lineVao == 0)
-		{
-			initLineBuffers(hasGl33);
-		}
-		if (boxVao == 0)
-		{
-			initBoxBuffers(hasGl33);
-		}
+		initLineBuffers(hasGl33);
 
 		GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
 		GL30.glBindVertexArray(0);
@@ -1068,73 +1083,6 @@ public final class IronSteelRenderer
 
 		setDivisor(hasGl33, 1, 1);
 		setDivisor(hasGl33, 2, 1);
-	}
-
-	private static void initBoxBuffers(boolean hasGl33)
-	{
-		boxVao = GL30.glGenVertexArrays();
-		boxCubeVbo = GL15.glGenBuffers();
-		boxInstanceVbo = GL15.glGenBuffers();
-
-		GL30.glBindVertexArray(boxVao);
-
-		//static unit cube: 6 faces x 2 CCW outward triangles, each vertex (pos3, normal3, uv2)
-		GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, boxCubeVbo);
-		FloatBuffer cube = BufferUtils.createFloatBuffer(CUBE_VERTEX_COUNT * 8);
-		//bottom (-Y)
-		putQuad(cube, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, -1, 0);
-		//top (+Y)
-		putQuad(cube, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0);
-		//north (-Z)
-		putQuad(cube, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, -1);
-		//south (+Z)
-		putQuad(cube, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1);
-		//west (-X)
-		putQuad(cube, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, -1, 0, 0);
-		//east (+X)
-		putQuad(cube, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0);
-		cube.flip();
-		GL15.glBufferData(GL15.GL_ARRAY_BUFFER, cube, GL15.GL_STATIC_DRAW);
-
-		GL20.glEnableVertexAttribArray(0);
-		GL20.glVertexAttribPointer(0, 3, GL11.GL_FLOAT, false, CUBE_VERTEX_STRIDE_BYTES, 0L);
-		GL20.glEnableVertexAttribArray(1);
-		GL20.glVertexAttribPointer(1, 3, GL11.GL_FLOAT, false, CUBE_VERTEX_STRIDE_BYTES, 3L * Float.BYTES);
-		GL20.glEnableVertexAttribArray(2);
-		GL20.glVertexAttribPointer(2, 2, GL11.GL_FLOAT, false, CUBE_VERTEX_STRIDE_BYTES, 6L * Float.BYTES);
-
-		//dynamic per-instance buffer: BoxPos (vec3) + Highlighted (float)
-		GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, boxInstanceVbo);
-		GL20.glEnableVertexAttribArray(3);
-		GL20.glVertexAttribPointer(3, 3, GL11.GL_FLOAT, false, BOX_STRIDE_BYTES, 0L);
-		GL20.glEnableVertexAttribArray(4);
-		GL20.glVertexAttribPointer(4, 1, GL11.GL_FLOAT, false, BOX_STRIDE_BYTES, 3L * Float.BYTES);
-
-		setDivisor(hasGl33, 3, 1);
-		setDivisor(hasGl33, 4, 1);
-	}
-
-	private static void putQuad(
-			FloatBuffer buf,
-			float x0, float y0, float z0,
-			float x1, float y1, float z1,
-			float x2, float y2, float z2,
-			float x3, float y3, float z3,
-			float nx, float ny, float nz)
-	{
-		//triangle 1: v0, v1, v2
-		putCubeVertex(buf, x0, y0, z0, nx, ny, nz, 0F, 0F);
-		putCubeVertex(buf, x1, y1, z1, nx, ny, nz, 1F, 0F);
-		putCubeVertex(buf, x2, y2, z2, nx, ny, nz, 1F, 1F);
-		//triangle 2: v0, v2, v3
-		putCubeVertex(buf, x0, y0, z0, nx, ny, nz, 0F, 0F);
-		putCubeVertex(buf, x2, y2, z2, nx, ny, nz, 1F, 1F);
-		putCubeVertex(buf, x3, y3, z3, nx, ny, nz, 0F, 1F);
-	}
-
-	private static void putCubeVertex(FloatBuffer buf, float x, float y, float z, float nx, float ny, float nz, float u, float v)
-	{
-		buf.put(x).put(y).put(z).put(nx).put(ny).put(nz).put(u).put(v);
 	}
 
 	private static void setDivisor(boolean hasGl33, int index, int divisor)
@@ -1396,6 +1344,7 @@ public final class IronSteelRenderer
 		final Map<ResourceLocation, EntityBatch> batches = new HashMap<>();
 		private float curHighlighted;
 		private float curDistRatio;
+		private float curBaseAlpha = ENTITY_BASE_ALPHA;
 		private int totalVertices;
 
 		void reset()
@@ -1413,10 +1362,18 @@ public final class IronSteelRenderer
 			totalVertices = 0;
 		}
 
+		void beginBlock(float highlighted, float distRatio)
+		{
+			curHighlighted = highlighted;
+			curDistRatio = distRatio;
+			curBaseAlpha = BLOCK_BASE_ALPHA;
+		}
+
 		void beginEntity(float highlighted, float distRatio)
 		{
 			curHighlighted = highlighted;
 			curDistRatio = distRatio;
+			curBaseAlpha = ENTITY_BASE_ALPHA;
 		}
 
 		void finish()
@@ -1449,10 +1406,10 @@ public final class IronSteelRenderer
 		@Override
 		public VertexConsumer getBuffer(RenderType rt)
 		{
-			return getBuffer(rt, curHighlighted, curDistRatio);
+			return getBuffer(rt, curHighlighted, curDistRatio, curBaseAlpha);
 		}
 
-		VertexConsumer getBuffer(RenderType rt, float highlighted, float distRatio)
+		VertexConsumer getBuffer(RenderType rt, float highlighted, float distRatio, float baseAlpha)
 		{
 			VertexFormat.Mode mode = rt.mode();
 			if (isGlint(rt) || (mode != VertexFormat.Mode.QUADS && mode != VertexFormat.Mode.TRIANGLES))
@@ -1461,7 +1418,7 @@ public final class IronSteelRenderer
 			}
 			ResourceLocation tex = resolveTexture(rt);
 			EntityBatch batch = batches.computeIfAbsent(tex, k -> new EntityBatch());
-			batch.prepare(mode == VertexFormat.Mode.QUADS, highlighted, distRatio);
+			batch.prepare(mode == VertexFormat.Mode.QUADS, highlighted, distRatio, baseAlpha);
 			return batch;
 		}
 	}
@@ -1476,9 +1433,10 @@ public final class IronSteelRenderer
 		private boolean isQuads = true;
 		private float curHighlighted;
 		private float curDistRatio;
+		private float curBaseAlpha = ENTITY_BASE_ALPHA;
 
 		private boolean hasPending;
-		private float px, py, pz, pu, pv, ph, pd;
+		private float px, py, pz, pu, pv, ph, pd, pa;
 
 		private final float[] qx = new float[4];
 		private final float[] qy = new float[4];
@@ -1487,6 +1445,7 @@ public final class IronSteelRenderer
 		private final float[] qv = new float[4];
 		private final float[] qh = new float[4];
 		private final float[] qd = new float[4];
+		private final float[] qa = new float[4];
 		private int staged;
 
 		void reset()
@@ -1497,7 +1456,7 @@ public final class IronSteelRenderer
 			staged = 0;
 		}
 
-		void prepare(boolean quads, float highlighted, float distRatio)
+		void prepare(boolean quads, float highlighted, float distRatio, float baseAlpha)
 		{
 			if (hasPending)
 			{
@@ -1510,6 +1469,7 @@ public final class IronSteelRenderer
 			}
 			this.curHighlighted = highlighted;
 			this.curDistRatio = distRatio;
+			this.curBaseAlpha = baseAlpha;
 		}
 
 		void finish()
@@ -1536,6 +1496,7 @@ public final class IronSteelRenderer
 			pv = 0F;
 			ph = curHighlighted;
 			pd = curDistRatio;
+			pa = curBaseAlpha;
 			hasPending = true;
 			return this;
 		}
@@ -1583,6 +1544,7 @@ public final class IronSteelRenderer
 			qv[i] = pv;
 			qh[i] = ph;
 			qd[i] = pd;
+			qa[i] = pa;
 
 			if (isQuads && staged == 4)
 			{
@@ -1610,7 +1572,7 @@ public final class IronSteelRenderer
 		{
 			buffer.put(qx[idx]).put(qy[idx]).put(qz[idx])
 					.put(qu[idx]).put(qv[idx])
-					.put(qh[idx]).put(qd[idx]);
+					.put(qh[idx]).put(qd[idx]).put(qa[idx]);
 		}
 
 		private void ensureCapacity(int additionalFloats)
