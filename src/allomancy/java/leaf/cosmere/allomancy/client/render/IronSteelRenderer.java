@@ -93,17 +93,18 @@ import java.util.Set;
 public final class IronSteelRenderer
 {
 	private static final String LINE_SHADER = "metal_lines";
+	private static final String BLOCK_SHADER = "metal_blocks";
 	private static final String ENTITY_MASK_SHADER = "metal_entity_mask";
 	private static final String ENTITY_SHADER = "metal_entities";
 	private static final float DEFAULT_LINE_WIDTH = 2.5F;
-	private static final float BLOCK_BASE_ALPHA = 0.28F;
+	private static final float BLOCK_BASE_ALPHA = 0.15F;
 	private static final float ENTITY_BASE_ALPHA = 0.35F;
 
 	//line instance: TargetPos (vec3) + LineMeta (highlighted, weight)
 	private static final int FLOATS_PER_LINE = 5;
 	private static final int LINE_STRIDE_BYTES = FLOATS_PER_LINE * Float.BYTES;
 
-	//mask vertex: Position (vec3) + UV0 (vec2) + EntityMeta (highlighted, distRatio, baseAlpha)
+	//mask/block vertex: Position (vec3) + UV0 (vec2) + EntityMeta (highlighted, distRatio, baseAlpha)
 	private static final int FLOATS_PER_ENTITY_VERTEX = 8;
 	private static final int ENTITY_VERTEX_STRIDE_BYTES = FLOATS_PER_ENTITY_VERTEX * Float.BYTES;
 
@@ -111,9 +112,11 @@ public final class IronSteelRenderer
 	private static final long START = Util.getMillis();
 
 	private static int lineProgram;
+	private static int blockProgram;
 	private static int entityMaskProgram;
 	private static int entityProgram;
 	private static final Object2IntOpenHashMap<String> LINE_LOCS = createLocMap();
+	private static final Object2IntOpenHashMap<String> BLOCK_LOCS = createLocMap();
 	private static final Object2IntOpenHashMap<String> ENTITY_MASK_LOCS = createLocMap();
 	private static final Object2IntOpenHashMap<String> ENTITY_LOCS = createLocMap();
 
@@ -128,6 +131,7 @@ public final class IronSteelRenderer
 	private static int fsQuadVbo;
 	private static EntityMaskTarget entityMaskTarget;
 
+	private static final EntityMeshCollector BLOCK_COLLECTOR = new EntityMeshCollector();
 	private static final EntityMeshCollector ENTITY_COLLECTOR = new EntityMeshCollector();
 	private static final MultiBufferSource NOOP_BUFFER_SOURCE = rt -> EntityMeshCollector.NOOP;
 	private static final Int2ObjectOpenHashMap<EquipmentTarget> ACTIVE_EQUIPMENT_TARGETS = new Int2ObjectOpenHashMap<>();
@@ -179,6 +183,15 @@ public final class IronSteelRenderer
 
 		try
 		{
+			blockProgram = loadProgram(provider, BLOCK_SHADER, "Position", "UV0", "EntityMeta");
+		}
+		catch (Exception e)
+		{
+			CosmereAPI.logger.error("Metal blocks shader failed to load", e);
+		}
+
+		try
+		{
 			entityMaskProgram = loadProgram(provider, ENTITY_MASK_SHADER, "Position", "UV0", "EntityMeta");
 		}
 		catch (Exception e)
@@ -203,6 +216,11 @@ public final class IronSteelRenderer
 			GL20.glDeleteProgram(lineProgram);
 			lineProgram = 0;
 		}
+		if (blockProgram != 0)
+		{
+			GL20.glDeleteProgram(blockProgram);
+			blockProgram = 0;
+		}
 		if (entityMaskProgram != 0)
 		{
 			GL20.glDeleteProgram(entityMaskProgram);
@@ -214,6 +232,7 @@ public final class IronSteelRenderer
 			entityProgram = 0;
 		}
 		LINE_LOCS.clear();
+		BLOCK_LOCS.clear();
 		ENTITY_MASK_LOCS.clear();
 		ENTITY_LOCS.clear();
 	}
@@ -374,6 +393,7 @@ public final class IronSteelRenderer
 			entityMaskTarget.close();
 			entityMaskTarget = null;
 		}
+		BLOCK_COLLECTOR.clearAll();
 		ENTITY_COLLECTOR.clearAll();
 		ACTIVE_EQUIPMENT_TARGETS.clear();
 		CAPTURED_EQUIPMENT_IDS.clear();
@@ -516,7 +536,7 @@ public final class IronSteelRenderer
 		IronSteelLinesThread.getInstance().setScanRange(range);
 
 		boolean drawLines = !instancingUnsupported && lineProgram != 0 && AllomancyConfigs.CLIENT.drawMetalLines.get();
-		boolean drawBlocks = entityMaskProgram != 0 && entityProgram != 0 && AllomancyConfigs.CLIENT.drawMetalBoxes.get();
+		boolean drawBlocks = blockProgram != 0 && AllomancyConfigs.CLIENT.drawMetalBoxes.get();
 		boolean drawEntities = entityMaskProgram != 0 && entityProgram != 0 && AllomancyConfigs.CLIENT.drawMetalEntities.get();
 		if (!drawLines && !drawBlocks && !drawEntities)
 		{
@@ -534,6 +554,7 @@ public final class IronSteelRenderer
 		mc.getProfiler().push("cosmere-iron-steel");
 		try
 		{
+			BLOCK_COLLECTOR.reset();
 			if (!framePrepared)
 			{
 				ENTITY_COLLECTOR.reset();
@@ -563,6 +584,9 @@ public final class IronSteelRenderer
 			{
 				collectBlockMeshes(mc, scanResult, closestMetalObject, cam, range, partial);
 			}
+			BLOCK_COLLECTOR.finish();
+			boolean hasBlockMeshes = BLOCK_COLLECTOR.hasVertices();
+
 			if (drawEntities)
 			{
 				collectRemainingEntityMeshes(mc, scanResult, closestMetalObject, cam, range, partial);
@@ -573,8 +597,8 @@ public final class IronSteelRenderer
 				CAPTURED_EQUIPMENT_IDS.clear();
 			}
 			ENTITY_COLLECTOR.finish();
-			boolean hasMaskMeshes = ENTITY_COLLECTOR.hasVertices();
-			if (lineCount == 0 && !hasMaskMeshes)
+			boolean hasEntityMeshes = ENTITY_COLLECTOR.hasVertices();
+			if (lineCount == 0 && !hasBlockMeshes && !hasEntityMeshes)
 			{
 				return;
 			}
@@ -600,8 +624,10 @@ public final class IronSteelRenderer
 				Matrix4f modelView = event.getModelViewMatrix();
 				Matrix4f projection = event.getProjectionMatrix();
 
+				boolean meshBuffersReady = (hasBlockMeshes || hasEntityMeshes) && ensureEntityBuffers();
+
 				boolean maskRendered = false;
-				if (hasMaskMeshes && ensureEntityBuffers() && ensureMaskTarget(main.width, main.height))
+				if (meshBuffersReady && hasEntityMeshes && ensureMaskTarget(main.width, main.height))
 				{
 					renderEntityMask(mc, modelView, projection, saved.hasSamplers);
 					maskRendered = true;
@@ -625,6 +651,11 @@ public final class IronSteelRenderer
 				GL14.glBlendFuncSeparate(
 						GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
 						GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+
+				if (meshBuffersReady && hasBlockMeshes)
+				{
+					renderDirectBlocks(mc, modelView, projection, saved.hasSamplers);
+				}
 
 				if (maskRendered)
 				{
@@ -718,14 +749,14 @@ public final class IronSteelRenderer
 					blockPos.getY() - cam.y + offset.y,
 					blockPos.getZ() - cam.z + offset.z);
 
-			ENTITY_COLLECTOR.beginBlock(highlighted, distRatio);
+			BLOCK_COLLECTOR.beginBlock(highlighted, distRatio);
 
 			RenderShape shape = state.getRenderShape();
 			if (shape == RenderShape.MODEL)
 			{
 				BakedModel model = blockRenderer.getBlockModel(state);
 				ModelData modelData = mc.level.getModelData(blockPos);
-				VertexConsumer consumer = ENTITY_COLLECTOR.getBuffer(RenderType.cutout());
+				VertexConsumer consumer = BLOCK_COLLECTOR.getBuffer(RenderType.cutout());
 				//renderModel skips neighbor face-culling (so buried metal blocks stay visible) and skips AO/light sampling
 				blockRenderer.getModelRenderer().renderModel(
 						poseStack.last(),
@@ -746,7 +777,7 @@ public final class IronSteelRenderer
 				{
 					try
 					{
-						mc.getBlockEntityRenderDispatcher().render(be, partial, poseStack, ENTITY_COLLECTOR);
+						mc.getBlockEntityRenderDispatcher().render(be, partial, poseStack, BLOCK_COLLECTOR);
 					}
 					catch (Exception e)
 					{
@@ -879,6 +910,35 @@ public final class IronSteelRenderer
 
 		ACTIVE_EQUIPMENT_TARGETS.clear();
 		CAPTURED_EQUIPMENT_IDS.clear();
+	}
+
+	private static void renderDirectBlocks(Minecraft mc, Matrix4f modelView, Matrix4f projection, boolean hasSamplers)
+	{
+		GL20.glUseProgram(blockProgram);
+		setMat(blockProgram, BLOCK_LOCS, "ModelViewMat", modelView);
+		setMat(blockProgram, BLOCK_LOCS, "ProjMat", projection);
+		setInt(blockProgram, BLOCK_LOCS, "Sampler0", 0);
+
+		GL13.glActiveTexture(GL13.GL_TEXTURE0);
+		if (hasSamplers)
+		{
+			GL33.glBindSampler(0, 0);
+		}
+
+		GL30.glBindVertexArray(entityMeshVao);
+		for (Map.Entry<ResourceLocation, EntityBatch> e : BLOCK_COLLECTOR.batches.entrySet())
+		{
+			EntityBatch batch = e.getValue();
+			if (batch.vertexCount == 0)
+			{
+				continue;
+			}
+			int texId = mc.getTextureManager().getTexture(e.getKey()).getId();
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, texId);
+			GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, entityMeshVbo);
+			GL15.glBufferData(GL15.GL_ARRAY_BUFFER, batch.buffer, GL15.GL_STREAM_DRAW);
+			GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, batch.vertexCount);
+		}
 	}
 
 	private static void renderEntityMask(Minecraft mc, Matrix4f modelView, Matrix4f projection, boolean hasSamplers)
