@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -67,9 +68,9 @@ public class SpiritwebCapability implements ISpiritweb
 	@OnlyIn(Dist.CLIENT)
 	private SpiritwebHud spiritwebHud;
 
-	public List<BlockPos> pushBlocks = new ArrayList<>(4);
+	public List<Vec3> pushBlocks = new ArrayList<>(4);
 	public List<Integer> pushEntities = new ArrayList<>(4);
-	public List<BlockPos> pullBlocks = new ArrayList<>(4);
+	public List<Vec3> pullBlocks = new ArrayList<>(4);
 	public List<Integer> pullEntities = new ArrayList<>(4);
 	public int pushPullWeight = 1;
 
