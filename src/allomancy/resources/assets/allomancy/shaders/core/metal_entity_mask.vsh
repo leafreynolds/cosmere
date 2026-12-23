@@ -6,13 +6,16 @@ in vec3 EntityMeta; // x = highlighted, y = distRatio, z = baseAlpha
 
 uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
+uniform vec3 Eye;
 
 out vec2 texCoord;
 out vec3 entityMeta;
+out float fragDist;
 
 void main()
 {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     texCoord = UV0;
     entityMeta = EntityMeta;
+    fragDist = length(Position - Eye);
 }

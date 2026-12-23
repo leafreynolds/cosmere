@@ -13,6 +13,8 @@ import leaf.cosmere.allomancy.client.metalScanning.BlockScanResult;
 import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
 import leaf.cosmere.allomancy.client.metalScanning.ScanResult;
 import leaf.cosmere.allomancy.client.mists.MistIris;
+import leaf.cosmere.allomancy.client.mists.MistRenderer;
+import leaf.cosmere.allomancy.client.mists.MistVolumes;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyIronSteel;
@@ -110,6 +112,15 @@ public final class IronSteelRenderer
 
 	private static final int INITIAL_CAPACITY = 128;
 	private static final long START = Util.getMillis();
+
+	private static final int UNIT_MIST = 1;
+	private static final int UNIT_DEPTH = 2;
+	private static final int SAVED_2D_UNITS = 10;
+	private static final int[] SAVED_3D_UNITS = {
+			MistVolumes.UNIT_OPENNESS,
+			MistVolumes.UNIT_BLOCK_LIGHT,
+			MistVolumes.UNIT_NOISE
+	};
 
 	private static int lineProgram;
 	private static int blockProgram;
@@ -618,7 +629,11 @@ public final class IronSteelRenderer
 			}
 
 			RenderSystem.assertOnRenderThread();
+			MistRenderer.ActiveMist activeMist = MistRenderer.activeMist(main.width, main.height);
+			Vec3 eyePos = activeMist != null ? activeMist.eye() : Vec3.ZERO;
+
 			GlSnapshot saved = GlSnapshot.take();
+			boolean mistVolumesBound = false;
 			try
 			{
 				Matrix4f modelView = event.getModelViewMatrix();
@@ -629,7 +644,7 @@ public final class IronSteelRenderer
 				boolean maskRendered = false;
 				if (meshBuffersReady && hasEntityMeshes && ensureMaskTarget(main.width, main.height))
 				{
-					renderEntityMask(mc, modelView, projection, saved.hasSamplers);
+					renderEntityMask(mc, modelView, projection, eyePos, saved.hasSamplers);
 					maskRendered = true;
 				}
 
@@ -652,9 +667,24 @@ public final class IronSteelRenderer
 						GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
 						GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
+				if (activeMist != null)
+				{
+					if (saved.hasSamplers)
+					{
+						for (int i = 0; i < SAVED_2D_UNITS; i++)
+						{
+							GL33.glBindSampler(i, 0);
+						}
+					}
+					bind2d(UNIT_MIST, activeMist.mistTexture());
+					bind2d(UNIT_DEPTH, activeMist.depthTexture());
+					activeMist.volumes().bind();
+					mistVolumesBound = true;
+				}
+
 				if (meshBuffersReady && hasBlockMeshes)
 				{
-					renderDirectBlocks(mc, modelView, projection, saved.hasSamplers);
+					renderDirectBlocks(mc, modelView, projection, eyePos, activeMist, saved.hasSamplers);
 				}
 
 				if (maskRendered)
@@ -668,6 +698,7 @@ public final class IronSteelRenderer
 
 					GL20.glUseProgram(entityProgram);
 					setInt(entityProgram, ENTITY_LOCS, "MaskSampler", 0);
+					setMistUniforms(entityProgram, ENTITY_LOCS, activeMist, eyePos);
 
 					GL30.glBindVertexArray(fsQuadVao);
 					GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
@@ -688,6 +719,7 @@ public final class IronSteelRenderer
 					set1(lineProgram, LINE_LOCS, "Range", range);
 					set1(lineProgram, LINE_LOCS, "LineWidth", DEFAULT_LINE_WIDTH);
 					set1(lineProgram, LINE_LOCS, "Time", time);
+					setMistUniforms(lineProgram, LINE_LOCS, activeMist, eyePos);
 
 					GL30.glBindVertexArray(lineVao);
 					GL31.glDrawArraysInstanced(GL11.GL_TRIANGLE_STRIP, 0, 4, lineCount);
@@ -697,6 +729,10 @@ public final class IronSteelRenderer
 			}
 			finally
 			{
+				if (mistVolumesBound)
+				{
+					activeMist.volumes().unbind();
+				}
 				saved.restore();
 			}
 		}
@@ -912,12 +948,19 @@ public final class IronSteelRenderer
 		CAPTURED_EQUIPMENT_IDS.clear();
 	}
 
-	private static void renderDirectBlocks(Minecraft mc, Matrix4f modelView, Matrix4f projection, boolean hasSamplers)
+	private static void renderDirectBlocks(
+			Minecraft mc,
+			Matrix4f modelView,
+			Matrix4f projection,
+			Vec3 eyePos,
+			MistRenderer.ActiveMist activeMist,
+			boolean hasSamplers)
 	{
 		GL20.glUseProgram(blockProgram);
 		setMat(blockProgram, BLOCK_LOCS, "ModelViewMat", modelView);
 		setMat(blockProgram, BLOCK_LOCS, "ProjMat", projection);
 		setInt(blockProgram, BLOCK_LOCS, "Sampler0", 0);
+		setMistUniforms(blockProgram, BLOCK_LOCS, activeMist, eyePos);
 
 		GL13.glActiveTexture(GL13.GL_TEXTURE0);
 		if (hasSamplers)
@@ -941,7 +984,7 @@ public final class IronSteelRenderer
 		}
 	}
 
-	private static void renderEntityMask(Minecraft mc, Matrix4f modelView, Matrix4f projection, boolean hasSamplers)
+	private static void renderEntityMask(Minecraft mc, Matrix4f modelView, Matrix4f projection, Vec3 eyePos, boolean hasSamplers)
 	{
 		GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, entityMaskTarget.fbo);
 		GL11.glViewport(0, 0, entityMaskTarget.width, entityMaskTarget.height);
@@ -960,6 +1003,7 @@ public final class IronSteelRenderer
 		GL20.glUseProgram(entityMaskProgram);
 		setMat(entityMaskProgram, ENTITY_MASK_LOCS, "ModelViewMat", modelView);
 		setMat(entityMaskProgram, ENTITY_MASK_LOCS, "ProjMat", projection);
+		set3(entityMaskProgram, ENTITY_MASK_LOCS, "Eye", eyePos);
 		setInt(entityMaskProgram, ENTITY_MASK_LOCS, "Sampler0", 0);
 
 		GL13.glActiveTexture(GL13.GL_TEXTURE0);
@@ -1239,6 +1283,71 @@ public final class IronSteelRenderer
 		}
 	}
 
+	private static void bind2d(int unit, int texture)
+	{
+		GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+	}
+
+	private static void setMistUniforms(
+			int prog,
+			Object2IntOpenHashMap<String> locs,
+			MistRenderer.ActiveMist activeMist,
+			Vec3 eyePos)
+	{
+		setInt(prog, locs, "MistActive", activeMist != null ? 1 : 0);
+		set3(prog, locs, "Eye", eyePos);
+
+		//always bind distinct texture units so 2D and 3D samplers never collide on unit 0 (GL_INVALID_OPERATION)
+		setInt(prog, locs, "MistSampler", UNIT_MIST);
+		setInt(prog, locs, "DepthSampler", UNIT_DEPTH);
+		setInt(prog, locs, "OpenSkySampler", MistVolumes.UNIT_OPEN_SKY);
+		setInt(prog, locs, "RegionalSampler", MistVolumes.UNIT_REGIONAL);
+		setInt(prog, locs, "OpennessSampler", MistVolumes.UNIT_OPENNESS);
+		setInt(prog, locs, "LightSampler", MistVolumes.UNIT_BLOCK_LIGHT);
+		setInt(prog, locs, "NoiseSampler", MistVolumes.UNIT_NOISE);
+		setInt(prog, locs, "FarSampler", MistVolumes.UNIT_FAR);
+
+		if (activeMist != null)
+		{
+			setMat(prog, locs, "InvViewProj", activeMist.invViewProj());
+			set3(prog, locs, "CamWorld", activeMist.camWorld());
+			set2(prog, locs, "FullSize", activeMist.fullWidth(), activeMist.fullHeight());
+			set2(prog, locs, "LowSize", activeMist.lowWidth(), activeMist.lowHeight());
+			set1(prog, locs, "Scale", activeMist.scale());
+
+			set2(prog, locs, "SkyOrigin", activeMist.skyOriginX(), activeMist.skyOriginZ());
+			set2(prog, locs, "FarOrigin", activeMist.farOriginX(), activeMist.farOriginZ());
+			set3(prog, locs, "OpenOrigin", activeMist.openOrigin());
+			set3(prog, locs, "LightOrigin", activeMist.lightOrigin());
+			set3(prog, locs, "OpenRing", activeMist.openRing());
+			set3(prog, locs, "LightRing", activeMist.lightRing());
+
+			set1(prog, locs, "MistTime", activeMist.time());
+			set1(prog, locs, "Sigma", activeMist.sigma());
+			set1(prog, locs, "MaxEnd", activeMist.maxEnd());
+			set1(prog, locs, "Rise", activeMist.rise());
+			set1(prog, locs, "Amount", activeMist.amount());
+			set1(prog, locs, "GroundFade", activeMist.groundFade());
+			set1(prog, locs, "Tin", activeMist.tin());
+			set1(prog, locs, "Bright", activeMist.bright());
+
+			int swirlLoc = loc(prog, locs, "Swirl");
+			if (swirlLoc >= 0)
+			{
+				GL20.glUniform4fv(swirlLoc, activeMist.swirl().duplicate());
+			}
+			setInt(prog, locs, "SwirlCount", activeMist.swirlCount());
+
+			int shunLoc = loc(prog, locs, "Shun");
+			if (shunLoc >= 0)
+			{
+				GL20.glUniform4fv(shunLoc, activeMist.shun().duplicate());
+			}
+			setInt(prog, locs, "ShunCount", activeMist.shunCount());
+		}
+	}
+
 	private static int loc(int prog, Object2IntOpenHashMap<String> cache, String name)
 	{
 		int l = cache.getInt(name);
@@ -1305,7 +1414,7 @@ public final class IronSteelRenderer
 	{
 	}
 
-	//offscreen RGBA8 mask + depth renderbuffer for exact entity silhouettes
+	//offscreen RGBA16F mask (R=baseAlpha, G=highlighted, B=distRatio, A=fragDist) + depth renderbuffer for exact entity silhouettes
 	private static final class EntityMaskTarget
 	{
 		final int width;
@@ -1327,8 +1436,8 @@ public final class IronSteelRenderer
 			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
 			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
 			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-			GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8,
-					width, height, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
+			GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA16F,
+					width, height, 0, GL11.GL_RGBA, GL11.GL_FLOAT, (FloatBuffer) null);
 			GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
 
 			depthRbo = GL30.glGenRenderbuffers();
@@ -1658,7 +1767,7 @@ public final class IronSteelRenderer
 			boolean colorMaskR, boolean colorMaskG, boolean colorMaskB, boolean colorMaskA,
 			int[] viewport, int drawFbo,
 			int program, int vao, int vbo,
-			int activeTexture, int tex2dUnit0, boolean hasSamplers, int samplerUnit0)
+			int activeTexture, int[] tex2d, int[] tex3d, boolean hasSamplers, int[] samplers)
 	{
 		static GlSnapshot take()
 		{
@@ -1681,9 +1790,23 @@ public final class IronSteelRenderer
 
 			int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
 			boolean hasSamplers = GL.getCapabilities().OpenGL33;
-			GL13.glActiveTexture(GL13.GL_TEXTURE0);
-			int tex2dUnit0 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-			int samplerUnit0 = hasSamplers ? GL11.glGetInteger(GL33.GL_SAMPLER_BINDING) : 0;
+			int[] tex2d = new int[SAVED_2D_UNITS];
+			int[] samplers = hasSamplers ? new int[SAVED_2D_UNITS] : null;
+			for (int i = 0; i < SAVED_2D_UNITS; i++)
+			{
+				GL13.glActiveTexture(GL13.GL_TEXTURE0 + i);
+				tex2d[i] = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+				if (hasSamplers)
+				{
+					samplers[i] = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING);
+				}
+			}
+			int[] tex3d = new int[SAVED_3D_UNITS.length];
+			for (int i = 0; i < SAVED_3D_UNITS.length; i++)
+			{
+				GL13.glActiveTexture(GL13.GL_TEXTURE0 + SAVED_3D_UNITS[i]);
+				tex3d[i] = GL11.glGetInteger(GL12.GL_TEXTURE_BINDING_3D);
+			}
 			GL13.glActiveTexture(activeTexture);
 
 			return new GlSnapshot(
@@ -1707,9 +1830,10 @@ public final class IronSteelRenderer
 					GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING),
 					GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING),
 					activeTexture,
-					tex2dUnit0,
+					tex2d,
+					tex3d,
 					hasSamplers,
-					samplerUnit0);
+					samplers);
 		}
 
 		void restore()
@@ -1729,11 +1853,19 @@ public final class IronSteelRenderer
 			GL20.glUseProgram(program);
 			GL30.glBindVertexArray(vao);
 			GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vbo);
-			GL13.glActiveTexture(GL13.GL_TEXTURE0);
-			GL11.glBindTexture(GL11.GL_TEXTURE_2D, tex2dUnit0);
-			if (hasSamplers)
+			for (int i = 0; i < SAVED_2D_UNITS; i++)
 			{
-				GL33.glBindSampler(0, samplerUnit0);
+				GL13.glActiveTexture(GL13.GL_TEXTURE0 + i);
+				GL11.glBindTexture(GL11.GL_TEXTURE_2D, tex2d[i]);
+				if (hasSamplers)
+				{
+					GL33.glBindSampler(i, samplers[i]);
+				}
+			}
+			for (int i = 0; i < SAVED_3D_UNITS.length; i++)
+			{
+				GL13.glActiveTexture(GL13.GL_TEXTURE0 + SAVED_3D_UNITS[i]);
+				GL11.glBindTexture(GL12.GL_TEXTURE_3D, tex3d[i]);
 			}
 			GL13.glActiveTexture(activeTexture);
 		}

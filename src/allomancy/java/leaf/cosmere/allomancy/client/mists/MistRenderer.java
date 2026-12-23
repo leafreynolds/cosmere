@@ -150,6 +150,58 @@ public final class MistRenderer
 	private static final FloatBuffer SWIRL = BufferUtils.createFloatBuffer(MAX_SWIRL * 4);
 	private static final FloatBuffer SHUN = BufferUtils.createFloatBuffer(MAX_SHUN * 4);
 	private static Int2LongOpenHashMap swirlStart = new Int2LongOpenHashMap();
+	private static ActiveMist activeMist;
+
+	//per-frame snapshot of the resolved mist pass for downstream shaders (e.g. IronSteelRenderer)
+	public record ActiveMist(
+			int mistTexture,
+			int depthTexture,
+			int fullWidth,
+			int fullHeight,
+			int lowWidth,
+			int lowHeight,
+			float scale,
+			Matrix4f invViewProj,
+			Vec3 eye,
+			Vec3 camWorld,
+			float skyOriginX,
+			float skyOriginZ,
+			float farOriginX,
+			float farOriginZ,
+			Vec3 openOrigin,
+			Vec3 lightOrigin,
+			Vec3 openRing,
+			Vec3 lightRing,
+			float time,
+			float sigma,
+			float maxEnd,
+			float rise,
+			float amount,
+			float groundFade,
+			float tin,
+			float bright,
+			FloatBuffer swirl,
+			int swirlCount,
+			FloatBuffer shun,
+			int shunCount,
+			MistVolumes volumes)
+	{
+	}
+
+	public static ActiveMist activeMist(int expectedWidth, int expectedHeight)
+	{
+		ActiveMist mist = activeMist;
+		if (mist == null
+				|| mist.mistTexture <= 0
+				|| mist.depthTexture <= 0
+				|| mist.fullWidth != expectedWidth
+				|| mist.fullHeight != expectedHeight
+				|| mist.volumes == null)
+		{
+			return null;
+		}
+		return mist;
+	}
 
 	private MistRenderer()
 	{
@@ -224,6 +276,7 @@ public final class MistRenderer
 
 	private static void deletePrograms()
 	{
+		activeMist = null;
 		if (marchProgram != 0)
 		{
 			GL20.glDeleteProgram(marchProgram);
@@ -355,6 +408,7 @@ public final class MistRenderer
 		{
 			return;
 		}
+		activeMist = null;
 
 		long now = Util.getNanos();
 		float dt = lastNanos == 0L ? 0F : Math.min(0.25F, (now - lastNanos) / 1.0e9F);
@@ -420,11 +474,44 @@ public final class MistRenderer
 			boolean history = historyValid && lastFrame == frameIndex - 1L;
 
 			depthCur.copyDepthFrom(sourceDepthTex);
-			march(level, mist, cam, inv, steps, partial);
+			MarchParams params = march(level, mist, cam, inv, steps, partial);
 			resolve(mist, cam, inv, history);
 			int targetFbo = saved.drawFbo != 0 ? saved.drawFbo : main.frameBufferId;
 			composite(targetFbo, main.width, main.height, inv);
 			checkGlError("render");
+
+			activeMist = new ActiveMist(
+					histCur.texture,
+					depthCur.texture,
+					fullW,
+					fullH,
+					histCur.width,
+					histCur.height,
+					scale,
+					new Matrix4f(inv),
+					params.eye,
+					params.camWorld,
+					params.skyOriginX,
+					params.skyOriginZ,
+					params.farOriginX,
+					params.farOriginZ,
+					params.openOrigin,
+					params.lightOrigin,
+					params.openRing,
+					params.lightRing,
+					params.time,
+					params.sigma,
+					MAX_MARCH,
+					mist.rise(),
+					mist.amount(),
+					params.groundFade,
+					tinSmooth,
+					params.bright,
+					SWIRL.asReadOnlyBuffer(),
+					params.swirlCount,
+					SHUN.asReadOnlyBuffer(),
+					params.shunCount,
+					volumes);
 
 			PREV_VIEW_PROJ.set(viewProj);
 			PREV_INV.set(inv);
@@ -476,7 +563,27 @@ public final class MistRenderer
 		return main;
 	}
 
-	private static void march(
+	private record MarchParams(
+			Vec3 eye,
+			Vec3 camWorld,
+			float skyOriginX,
+			float skyOriginZ,
+			float farOriginX,
+			float farOriginZ,
+			Vec3 openOrigin,
+			Vec3 lightOrigin,
+			Vec3 openRing,
+			Vec3 lightRing,
+			float time,
+			float sigma,
+			float groundFade,
+			float bright,
+			int swirlCount,
+			int shunCount)
+	{
+	}
+
+	private static MarchParams march(
 			ClientLevel level, MistNow mist, Vec3 cam,
 			Matrix4f inv, int steps, float partial)
 	{
@@ -497,40 +604,49 @@ public final class MistRenderer
 		setInt(program, l, "NoiseSampler", MistVolumes.UNIT_NOISE);
 		setInt(program, l, "FarSampler", MistVolumes.UNIT_FAR);
 
+		Vec3 eyePos = eye(inv);
+		Vec3 camWorld = new Vec3(wrap(cam.x), cam.y, wrap(cam.z));
+		float skyOriginX = (float) (volumes.openSkyOriginX() - cam.x);
+		float skyOriginZ = (float) (volumes.openSkyOriginZ() - cam.z);
+		float farOriginX = (float) (volumes.farOriginX() - cam.x);
+		float farOriginZ = (float) (volumes.farOriginZ() - cam.z);
+		Vec3 openOrigin = Vec3.atLowerCornerOf(volumes.opennessOrigin()).subtract(cam);
+		Vec3 lightOrigin = Vec3.atLowerCornerOf(volumes.blockLightOrigin()).subtract(cam);
+		Vec3 openRing = Vec3.atLowerCornerOf(volumes.opennessRing());
+		Vec3 lightRing = Vec3.atLowerCornerOf(volumes.blockLightRing());
+
 		setMat(program, l, "InvViewProj", inv);
-		set3(program, l, "Eye", eye(inv));
-		set3(program, l, "CamWorld", new Vec3(wrap(cam.x), cam.y, wrap(cam.z)));
+		set3(program, l, "Eye", eyePos);
+		set3(program, l, "CamWorld", camWorld);
 		set2(program, l, "FullSize", fullW, fullH);
 		set1(program, l, "Scale", scale);
 
-		set2(program, l, "SkyOrigin",
-				(float) (volumes.openSkyOriginX() - cam.x),
-				(float) (volumes.openSkyOriginZ() - cam.z));
-		set2(program, l, "FarOrigin",
-				(float) (volumes.farOriginX() - cam.x),
-				(float) (volumes.farOriginZ() - cam.z));
-		set3(program, l, "OpenOrigin", Vec3.atLowerCornerOf(volumes.opennessOrigin()).subtract(cam));
-		set3(program, l, "LightOrigin", Vec3.atLowerCornerOf(volumes.blockLightOrigin()).subtract(cam));
-		set3(program, l, "OpenRing", Vec3.atLowerCornerOf(volumes.opennessRing()));
-		set3(program, l, "LightRing", Vec3.atLowerCornerOf(volumes.blockLightRing()));
+		set2(program, l, "SkyOrigin", skyOriginX, skyOriginZ);
+		set2(program, l, "FarOrigin", farOriginX, farOriginZ);
+		set3(program, l, "OpenOrigin", openOrigin);
+		set3(program, l, "LightOrigin", lightOrigin);
+		set3(program, l, "OpenRing", openRing);
+		set3(program, l, "LightRing", lightRing);
 
 		//tin triples sight
 		float sight = mist.sight() * (1F + 2F * tinSmooth);
 		float time = (float) ((Util.getMillis() - START) % 100_000_000L / 1000D);
 		set1(program, l, "Time", time);
 		float density = AllomancyConfigs.SERVER.MIST_DENSITY.get().floatValue();
-		set1(program, l, "Sigma", density / sight);
+		float sigma = density / sight;
+		set1(program, l, "Sigma", sigma);
 		set1(program, l, "SkyEnd", SKY_SIGHTS * sight);
 		set1(program, l, "MaxEnd", MAX_MARCH);
 		set1(program, l, "Steps", steps);
 		set1(program, l, "Rise", mist.rise());
 		set1(program, l, "Amount", mist.amount());
 		//ground layer in first tenth
-		set1(program, l, "GroundFade",
-				Math.min(1F, mist.rise() / 0.1F) / Math.max(mist.amount(), 0.01F));
+		float groundFade = Math.min(1F, mist.rise() / 0.1F) / Math.max(mist.amount(), 0.01F);
+		set1(program, l, "GroundFade", groundFade);
 		set1(program, l, "Tin", tinSmooth);
 		//brightens with the lightmap
-		set1(program, l, "Bright", 0.35F + 0.65F * NightVisionHelper.value(partial));
+		float bright = 0.35F + 0.65F * NightVisionHelper.value(partial);
+		set1(program, l, "Bright", bright);
 		set1(program, l, "Frame", frameIndex & 63);
 		//vanilla terrain fog range
 		float fogEnd = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16F;
@@ -559,6 +675,12 @@ public final class MistRenderer
 		drawQuad();
 		MistProfiler.gpuEnd();
 		volumes.unbind();
+
+		return new MarchParams(
+				eyePos, camWorld,
+				skyOriginX, skyOriginZ, farOriginX, farOriginZ,
+				openOrigin, lightOrigin, openRing, lightRing,
+				time, sigma, groundFade, bright, count, shunCount);
 	}
 
 	private static void resolve(MistNow mist, Vec3 cam, Matrix4f inv, boolean history)
@@ -860,6 +982,7 @@ public final class MistRenderer
 
 	private static void freeTargets()
 	{
+		activeMist = null;
 		if (depthCur != null)
 		{
 			depthCur.close();

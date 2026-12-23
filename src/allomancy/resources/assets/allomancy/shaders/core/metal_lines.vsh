@@ -11,9 +11,12 @@ uniform vec2 ScreenSize;
 uniform float Near;
 uniform float Range;
 uniform float LineWidth;
+uniform int MistActive;
 
 // extra half-pixel margin for anti-aliased edge smoothing in fragment shader
 const float AA_PAD_PX = 0.5;
+// extra margin for soft mist-scatter halo around the line when mists are active
+const float MIST_HALO_PAD_PX = 4.0;
 
 smooth out float lineAlong;
 noperspective out float lineAcross;
@@ -21,7 +24,9 @@ noperspective out float linePx;
 flat out float distRatio;
 flat out float highlighted;
 flat out float weight;
-flat out float halfWidthPx;
+flat out float coreHalfWidthPx;
+flat out float quadHalfWidthPx;
+flat out vec3 lineTarget;
 
 void main()
 {
@@ -76,9 +81,10 @@ void main()
 
     vec4 clip = mix(c0, c1, Corner.x);
     float u = mix(u0, u1, Corner.x);
-    float hw = LineWidth * 0.5 + AA_PAD_PX;
+    float coreHw = LineWidth * 0.5 + AA_PAD_PX;
+    float quadHw = coreHw + (MistActive != 0 ? MIST_HALO_PAD_PX : 0.0);
 
-    vec2 offsetNdc = perp * Corner.y * hw * (2.0 / ScreenSize);
+    vec2 offsetNdc = perp * Corner.y * quadHw * (2.0 / ScreenSize);
     clip.xy += offsetNdc * clip.w;
 
     gl_Position = clip;
@@ -89,5 +95,7 @@ void main()
     distRatio = ratio;
     highlighted = LineMeta.x;
     weight = LineMeta.y;
-    halfWidthPx = hw;
+    coreHalfWidthPx = coreHw;
+    quadHalfWidthPx = quadHw;
+    lineTarget = TargetPos;
 }
