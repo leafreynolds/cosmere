@@ -9,9 +9,9 @@ import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.coinpouch.CoinPouchContainerMenu;
 import leaf.cosmere.allomancy.common.entities.CoinProjectile;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyIronSteel;
-import leaf.cosmere.allomancy.common.network.packets.PlayerShootProjectileMessage;
 import leaf.cosmere.allomancy.common.registries.AllomancyItems;
 import leaf.cosmere.allomancy.common.registries.AllomancyManifestations;
+import leaf.cosmere.allomancy.common.utils.SteelFlightHelper;
 import leaf.cosmere.api.CosmereTags;
 import leaf.cosmere.api.IHasMetalType;
 import leaf.cosmere.api.Metals;
@@ -41,6 +41,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -90,9 +91,10 @@ public class CoinPouchItem extends ProjectileWeaponItem
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand)
 	{
 		ItemStack coinPouchStack = player.getItemInHand(interactionHand);
+		boolean inSteelFlight = SteelFlightHelper.isFlightActive(player);
 
-		//only allow opening pouch when it's in the main hand.
-		if (interactionHand == InteractionHand.MAIN_HAND && player.isCrouching())
+		//only allow opening pouch when it's in the main hand, and never while in steelflight.
+		if (interactionHand == InteractionHand.MAIN_HAND && player.isCrouching() && !inSteelFlight)
 		{
 			//open inventory
 			if (!player.level().isClientSide && player instanceof ServerPlayer)
@@ -105,12 +107,17 @@ public class CoinPouchItem extends ProjectileWeaponItem
 		{
 			//assume they wanna shoot a projectile
 			//so let them tell the server
-			Allomancy.packetHandler().sendToServer(new PlayerShootProjectileMessage());
+			Allomancy.packetHandler().sendToServer(SteelFlightHelper.createCoinShootMessage());
 		}
 		return InteractionResultHolder.consume(coinPouchStack);
 	}
 
 	public void shoot(Player player, ItemStack coinPouchStack)
+	{
+		shoot(player, coinPouchStack, false, Vec3.ZERO);
+	}
+
+	public void shoot(Player player, ItemStack coinPouchStack, boolean useFlightDrop, Vec3 dropDirection)
 	{
 		SpiritwebCapability.get(player).ifPresent((data) ->
 		{
@@ -126,32 +133,48 @@ public class CoinPouchItem extends ProjectileWeaponItem
 				final int ammoSlot = findProjectileSlot(bagInv, coinPouchStack);
 				ItemStack ammo = ammoSlot >= 0
 				                 ? bagInv.getStackInSlot(ammoSlot)
-				                 : (player.getAbilities().instabuild
+				                 : (playerCreativeMode
 				                    ? new ItemStack(ItemsRegistry.METAL_NUGGETS.get(Metals.MetalType.COPPER))
 				                    : ItemStack.EMPTY);
 
 				if (!ammo.isEmpty() || infiniteAmmo)
 				{
-					final ItemStack stackToShoot = ammo.copy().split(1);
+					final ItemStack stackToShoot = ammo.isEmpty()
+					                               ? new ItemStack(ItemsRegistry.METAL_NUGGETS.get(Metals.MetalType.COPPER))
+					                               : ammo.copy().split(1);
 					if (!infiniteAmmo && ammoSlot >= 0)
 					{
 						//stacks from a component handler are copies,
 						//so take the coin out through the handler
 						bagInv.extractItem(ammoSlot, 1, false);
 					}
-					//shoot?
+
+					final boolean flightDrop = useFlightDrop
+							&& SteelFlightHelper.isFinite(dropDirection)
+							&& dropDirection.lengthSqr() > 1.0E-8D
+							&& SteelFlightHelper.isFlightActive(player);
 
 					if (!player.level().isClientSide)
 					{
 						AbstractArrow coinProjectile = new CoinProjectile(player.level(), player, stackToShoot, coinPouchStack);
-						coinProjectile.setCritArrow(true);
-						coinProjectile.shootFromRotation(
-								player,
-								player.getXRot(),
-								player.getYRot(),
-								0.0F,
-								3.0F,
-								1.0F);
+						if (flightDrop)
+						{
+							Vec3 dir = dropDirection.normalize();
+							Vec3 spawnPos = player.getBoundingBox().getCenter().add(dir.scale(0.6D));
+							coinProjectile.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+							coinProjectile.shoot(dir.x, dir.y, dir.z, 1.25F, 0.0F);
+						}
+						else
+						{
+							coinProjectile.setCritArrow(true);
+							coinProjectile.shootFromRotation(
+									player,
+									player.getXRot(),
+									player.getYRot(),
+									0.0F,
+									3.0F,
+									1.0F);
+						}
 
 						coinProjectile.pickup = infiniteAmmo
 						                        ? AbstractArrow.Pickup.DISALLOWED
@@ -159,7 +182,10 @@ public class CoinPouchItem extends ProjectileWeaponItem
 
 						player.level().addFreshEntity(coinProjectile);
 
-						steelManifestation.trackValidEntity(data, coinProjectile);
+						if (!flightDrop)
+						{
+							steelManifestation.trackValidEntity(data, coinProjectile);
+						}
 					}
 
 					player.level().playSound(
@@ -171,7 +197,6 @@ public class CoinPouchItem extends ProjectileWeaponItem
 							SoundSource.PLAYERS,
 							1.0F,
 							1.0F / (player.level().getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
-
 				}
 			}
 		});

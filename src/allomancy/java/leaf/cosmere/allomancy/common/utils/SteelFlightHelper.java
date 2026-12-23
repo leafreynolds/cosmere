@@ -12,8 +12,10 @@ import leaf.cosmere.allomancy.client.metalScanning.BlockScanResult;
 import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
 import leaf.cosmere.allomancy.client.metalScanning.ScanResult;
 import leaf.cosmere.allomancy.common.Allomancy;
+import leaf.cosmere.allomancy.common.capabilities.AllomancySpiritwebSubmodule;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyIronSteel;
+import leaf.cosmere.allomancy.common.network.packets.PlayerShootProjectileMessage;
 import leaf.cosmere.allomancy.common.network.packets.SyncSteelFlightMessage;
 import leaf.cosmere.allomancy.common.registries.AllomancyManifestations;
 import leaf.cosmere.api.Metals;
@@ -30,6 +32,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -39,15 +42,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Shared math and client-side input/sync controller for directional Steelpushing ("steelflight").
- */
 public final class SteelFlightHelper
 {
 	public static final int FULL_CONTROL_ANCHOR_COUNT = 3;
 	public static final int MAX_SYNCED_ANCHORS = 32;
+	public static final double COIN_BALANCE_REFERENCE_DISTANCE = 2.0D;
 	private static final double STRAIGHT_UP_DEADZONE = 0.5D;
 	private static final double MIN_VERTICAL_OFFSET = 0.1D;
+	private static final double CONE_EDGE_INSET = 0.95D;
 	private static final double EPSILON_SQR = 1.0E-8D;
 
 	private static final int DOUBLE_TAP_WINDOW_TICKS = 7;
@@ -69,11 +71,11 @@ public final class SteelFlightHelper
 	{
 	}
 
-	public static Vec3 computeDesiredDirection(float yRot, Direction gravity, boolean forward, boolean backward, boolean left, boolean right, boolean up, boolean down)
+	public static Vec3 computeDesiredDirection(float yRot, Direction gravity, boolean forward, boolean backward, boolean left, boolean right, boolean up)
 	{
 		int fwd = (forward ? 1 : 0) - (backward ? 1 : 0);
 		int strafe = (right ? 1 : 0) - (left ? 1 : 0);
-		int vert = (up ? 1 : 0) - (down ? 1 : 0);
+		int vert = up ? 1 : 0;
 
 		if (fwd == 0 && strafe == 0 && vert == 0)
 		{
@@ -121,6 +123,59 @@ public final class SteelFlightHelper
 			return unitDesired;
 		}
 
+		Vec3 combinedDir = accumulateWeightedPush(playerCenter, gravity, anchorPositions, maxRange);
+		if (combinedDir.lengthSqr() <= EPSILON_SQR)
+		{
+			return Vec3.ZERO;
+		}
+
+		Vec3 thrustDir = combinedDir.normalize();
+		return thrustDir.dot(unitDesired) > 0.0D ? thrustDir : Vec3.ZERO;
+	}
+
+	public static Vec3 computeBalancingCoinDropDirection(Vec3 playerCenter, Vec3 desiredDir, Direction gravity, List<Vec3> anchorPositions, double maxRange, double cosHalfAngle)
+	{
+		if (desiredDir.lengthSqr() <= EPSILON_SQR || maxRange <= 0D)
+		{
+			return Vec3.ZERO;
+		}
+
+		Vec3 unitDesired = desiredDir.normalize();
+		if (anchorPositions.isEmpty() || anchorPositions.size() >= FULL_CONTROL_ANCHOR_COUNT)
+		{
+			return unitDesired.scale(-1.0D);
+		}
+
+		Vec3 existingPush = accumulateWeightedPush(playerCenter, gravity, anchorPositions, maxRange);
+		Vec3 lateralDrift = existingPush.subtract(unitDesired.scale(existingPush.dot(unitDesired)));
+		if (lateralDrift.lengthSqr() <= EPSILON_SQR)
+		{
+			return unitDesired.scale(-1.0D);
+		}
+
+		double refDist = Math.min(COIN_BALANCE_REFERENCE_DISTANCE, maxRange * 0.25D);
+		double coinWeight = distanceFalloff(refDist, maxRange);
+		if (coinWeight <= EPSILON_SQR)
+		{
+			return unitDesired.scale(-1.0D);
+		}
+
+		// coin evens out the push to match desired direction
+		Vec3 neededPerp = lateralDrift.scale(-1.0D / coinWeight);
+		double maxSin = Math.sqrt(Math.max(0.0D, 1.0D - cosHalfAngle * cosHalfAngle)) * CONE_EDGE_INSET;
+		double perpLen = neededPerp.length();
+		if (perpLen > maxSin && perpLen > EPSILON_SQR)
+		{
+			neededPerp = neededPerp.scale(maxSin / perpLen);
+		}
+
+		double forwardComp = Math.sqrt(Math.max(0.0D, 1.0D - neededPerp.lengthSqr()));
+		Vec3 coinPushDir = unitDesired.scale(forwardComp).add(neededPerp).normalize();
+		return coinPushDir.scale(-1.0D);
+	}
+
+	private static Vec3 accumulateWeightedPush(Vec3 playerCenter, Direction gravity, List<Vec3> anchorPositions, double maxRange)
+	{
 		Vec3 combinedDir = Vec3.ZERO;
 		for (Vec3 anchorPos : anchorPositions)
 		{
@@ -153,14 +208,7 @@ public final class SteelFlightHelper
 				combinedDir = combinedDir.add(away.scale(distWeight / Math.sqrt(lenSqr)));
 			}
 		}
-
-		if (combinedDir.lengthSqr() <= EPSILON_SQR)
-		{
-			return Vec3.ZERO;
-		}
-
-		Vec3 thrustDir = combinedDir.normalize();
-		return thrustDir.dot(unitDesired) > 0.0D ? thrustDir : Vec3.ZERO;
+		return combinedDir;
 	}
 
 	public static double distanceFalloff(double distance, double maxRange)
@@ -194,6 +242,22 @@ public final class SteelFlightHelper
 				&& Double.isFinite(vec.z);
 	}
 
+	public static boolean isFlightActive(Player player)
+	{
+		if (player == null)
+		{
+			return false;
+		}
+		if (player.level().isClientSide)
+		{
+			return flightModeActive;
+		}
+		return SpiritwebCapability.get(player)
+				.map(AllomancySpiritwebSubmodule::getSubmodule)
+				.map(AllomancySpiritwebSubmodule::isSteelFlightActive)
+				.orElse(false);
+	}
+
 	public static void applyFlightVelocity(LivingEntity living, Vec3 thrustDir, int weight)
 	{
 		double baseAccel = AllomancyConfigs.SERVER.STEEL_PUSH_ACCELERATION.get();
@@ -212,6 +276,124 @@ public final class SteelFlightHelper
 	public static boolean isClientActive()
 	{
 		return flightModeActive;
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	public static PlayerShootProjectileMessage createCoinShootMessage()
+	{
+		if (!flightModeActive)
+		{
+			return new PlayerShootProjectileMessage();
+		}
+
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		Level level = mc.level;
+		if (player == null || level == null || !player.hasData(CosmereAttachmentsRegistry.SPIRITWEB))
+		{
+			return new PlayerShootProjectileMessage();
+		}
+
+		ISpiritweb spiritweb = SpiritwebCapability.get(player).orElse(null);
+		if (spiritweb == null)
+		{
+			return new PlayerShootProjectileMessage();
+		}
+
+		AllomancyIronSteel steel = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.STEEL).get();
+		int range = steel.getRange(spiritweb);
+		if (range <= 0)
+		{
+			return new PlayerShootProjectileMessage();
+		}
+
+		Options options = mc.options;
+		Direction gravity = GravityChangerAPI.getGravityDirection(player);
+		Vec3 desiredDir = computeDesiredDirection(
+				player.getYRot(),
+				gravity,
+				options.keyUp.isDown(),
+				options.keyDown.isDown(),
+				options.keyLeft.isDown(),
+				options.keyRight.isDown(),
+				options.keyJump.isDown());
+
+		if (desiredDir.lengthSqr() <= EPSILON_SQR)
+		{
+			return new PlayerShootProjectileMessage();
+		}
+
+		double cosHalfAngle = cosConeHalfAngle(AllomancyConfigs.SERVER.STEEL_FLIGHT_CONE_ANGLE.get());
+		Vec3 playerCenter = player.getBoundingBox().getCenter();
+		ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
+
+		List<Vec3> anchorPositions = gatherConeAnchorPositions(level, scanResult, playerCenter, desiredDir, range, cosHalfAngle);
+		Vec3 dropDir = computeBalancingCoinDropDirection(playerCenter, desiredDir, gravity, anchorPositions, range, cosHalfAngle);
+		if (dropDir.lengthSqr() <= EPSILON_SQR)
+		{
+			return new PlayerShootProjectileMessage();
+		}
+
+		return new PlayerShootProjectileMessage(true, dropDir);
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	private static List<Vec3> gatherConeAnchorPositions(Level level, ScanResult scanResult, Vec3 playerCenter, Vec3 desiredDir, double range, double cosHalfAngle)
+	{
+		List<Vec3> anchors = new ArrayList<>();
+
+		for (BlockScanResult cluster : scanResult.clusterResults)
+		{
+			if (!cluster.isRoot())
+			{
+				continue;
+			}
+			Vec3 center = cluster.getPosition();
+			if (isInPushCone(playerCenter, center, desiredDir, range, cosHalfAngle))
+			{
+				anchors.add(center);
+				if (anchors.size() >= FULL_CONTROL_ANCHOR_COUNT)
+				{
+					return anchors;
+				}
+			}
+		}
+
+		IntOpenHashSet seenEntityIds = new IntOpenHashSet();
+		gatherEntityAnchorPositions(level, scanResult.foundFullEntities, seenEntityIds, playerCenter, desiredDir, range, cosHalfAngle, anchors);
+		if (anchors.size() >= FULL_CONTROL_ANCHOR_COUNT)
+		{
+			return anchors;
+		}
+		gatherEntityAnchorPositions(level, scanResult.foundEquipmentEntities, seenEntityIds, playerCenter, desiredDir, range, cosHalfAngle, anchors);
+		return anchors;
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	private static void gatherEntityAnchorPositions(Level level, List<ScanResult.EntityScanResult> entries, IntOpenHashSet seenEntityIds, Vec3 playerCenter, Vec3 desiredDir, double range, double cosHalfAngle, List<Vec3> anchors)
+	{
+		for (ScanResult.EntityScanResult entry : entries)
+		{
+			if (anchors.size() >= FULL_CONTROL_ANCHOR_COUNT)
+			{
+				return;
+			}
+			int entityId = entry.entityId();
+			if (!seenEntityIds.add(entityId))
+			{
+				continue;
+			}
+			Entity entity = level.getEntity(entityId);
+			if (!isFlightAnchorEntity(entity))
+			{
+				continue;
+			}
+			Vec3 entityCenter = entity.getBoundingBox().getCenter();
+			if (isInPushCone(playerCenter, entityCenter, desiredDir, range, cosHalfAngle))
+			{
+				anchors.add(entityCenter);
+			}
+		}
 	}
 
 	@OnlyIn(Dist.CLIENT)
@@ -358,8 +540,7 @@ public final class SteelFlightHelper
 				options.keyDown.isDown(),
 				options.keyLeft.isDown(),
 				options.keyRight.isDown(),
-				options.keyJump.isDown(),
-				options.keyShift.isDown());
+				options.keyJump.isDown());
 
 		if (desiredDir.lengthSqr() <= EPSILON_SQR)
 		{
