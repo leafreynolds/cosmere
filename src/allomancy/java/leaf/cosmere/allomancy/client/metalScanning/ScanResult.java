@@ -132,10 +132,12 @@ public final class ScanResult
 
 	public Vec3 finalizeClusters()
 	{
+		clusterResults.removeIf(cluster -> !cluster.isRoot());
 		clusterCenters = clusterResults.stream().map(BlockScanResult::getPosition).toList();
 
-		if (hasTargetedCluster)
+		if (hasTargetedCluster && targetedCluster != null)
 		{
+			targetedCluster = targetedCluster.getRoot();
 			return targetedCluster.getPosition();
 		}
 		return null;

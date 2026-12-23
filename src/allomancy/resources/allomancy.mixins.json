@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "mixins.cosmere.allomancy.refmap.json",
   "mixins": [
+    "ServerGamePacketListenerImplAccessor"
   ],
   "client": [
     "ChannelMixin",

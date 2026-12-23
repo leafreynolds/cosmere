@@ -8,9 +8,12 @@ import dev.munebase.gravity_api.api.GravityChangerAPI;
 import dev.munebase.gravity_api.util.RotationUtil;
 import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
 import leaf.cosmere.allomancy.common.Allomancy;
+import leaf.cosmere.allomancy.common.capabilities.AllomancySpiritwebSubmodule;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
 import leaf.cosmere.allomancy.common.entities.CoinProjectile;
 import leaf.cosmere.allomancy.common.items.CoinPouchItem;
+import leaf.cosmere.allomancy.common.utils.SteelFlightHelper;
+import leaf.cosmere.allomancy.mixin.ServerGamePacketListenerImplAccessor;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.CosmereTags;
 import leaf.cosmere.api.Metals;
@@ -26,6 +29,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -43,7 +47,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -109,6 +115,11 @@ public class AllomancyIronSteel extends AllomancyManifestation
 
 			super.onModeChange(cap, lastMode);
 
+			if (isPush && getMode(cap) <= 0)
+			{
+				deactivateSteelFlightClient();
+			}
+
 			if (getMode(cap) != 0)
 			{
 				if (getMode(cap) > 0)
@@ -130,6 +141,25 @@ public class AllomancyIronSteel extends AllomancyManifestation
 			blocks.clear();
 			entities.clear();
 		}
+		else
+		{
+			super.onModeChange(cap, lastMode);
+
+			if (isPush && getMode(cap) <= 0)
+			{
+				AllomancySpiritwebSubmodule allo = AllomancySpiritwebSubmodule.getSubmodule(cap);
+				if (allo != null)
+				{
+					allo.clearSteelFlight();
+				}
+			}
+		}
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	private void deactivateSteelFlightClient()
+	{
+		SteelFlightHelper.deactivateClient(true);
 	}
 
 	@OnlyIn(Dist.CLIENT)
@@ -139,6 +169,27 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		SpiritwebCapability data = (SpiritwebCapability) cap;
 		List<Vec3> blocks = isPush ? data.pushBlocks : data.pullBlocks;
 		List<Integer> entities = isPush ? data.pushEntities : data.pullEntities;
+
+		// in Steelflight mode, SteelFlightHelper owns targeting and syncing
+		// clear any leftover default look-target state
+		if (isPush && SteelFlightHelper.isClientActive())
+		{
+			if (!blocks.isEmpty())
+			{
+				blocks.clear();
+				hasChanged = true;
+			}
+			if (!entities.isEmpty())
+			{
+				entities.clear();
+				hasChanged = true;
+			}
+			if (hasChanged)
+			{
+				sendDefaultPushPullSync(blocks, entities);
+			}
+			return;
+		}
 
 		//Pushes/Pulls on Nearby Metals
 		if (PowerKeyMappings.isDown(getKeyBinding()))
@@ -222,14 +273,20 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		//we don't let the spirit web sync from client back to server, so this is needed.
 		if (hasChanged)
 		{
-			CompoundTag nbt = new CompoundTag();
-			CodecHelper.Vec3ListCodec.encodeStart(NbtOps.INSTANCE, blocks)
-					.resultOrPartial(CosmereAPI.logger::error)
-					.ifPresent(inbt1 -> nbt.put(isPush ? "pushBlocks" : "pullBlocks", inbt1));
-			nbt.putIntArray(isPush ? "pushEntities" : "pullEntities", entities);
-			nbt.putInt("weight", IronSteelLinesThread.getInstance().getWeight());
-			Allomancy.packetHandler().sendToServer(new SyncPushPullMessage(nbt));
+			sendDefaultPushPullSync(blocks, entities);
 		}
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	private void sendDefaultPushPullSync(List<Vec3> blocks, List<Integer> entities)
+	{
+		CompoundTag nbt = new CompoundTag();
+		CodecHelper.Vec3ListCodec.encodeStart(NbtOps.INSTANCE, blocks)
+				.resultOrPartial(CosmereAPI.logger::error)
+				.ifPresent(inbt1 -> nbt.put(isPush ? "pushBlocks" : "pullBlocks", inbt1));
+		nbt.putIntArray(isPush ? "pushEntities" : "pullEntities", entities);
+		nbt.putInt("weight", IronSteelLinesThread.getInstance().getWeight());
+		Allomancy.packetHandler().sendToServer(new SyncPushPullMessage(nbt));
 	}
 
 
@@ -254,13 +311,27 @@ public class AllomancyIronSteel extends AllomancyManifestation
 
 	private void performEffectServer(ISpiritweb cap)
 	{
+		SpiritwebCapability data = (SpiritwebCapability) cap;
+
+		if (isPush)
+		{
+			AllomancySpiritwebSubmodule allo = AllomancySpiritwebSubmodule.getSubmodule(cap);
+			if (allo != null && allo.isSteelFlightActive())
+			{
+				if (allo.isSteelFlightPushing())
+				{
+					applySteelFlight(data, allo);
+				}
+				return;
+			}
+		}
+
 		if (cap.getLiving().tickCount % 3 == 0)
 		{
 			return;
 		}
 
 		//perform the entity move thing.
-		SpiritwebCapability data = (SpiritwebCapability) cap;
 		//todo change this. We shouldn't be setting data on the manifestation base
 		List<Vec3> blocks = isPush ? data.pushBlocks : data.pullBlocks;
 		List<Integer> entities = isPush ? data.pushEntities : data.pullEntities;
@@ -272,6 +343,99 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		if (!entities.isEmpty())
 		{
 			pushpullEntities(data);
+		}
+	}
+
+	private void applySteelFlight(SpiritwebCapability data, AllomancySpiritwebSubmodule allo)
+	{
+		LivingEntity living = data.getLiving();
+		Vec3 desiredDir = allo.getSteelFlightDesiredDir();
+		if (!SteelFlightHelper.isFinite(desiredDir) || desiredDir.lengthSqr() <= 1.0E-8D)
+		{
+			return;
+		}
+
+		double maxRange = getRange(data);
+		if (maxRange <= 0D)
+		{
+			return;
+		}
+
+		double cosHalfAngle = SteelFlightHelper.cosConeHalfAngle(AllomancyConfigs.SERVER.STEEL_FLIGHT_CONE_ANGLE.get());
+		Vec3 playerCenter = living.getBoundingBox().getCenter();
+
+		List<Vec3> validAnchors = new ArrayList<>();
+		List<LivingEntity> livingAnchors = new ArrayList<>();
+
+		for (Vec3 blockAnchor : allo.getSteelFlightBlockAnchors())
+		{
+			if (SteelFlightHelper.isInPushCone(playerCenter, blockAnchor, desiredDir, maxRange, cosHalfAngle))
+			{
+				validAnchors.add(blockAnchor);
+			}
+		}
+
+		for (int entityId : allo.getSteelFlightEntityAnchors())
+		{
+			Entity target = living.level().getEntity(entityId);
+			if (target != null && target != living && SteelFlightHelper.isFlightAnchorEntity(target))
+			{
+				Vec3 targetCenter = target.getBoundingBox().getCenter();
+				if (SteelFlightHelper.isInPushCone(playerCenter, targetCenter, desiredDir, maxRange, cosHalfAngle))
+				{
+					validAnchors.add(targetCenter);
+					if (target instanceof LivingEntity targetLiving)
+					{
+						livingAnchors.add(targetLiving);
+					}
+				}
+			}
+		}
+
+		if (validAnchors.isEmpty())
+		{
+			return;
+		}
+
+		Direction gravity = GravityChangerAPI.getGravityDirection(living);
+		Vec3 thrustDir = SteelFlightHelper.computeThrustDirection(
+				playerCenter,
+				desiredDir,
+				gravity,
+				validAnchors,
+				maxRange);
+
+		if (thrustDir.lengthSqr() <= 1.0E-8D)
+		{
+			return;
+		}
+
+		int weight = allo.getSteelFlightWeight();
+
+		// real ServerPlayers apply flight velocity locally on the client
+		// non-player entities apply it here
+		if (!(living instanceof ServerPlayer) || living instanceof FakePlayer)
+		{
+			SteelFlightHelper.applyFlightVelocity(living, thrustDir, weight);
+			living.hurtMarked = true;
+		}
+		else
+		{
+			living.stopRiding();
+		}
+
+		for (LivingEntity targetLiving : livingAnchors)
+		{
+			moveEntityTowards(targetLiving, living.position(), weight);
+		}
+
+		if (living instanceof Player player)
+		{
+			player.fallDistance = Math.min(player.fallDistance, 1);
+			if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null)
+			{
+				((ServerGamePacketListenerImplAccessor) serverPlayer.connection).cosmere$setAboveGroundTickCount(0);
+			}
 		}
 	}
 
@@ -331,6 +495,13 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		}
 	}
 
+	public static double getAdjustedWeight(int weight)
+	{
+		return 1.0D + Math.min(
+				AllomancyConfigs.SERVER.MAX_PUSH_PULL_WEIGHT.get(),
+				(Math.max(1, weight) - 1) * AllomancyConfigs.SERVER.PUSH_PULL_WEIGHT.get());
+	}
+
 	private void moveEntityTowards(Entity entity, Vec3 toMoveTo, int weight)
 	{
 		Vec3 entityCenter = entity.getBoundingBox().getCenter();
@@ -351,12 +522,12 @@ public class AllomancyIronSteel extends AllomancyManifestation
 		//todo, clean up all the unnecessary calculations once we find what feels good at run time
 		Vec3 normalize = direction.normalize();
 
-		double shortenFactor = isPush ? 0.2 : 0.4;
+		double shortenFactor = isPush ? AllomancyConfigs.SERVER.STEEL_PUSH_ACCELERATION.get() : 0.4;
 		//the push is along a world-space line to the anchor, but velocity is stored relative to the entity's gravity, so work in world velocity
 		Vec3 add = GravityChangerAPI.getWorldVelocity(entity).add(normalize.multiply(shortenFactor, shortenFactor, shortenFactor));
 
 		// cannot have flat multiplier; can get ridiculous
-		double adjustedWeight = 1d + Math.min(AllomancyConfigs.SERVER.MAX_PUSH_PULL_WEIGHT.get(), (weight - 1) * AllomancyConfigs.SERVER.PUSH_PULL_WEIGHT.get());
+		double adjustedWeight = getAdjustedWeight(weight);
 
 		//get flung off rides
 		entity.stopRiding();

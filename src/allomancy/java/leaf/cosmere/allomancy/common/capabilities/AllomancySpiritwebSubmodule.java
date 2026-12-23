@@ -14,6 +14,7 @@ import leaf.cosmere.allomancy.common.manifestation.*;
 import leaf.cosmere.allomancy.common.registries.AllomancyAttributes;
 import leaf.cosmere.allomancy.common.registries.AllomancyItems;
 import leaf.cosmere.allomancy.common.registries.AllomancyManifestations;
+import leaf.cosmere.allomancy.common.utils.SteelFlightHelper;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
@@ -32,11 +33,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +57,14 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 					.collect(EnumUtils.toEnumMap(Metals.MetalType.class, type -> 0));
 
 	private float pewterDelayedDamage = 0;
+
+	// steelflight stuff
+	private boolean steelFlightActive = false;
+	private boolean steelFlightPushing = false;
+	private Vec3 steelFlightDesiredDir = Vec3.ZERO;
+	private final List<Vec3> steelFlightBlockAnchors = new ArrayList<>();
+	private final List<Integer> steelFlightEntityAnchors = new ArrayList<>();
+	private int steelFlightWeight = 1;
 
 	public static AllomancySpiritwebSubmodule getSubmodule(ISpiritweb data)
 	{
@@ -216,6 +227,7 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	public void resetOnDeath(ISpiritweb spiritweb)
 	{
 		pewterDelayedDamage = 0f;
+		clearSteelFlight();
 	}
 
 	@Override
@@ -336,5 +348,78 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	public void setPewterDelayedDamage(float pewterDelayedDamage)
 	{
 		this.pewterDelayedDamage = pewterDelayedDamage;
+	}
+
+	public boolean isSteelFlightActive()
+	{
+		return steelFlightActive;
+	}
+
+	public boolean isSteelFlightPushing()
+	{
+		return steelFlightActive && steelFlightPushing;
+	}
+
+	public Vec3 getSteelFlightDesiredDir()
+	{
+		return steelFlightDesiredDir;
+	}
+
+	public List<Vec3> getSteelFlightBlockAnchors()
+	{
+		return steelFlightBlockAnchors;
+	}
+
+	public List<Integer> getSteelFlightEntityAnchors()
+	{
+		return steelFlightEntityAnchors;
+	}
+
+	public int getSteelFlightWeight()
+	{
+		return steelFlightWeight;
+	}
+
+	public void setSteelFlightState(
+			boolean active,
+			boolean pushing,
+			Vec3 desiredDir,
+			List<Vec3> blockAnchors,
+			List<Integer> entityAnchors,
+			int weight)
+	{
+		this.steelFlightActive = active;
+		this.steelFlightPushing = active && pushing;
+		this.steelFlightDesiredDir = (active && pushing && SteelFlightHelper.isFinite(desiredDir)) ? desiredDir : Vec3.ZERO;
+		this.steelFlightBlockAnchors.clear();
+		this.steelFlightEntityAnchors.clear();
+		if (active && pushing)
+		{
+			int blockLimit = Math.min(blockAnchors.size(), SteelFlightHelper.MAX_SYNCED_ANCHORS);
+			for (int i = 0; i < blockLimit; i++)
+			{
+				Vec3 anchor = blockAnchors.get(i);
+				if (SteelFlightHelper.isFinite(anchor))
+				{
+					this.steelFlightBlockAnchors.add(anchor);
+				}
+			}
+			int entityLimit = Math.min(entityAnchors.size(), SteelFlightHelper.MAX_SYNCED_ANCHORS);
+			for (int i = 0; i < entityLimit; i++)
+			{
+				this.steelFlightEntityAnchors.add(entityAnchors.get(i));
+			}
+		}
+		this.steelFlightWeight = Math.max(1, weight);
+	}
+
+	public void clearSteelFlight()
+	{
+		this.steelFlightActive = false;
+		this.steelFlightPushing = false;
+		this.steelFlightDesiredDir = Vec3.ZERO;
+		this.steelFlightBlockAnchors.clear();
+		this.steelFlightEntityAnchors.clear();
+		this.steelFlightWeight = 1;
 	}
 }

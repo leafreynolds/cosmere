@@ -33,7 +33,7 @@ public final class BlockScanResult
 		blocks.add(pos);
 	}
 
-	boolean isRoot()
+	public boolean isRoot()
 	{
 		return parent == null;
 	}

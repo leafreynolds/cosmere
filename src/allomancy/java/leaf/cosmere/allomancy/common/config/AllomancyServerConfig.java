@@ -16,6 +16,8 @@ public class AllomancyServerConfig implements ICosmereConfig
 	public final ModConfigSpec.DoubleValue IRON_STEEL_RANGE;
 	public final ModConfigSpec.DoubleValue PUSH_PULL_WEIGHT;
 	public final ModConfigSpec.DoubleValue MAX_PUSH_PULL_WEIGHT;
+	public final ModConfigSpec.DoubleValue STEEL_PUSH_ACCELERATION;
+	public final ModConfigSpec.DoubleValue STEEL_FLIGHT_CONE_ANGLE;
 	public final ModConfigSpec.IntValue MAX_INGESTIBLE_METAL;
 
 	public final ModConfigSpec.BooleanValue MISTS_ENABLED;
@@ -44,6 +46,8 @@ public class AllomancyServerConfig implements ICosmereConfig
 
 		PUSH_PULL_WEIGHT = builder.comment("Push/pull weight adjustment per block.").defineInRange("pushPullWeight", 0.05D, 0.01D, 100.0D);
 		MAX_PUSH_PULL_WEIGHT = builder.comment("Maximum pull/push weight adjustment. At 1.0 (default), push/pull power maxes out at 2 times (20 blocks)").defineInRange("maxPushPullWeight", 1.0D, 0D, 999999.0D);
+		STEEL_PUSH_ACCELERATION = builder.comment("Acceleration of steelpushes").defineInRange("steelPushAcceleration", 0.2D, 0.01D, 5.0D);
+		STEEL_FLIGHT_CONE_ANGLE = builder.comment("Half-angle in degrees of the steelflight anchor cone").defineInRange("steelFlightConeAngle", 45.0D, 5.0D, 89.0D);
 
 		MAX_INGESTIBLE_METAL = builder.comment("Maximum amount of metal possible to ingest in nuggets").defineInRange("maxIngestibleMetal", 27, 1, 999999);
 
