@@ -138,8 +138,9 @@ public class PatchouliAllomancyCategory
 					break;
 				case STEEL:
 					pages.add(new BookStuff.TextPage("A misting who burns " + PatchouliTextFormat.Thing(metalName) + " is known as a \"" + PatchouliTextFormat.Thing(mistingName) + "\". Steel is an Allomantic metal and an alloy of Iron. When burnt, Steel allows the user to push against nearby metal objects. Steelpushing is affected by the laws of physics. If a coinshot were to push on something that weighs more than them, they'd be pushed away. "));
-					pages.add(new BookStuff.TextPage("If they pushed on something lighter, the object would move. Clever use of Steelpushing can lead to a pseudo flight through use of small metal objects, such as coins or nuggets. Many coinshots generally carry around a pouch of coins, for ease of access. A Coinshot can access their abilities by pressing " + PatchouliTextFormat.Keybind("key.cosmere.allomancy.push") +
-							" Steel is the external pushing metal and one of four physical metals (alongside Iron, Pewter, and Tin)"));
+					pages.add(new BookStuff.TextPage("If they pushed on something lighter, the object would move. Clever use of Steelpushing can lead to a pseudo flight through use of small metal objects, such as coins or nuggets. Many coinshots generally carry around a pouch of coins, for ease of access. " +
+							"Steel is the external pushing metal and one of four physical metals (alongside Iron, Pewter, and Tin). "));
+					pages.add(new BookStuff.TextPage("A Coinshot can access their abilities by pressing " + PatchouliTextFormat.Keybind("key.cosmere.allomancy.push") +". By double-tapping " + PatchouliTextFormat.Keybind("key.jump") + ", one can enter a 'Steelflight' mode which lasts until touching the ground again. Steer this mode with " + PatchouliTextFormat.Keybind("key.forward") + ", " + PatchouliTextFormat.Keybind("key.left") + ", " + PatchouliTextFormat.Keybind("key.back") + ", and " + PatchouliTextFormat.Keybind("key.right") + "."));
 					//pages.add(new BookStuff.CraftingPage("allomancy:coin_pouch")); -- redirect to coin pouch page instead.
 					pages.add(new BookStuff.RelationsPage("", "cosmere:allomancy/coin_pouch")); // links to cosmere book, coin_pouch entry
 					pages.add(new BookStuff.RelationsPage("", "The physical metals:",physicalMetals));

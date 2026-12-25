@@ -1,0 +1,332 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "polyp": "surgebinding:block/lavis_polyp",
+    "top": "surgebinding:block/lavis_polyp_top",
+    "crown": "surgebinding:block/lavis_crown",
+    "roots": "surgebinding:block/lavis_roots",
+    "particle": "surgebinding:block/lavis_polyp"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.05,
+        0
+      ],
+      "to": [
+        16,
+        0.05,
+        16
+      ],
+      "shade": false,
+      "name": "ground",
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#roots"
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ],
+          "texture": "#roots"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        6
+      ],
+      "to": [
+        12,
+        1,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        6,
+        0,
+        4
+      ],
+      "to": [
+        10,
+        1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        3,
+        1,
+        6
+      ],
+      "to": [
+        13,
+        7,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        6,
+        1,
+        3
+      ],
+      "to": [
+        10,
+        7,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        4.5,
+        7,
+        6.5
+      ],
+      "to": [
+        11.5,
+        9,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        6.5,
+        7,
+        4.5
+      ],
+      "to": [
+        9.5,
+        9,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#polyp"
+        },
+        "south": {
+          "texture": "#polyp"
+        },
+        "east": {
+          "texture": "#polyp"
+        },
+        "west": {
+          "texture": "#polyp"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      },
+      "name": "polyp"
+    },
+    {
+      "from": [
+        4,
+        8,
+        8
+      ],
+      "to": [
+        12,
+        14,
+        8
+      ],
+      "shade": false,
+      "name": "crown",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        8,
+        8,
+        4
+      ],
+      "to": [
+        8,
+        14,
+        12
+      ],
+      "shade": false,
+      "name": "crown",
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    }
+  ]
+}

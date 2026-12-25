@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "retracted=false": [
+      {
+        "model": "surgebinding:block/frost_rockbud"
+      },
+      {
+        "model": "surgebinding:block/frost_rockbud",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/frost_rockbud",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/frost_rockbud",
+        "y": 270
+      }
+    ],
+    "retracted=true": [
+      {
+        "model": "surgebinding:block/frost_rockbud_retracted"
+      },
+      {
+        "model": "surgebinding:block/frost_rockbud_retracted",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/frost_rockbud_retracted",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/frost_rockbud_retracted",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,20 +1,20 @@
 /*
- * File updated ~ 5 - 3 - 2025 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.allomancy.common.capabilities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import leaf.cosmere.allomancy.client.gui.AllomancySpiritwebMenu;
-import leaf.cosmere.allomancy.client.metalScanning.IronSteelLinesThread;
-import leaf.cosmere.allomancy.client.metalScanning.ScanResult;
 import leaf.cosmere.allomancy.common.Allomancy;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
+import leaf.cosmere.allomancy.common.datamaps.AllomancyDataMaps;
 import leaf.cosmere.allomancy.common.items.MetalVialItem;
 import leaf.cosmere.allomancy.common.manifestation.*;
 import leaf.cosmere.allomancy.common.registries.AllomancyAttributes;
 import leaf.cosmere.allomancy.common.registries.AllomancyItems;
 import leaf.cosmere.allomancy.common.registries.AllomancyManifestations;
+import leaf.cosmere.allomancy.common.utils.SteelFlightHelper;
 import leaf.cosmere.api.EnumUtils;
 import leaf.cosmere.api.ISpiritwebSubmodule;
 import leaf.cosmere.api.Manifestations;
@@ -43,7 +43,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
@@ -55,9 +54,17 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	//metals ingested
 	public final Map<Metals.MetalType, Integer> METALS_INGESTED =
 			Arrays.stream(EnumUtils.METAL_TYPES)
-					.collect(Collectors.toMap(Function.identity(), type -> 0));
+					.collect(EnumUtils.toEnumMap(Metals.MetalType.class, type -> 0));
 
 	private float pewterDelayedDamage = 0;
+
+	// steelflight stuff
+	private boolean steelFlightActive = false;
+	private boolean steelFlightPushing = false;
+	private Vec3 steelFlightDesiredDir = Vec3.ZERO;
+	private final List<Vec3> steelFlightBlockAnchors = new ArrayList<>();
+	private final List<Integer> steelFlightEntityAnchors = new ArrayList<>();
+	private int steelFlightWeight = 1;
 
 	public static AllomancySpiritwebSubmodule getSubmodule(ISpiritweb data)
 	{
@@ -220,6 +227,7 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	public void resetOnDeath(ISpiritweb spiritweb)
 	{
 		pewterDelayedDamage = 0f;
+		clearSteelFlight();
 	}
 
 	@Override
@@ -253,53 +261,10 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	@Override
 	public void renderWorldEffects(ISpiritweb spiritweb, RenderLevelStageEvent event)
 	{
-		AllomancyIronSteel ironAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.IRON).get();
-		AllomancyIronSteel steelAllomancy = (AllomancyIronSteel) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.STEEL).get();
 		AllomancyTin tinAllomancy = (AllomancyTin) AllomancyManifestations.ALLOMANCY_POWERS.get(Metals.MetalType.TIN).get();
-
 		PoseStack viewModelStack = event.getPoseStack();
 
-		//if user has iron or steel manifestation
-		if (spiritweb.hasManifestation(ironAllomancy) || spiritweb.hasManifestation(steelAllomancy))
-		{
-			//is zero if the manifestation is not active.
-			int range = Math.max(ironAllomancy.getRange(spiritweb), steelAllomancy.getRange(spiritweb));
-
-			if (range > 0)
-			{
-				Minecraft.getInstance().getProfiler().push("cosmere-getDrawLines");
-				//todo - does this mean it's wrong on the first check? probably doesn't matter
-				IronSteelLinesThread.getInstance().setScanRange(range);
-				ScanResult scanResult = IronSteelLinesThread.getInstance().requestScanResult();
-				Vec3 closestMetalObject = IronSteelLinesThread.getInstance().getClosestMetalObject();
-
-				Vec3 originPoint = spiritweb.getLiving().getLightProbePosition(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)).add(0, -1, 0);
-
-				final Boolean drawMetalLines = AllomancyConfigs.CLIENT.drawMetalLines.get();
-				if (drawMetalLines && !scanResult.foundEntities.isEmpty())
-				{
-					DrawHelper.drawLinesFromPoint(viewModelStack, originPoint, range, Color.BLUE, scanResult.foundEntities, closestMetalObject);
-				}
-				if (drawMetalLines && !scanResult.clusterResults.isEmpty())
-				{
-					DrawHelper.drawLinesFromPoint(viewModelStack, originPoint, range, Color.BLUE, scanResult.clusterCenters, closestMetalObject);
-				}
-				if (AllomancyConfigs.CLIENT.drawMetalBoxes.get() && !scanResult.foundBlocks.isEmpty())
-				{
-					if (scanResult.hasTargetedCluster)
-					{
-						DrawHelper.drawBlocksAtPoint(viewModelStack, Color.BLUE, scanResult.foundBlocks, range, closestMetalObject, scanResult.targetedCluster.getBlocks());
-					}
-					else
-					{
-						DrawHelper.drawBlocksAtPoint(viewModelStack, Color.BLUE, scanResult.foundBlocks, range, closestMetalObject, new ArrayList<>());
-					}
-				}
-
-				Minecraft.getInstance().getProfiler().pop();
-			}
-		}
-
+		//iron/steel lines and block highlights are rendered by IronSteelRenderer at AFTER_LEVEL
 		if (spiritweb.hasManifestation(tinAllomancy))
 		{
 			viewModelStack.last().pose().get(event.getPoseStack().last().pose());   // not sure that get() is right here
@@ -343,9 +308,12 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	@OnlyIn(Dist.CLIENT)
 	public void registerMenu()
 	{
-		SpiritwebCapability.get(Minecraft.getInstance().player).ifPresent( (spiritweb) -> {
+		SpiritwebCapability.get(Minecraft.getInstance().player).ifPresent((spiritweb) ->
+		{
 			if (spiritweb.hasManifestationOfType(Manifestations.ManifestationTypes.ALLOMANCY))
+			{
 				SpiritwebRegistry.getInstance().register(Manifestations.ManifestationTypes.ALLOMANCY, AllomancySpiritwebMenu::new);
+			}
 		});
 	}
 
@@ -358,7 +326,7 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	{
 		int ingestedMetal = getIngestedMetal(metalType);
 
-		final int newValue = Math.min(ingestedMetal + amountToAdjust, AllomancyConfigs.SERVER.MAX_INGESTIBLE_METAL.get() * metalType.getAllomancyBurnTimeSeconds());
+		final int newValue = Math.min(ingestedMetal + amountToAdjust, AllomancyConfigs.SERVER.MAX_INGESTIBLE_METAL.get() * AllomancyDataMaps.secondsPerNugget(metalType));
 		if (newValue >= 0)
 		{
 			if (doAdjust)
@@ -380,5 +348,78 @@ public class AllomancySpiritwebSubmodule implements ISpiritwebSubmodule
 	public void setPewterDelayedDamage(float pewterDelayedDamage)
 	{
 		this.pewterDelayedDamage = pewterDelayedDamage;
+	}
+
+	public boolean isSteelFlightActive()
+	{
+		return steelFlightActive;
+	}
+
+	public boolean isSteelFlightPushing()
+	{
+		return steelFlightActive && steelFlightPushing;
+	}
+
+	public Vec3 getSteelFlightDesiredDir()
+	{
+		return steelFlightDesiredDir;
+	}
+
+	public List<Vec3> getSteelFlightBlockAnchors()
+	{
+		return steelFlightBlockAnchors;
+	}
+
+	public List<Integer> getSteelFlightEntityAnchors()
+	{
+		return steelFlightEntityAnchors;
+	}
+
+	public int getSteelFlightWeight()
+	{
+		return steelFlightWeight;
+	}
+
+	public void setSteelFlightState(
+			boolean active,
+			boolean pushing,
+			Vec3 desiredDir,
+			List<Vec3> blockAnchors,
+			List<Integer> entityAnchors,
+			int weight)
+	{
+		this.steelFlightActive = active;
+		this.steelFlightPushing = active && pushing;
+		this.steelFlightDesiredDir = (active && pushing && SteelFlightHelper.isFinite(desiredDir)) ? desiredDir : Vec3.ZERO;
+		this.steelFlightBlockAnchors.clear();
+		this.steelFlightEntityAnchors.clear();
+		if (active && pushing)
+		{
+			int blockLimit = Math.min(blockAnchors.size(), SteelFlightHelper.MAX_SYNCED_ANCHORS);
+			for (int i = 0; i < blockLimit; i++)
+			{
+				Vec3 anchor = blockAnchors.get(i);
+				if (SteelFlightHelper.isFinite(anchor))
+				{
+					this.steelFlightBlockAnchors.add(anchor);
+				}
+			}
+			int entityLimit = Math.min(entityAnchors.size(), SteelFlightHelper.MAX_SYNCED_ANCHORS);
+			for (int i = 0; i < entityLimit; i++)
+			{
+				this.steelFlightEntityAnchors.add(entityAnchors.get(i));
+			}
+		}
+		this.steelFlightWeight = Math.max(1, weight);
+	}
+
+	public void clearSteelFlight()
+	{
+		this.steelFlightActive = false;
+		this.steelFlightPushing = false;
+		this.steelFlightDesiredDir = Vec3.ZERO;
+		this.steelFlightBlockAnchors.clear();
+		this.steelFlightEntityAnchors.clear();
+		this.steelFlightWeight = 1;
 	}
 }

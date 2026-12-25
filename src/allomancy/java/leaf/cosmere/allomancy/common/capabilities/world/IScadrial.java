@@ -4,16 +4,24 @@
 
 package leaf.cosmere.allomancy.common.capabilities.world;
 
+import leaf.cosmere.allomancy.common.mists.MistOverride;
+import leaf.cosmere.allomancy.common.mists.MistSchedule;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.util.INBTSerializable;
+
+import javax.annotation.Nullable;
 
 public interface IScadrial extends INBTSerializable<CompoundTag>
 {
-	float getMistNearDistance();
+	//null on client before MistStateMessage
+	@Nullable
+	MistSchedule schedule();
 
-	float getMistFarDistance();
+	MistOverride override();
 
-	void tickFog(ViewportEvent.RenderFog event, Player player);
+	//server side, syncs the overworld
+	void setOverride(MistOverride override);
+
+	//0 when disabled or unscheduled
+	float strengthNow();
 }

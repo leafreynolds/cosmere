@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -36,6 +37,7 @@ public class DrawHelper
 {
 
 	//Draw our allomancy lines
+	@Deprecated
 	public static void drawLinesFromPoint(PoseStack poseStack, Vec3 originPoint, float range, Color color, List<Vec3> lineEndPositions, Vec3 highlightVector)
 	{
 		poseStack.pushPose();
@@ -106,18 +108,27 @@ public class DrawHelper
 		final MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
 		final VertexConsumer bufferIn = bufferSource.getBuffer(RENDER_TYPE);
 
+		//aim the squares in the viewer's body frame so they don't roll on screen under changed gravity
+		final Entity viewer = Minecraft.getInstance().getCameraEntity();
+		final Quaternionf body = viewer == null
+		                         ? new Quaternionf()
+		                         : RotationHelper.bodyRotation(viewer, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
+		final Quaternionf worldToBody = new Quaternionf(body).conjugate();
+
 		final float size = 0.3F;
 		for (Vec3 pos : squarePosList)
 		{
 			Vec3 directionalVec = pos.subtract(destinationVec).normalize();
+			Vector3f localDir = worldToBody.transform(new Vector3f((float) directionalVec.x, (float) directionalVec.y, (float) directionalVec.z));
 
 			Matrix4f matrix4f = pStack.last().pose();
 			PoseStack.Pose normal = pStack.last();
 
-			double pitch = Math.asin(-directionalVec.y);
-			double yaw = Math.atan2(directionalVec.x, directionalVec.z);
+			double pitch = Math.asin(-localDir.y);
+			double yaw = Math.atan2(localDir.x, localDir.z);
 
-			Quaternionf rotQuat = Axis.YP.rotationDegrees((float) Math.toDegrees(yaw));
+			Quaternionf rotQuat = new Quaternionf(body);
+			rotQuat.mul(Axis.YP.rotationDegrees((float) Math.toDegrees(yaw)));
 			rotQuat.mul(Axis.XP.rotationDegrees((float) Math.toDegrees(pitch) + 90));
 
 			float[] vertices = {
@@ -168,6 +179,7 @@ public class DrawHelper
 				.setNormal(normal, 0.0F, 1.0F, 0.0F);
 	}
 
+	@Deprecated
 	public static void drawBlocksAtPoint(PoseStack poseStack, Color color, List<BlockPos> blockPosList, float range, Vec3 highlightVector, ArrayList<BlockPos> targetedClusterBlockList)
 	{
 		poseStack.pushPose();
@@ -290,7 +302,9 @@ public class DrawHelper
 	//Special thanks to Chisels and Bits for showing how this works
 	public enum CosmereAPIRenderTypes
 	{
+		@Deprecated
 		LINE_OVERLAY(() -> Internal.LINE_OVERLAY),
+		@Deprecated
 		BLOCK_OVERLAY(() -> Internal.BLOCK_OVERLAY);
 
 		private final Supplier<RenderType> typeSupplier;

@@ -1,0 +1,19 @@
+{
+    "vertex": "surgebinding:stormwall",
+    "fragment": "surgebinding:stormwall",
+    "samplers": [
+        { "name": "Sampler0" },
+        { "name": "SceneDepth" }
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Detail", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "DepthTest", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "ScreenSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+        { "name": "SceneRange", "type": "float", "count": 2, "values": [ 0.05, 1000.0 ] },
+        { "name": "WallRange", "type": "float", "count": 2, "values": [ 0.05, 1000.0 ] },
+        { "name": "FogRange", "type": "float", "count": 2, "values": [ 0.0, 0.0 ] }
+    ]
+}

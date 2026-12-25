@@ -1,0 +1,12 @@
+{
+  "values": [
+    "surgebinding:alethkar",
+    "surgebinding:alethkar_hills",
+    "surgebinding:jah_keved_forest",
+    "surgebinding:herdaz_hills",
+    {
+      "id": "surgebinding:warcamp_forest",
+      "required": false
+    }
+  ]
+}

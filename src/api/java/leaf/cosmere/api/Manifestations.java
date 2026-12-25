@@ -1,12 +1,14 @@
 /*
- * File updated ~ 19 - 11 - 2023 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.api;
 
+import leaf.cosmere.api.investiture.Planet;
 import leaf.cosmere.api.manifestation.Manifestation;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
@@ -24,38 +26,51 @@ public class Manifestations
 
 	public enum ManifestationTypes
 	{
-		NONE(0),
+		NONE(0, null),
 		//Allomancy Section
-		ALLOMANCY(ALLOMANCY_ID),
+		ALLOMANCY(ALLOMANCY_ID, Planet.SCADRIAL),
 
 		//Feruchemy Section
-		FERUCHEMY(FERUCHEMY_ID),
+		FERUCHEMY(FERUCHEMY_ID, Planet.SCADRIAL),
 
 		//Hemalurgy Section
-		HEMALURGY(HEMALURGY_ID),
+		//is technically scadrial, but we know it can work everywhere?
+		//marking this as scadrial doesn't actually stop people using it
+		HEMALURGY(HEMALURGY_ID, Planet.SCADRIAL),
 
 		//Knight Radiant Section
-		SURGEBINDING(SURGEBINDING_ID),
+		SURGEBINDING(SURGEBINDING_ID, Planet.ROSHAR),
 
 		// AonDor
-		AON_DOR(AONDOR_ID),
+		AON_DOR(AONDOR_ID, Planet.SEL),
 
 		// AonDor
-		AWAKENING(AWAKENING_ID),
+		AWAKENING(AWAKENING_ID, Planet.NALTHIS),
 
 		// Taldain's Sand Mastery
-		SANDMASTERY(SANDMASTERY_ID),
+		SANDMASTERY(SANDMASTERY_ID, Planet.TALDAIN),
 
 		// Aviar
-		AVIAR(AVIAR_ID);
+		AVIAR(AVIAR_ID, Planet.FIRST_OF_THE_SUN);
 
 
-		ManifestationTypes(int id)
+		ManifestationTypes(int id, @Nullable Planet planet)
 		{
 			this.id = id;
+			this.planet = planet;
 		}
 
 		final int id;
+
+		//the planet these powers draw from, null for NONE
+		@Nullable
+		final Planet planet;
+
+		@Nullable
+		public Planet getPlanet()
+		{
+			return planet;
+		}
 
 		public int getID()
 		{

@@ -29,7 +29,7 @@ public class FeruchemyTagProvider extends BaseTagProvider
 	{
 		//getItemBuilder(CosmereTags.Items.CURIO_HEAD).add(Example.Item.asItem());
 
-		getItemBuilder(CosmereTags.Items.CURIO_BRACELET).add(FeruchemyItems.BANDS_OF_MOURNING.get());
+		getItemBuilder(CosmereTags.Items.CURIO_MEDALLION).add(FeruchemyItems.BANDS_OF_MOURNING.get());
 
 		for (Metals.MetalType metalType : EnumUtils.METAL_TYPES)
 		{
@@ -39,6 +39,7 @@ public class FeruchemyTagProvider extends BaseTagProvider
 				getItemBuilder(CosmereTags.Items.CURIO_NECKLACE).add(FeruchemyItems.METAL_NECKLACES.get(metalType).asItem());
 				getItemBuilder(CosmereTags.Items.CURIO_RING).add(FeruchemyItems.METAL_RINGS.get(metalType).asItem());
 				getItemBuilder(CosmereTags.Items.CURIO_BRACELET).add(FeruchemyItems.METAL_BRACELETS.get(metalType).asItem());
+				getItemBuilder(CosmereTags.Items.CURIO_MEDALLION).add(FeruchemyItems.METAL_MEDALLIONS.get(metalType).asItem());
 			}
 		}
 	}

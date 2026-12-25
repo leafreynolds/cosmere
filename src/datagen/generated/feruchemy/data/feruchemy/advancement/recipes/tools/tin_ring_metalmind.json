@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/tin"
+            "items": "#c:nuggets/tin"
           }
         ]
       },

@@ -1,22 +1,20 @@
 /*
- * File updated ~ 10 - 8 - 2024 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.sandmastery.common.items;
 
-import leaf.cosmere.api.Constants;
-import leaf.cosmere.api.helpers.StackNBTHelper;
-import leaf.cosmere.common.items.ChargeableItemBase;
+import leaf.cosmere.api.investiture.InvestitureKey;
+import leaf.cosmere.common.items.InvestitureItemBase;
 import leaf.cosmere.common.properties.PropTypes;
 import leaf.cosmere.sandmastery.common.blocks.SandJarBlock;
 import leaf.cosmere.sandmastery.common.blocks.TaldainBlackSandLayerBlock;
+import leaf.cosmere.sandmastery.common.investiture.SandCharge;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryBlocks;
 import leaf.cosmere.sandmastery.common.registries.SandmasteryItems;
 import leaf.cosmere.sandmastery.common.utils.MiscHelper;
-import leaf.cosmere.sandmastery.common.utils.SandmasteryConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
-public class SandJarItem extends ChargeableItemBase
+//a jar holds one layer of sand, and that sand holds the charge
+public class SandJarItem extends InvestitureItemBase
 {
 	public SandJarItem()
 	{
@@ -36,9 +35,32 @@ public class SandJarItem extends ChargeableItemBase
 	}
 
 	@Override
-	public int getMaxCharge(ItemStack itemStack)
+	protected InvestitureKey getFilledKey(ItemStack stack)
 	{
-		return Mth.floor(SandmasteryConstants.CHARGE_PER_SAND_LAYER);
+		return SandCharge.KEY;
+	}
+
+	@Override
+	public long getInvestitureCapacity(ItemStack stack)
+	{
+		return SandCharge.UNITS_PER_LAYER;
+	}
+
+	@Override
+	public long getLeakTicks(ItemStack stack, InvestitureKey key)
+	{
+		return SandCharge.LEAK_TICKS;
+	}
+
+	@Override
+	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
+	{
+		return SandCharge.isSandCharge(key);
+	}
+
+	public void fill(ItemStack stack)
+	{
+		getStore(stack).insert(SandCharge.KEY, getInvestitureCapacity(stack), false);
 	}
 
 	@Override
@@ -50,25 +72,9 @@ public class SandJarItem extends ChargeableItemBase
 	@Override
 	public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected)
 	{
-		MiscHelper.chargeItemFromInvestiture(pStack, pLevel, pEntity, getMaxCharge(pStack));
+		//active investiture nearby soaks into the sand a tenth of a layer per tick
+		MiscHelper.chargeFromNearbyInvestiture(getStore(pStack), pLevel, pEntity, SandCharge.UNITS_PER_LAYER / 10);
 	}
-
-	/*@Override
-	public void fillItemCategory(@Nonnull CreativeModeTab tab, @Nonnull NonNullList<ItemStack> stacks)
-	{
-		if (allowedIn(tab))
-		{
-			stacks.add(new ItemStack(this));
-
-			ItemStack halfPower = new ItemStack(this);
-			setCharge(halfPower, getMaxCharge(halfPower) / 2);
-			stacks.add(halfPower);
-
-			ItemStack fullPower = new ItemStack(this);
-			setCharge(fullPower, getMaxCharge(fullPower));
-			stacks.add(fullPower);
-		}
-	}*/
 
 	@Override
 	public boolean isFoil(@NotNull ItemStack stack)
@@ -97,7 +103,8 @@ public class SandJarItem extends ChargeableItemBase
 		Direction dir = res.getDirection();
 		BlockState state = pLevel.getBlockState(pos);
 
-		boolean wasCharged = StackNBTHelper.getInt(usedItem, Constants.NBT.CHARGE_LEVEL, 0) > 0;
+		final long charge = getStored(usedItem);
+		boolean wasCharged = charge > 0;
 		if (pPlayer.isCrouching())
 		{
 			pPlayer.setItemInHand(pUsedHand, ItemStack.EMPTY);
@@ -105,12 +112,11 @@ public class SandJarItem extends ChargeableItemBase
 			pLevel.setBlockAndUpdate(pos2,
 					SandmasteryBlocks.SAND_JAR_BLOCK.getBlock()
 							.defaultBlockState()
-							.setValue(SandJarBlock.INVESTITURE, Math.round(100f * StackNBTHelper.getInt(usedItem, Constants.NBT.CHARGE_LEVEL, 0) / SandmasteryConstants.CHARGE_PER_SAND_LAYER))
+							.setValue(SandJarBlock.INVESTITURE, (int) Math.round(100.0 * charge / SandCharge.UNITS_PER_LAYER))
 			);
 		}
 		else
 		{
-			
 			pPlayer.setItemInHand(pUsedHand, new ItemStack(SandmasteryItems.JAR_ITEM));
 			if (state.is(SandmasteryBlocks.TALDAIN_BLACK_SAND_LAYER.getBlock()) && state.getValue(TaldainBlackSandLayerBlock.LAYERS) < 8)
 			{

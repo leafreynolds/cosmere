@@ -4,6 +4,18 @@
 
 package leaf.cosmere.surgebinding.common.entity;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityDimensions;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingBlocks;
+import leaf.cosmere.surgebinding.common.registries.SurgebindingTags;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.NotNull;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingEntityTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,6 +59,62 @@ public class Chull extends AbstractChestedHorse
 		return false;
 	}
 
+	//rosharan fodder
+	@Override
+	public boolean isFood(@NotNull ItemStack stack)
+	{
+		return stack.is(SurgebindingTags.Items.CHULL_FOOD);
+	}
+
+	@Override
+	protected void addBehaviourGoals()
+	{
+		super.addBehaviourGoals();
+		this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(SurgebindingTags.Items.CHULL_FOOD), false));
+	}
+
+	//rockbuds and lavis breed tame chulls
+	@Override
+	protected boolean handleEating(@NotNull Player player, @NotNull ItemStack stack)
+	{
+		if (!stack.is(SurgebindingTags.Items.CHULL_FOOD))
+		{
+			return super.handleEating(player, stack);
+		}
+		final boolean grass = stack.is(SurgebindingBlocks.ROSHARAN_GRASS.asItem());
+		boolean ate = false;
+		if (getHealth() < getMaxHealth())
+		{
+			heal(grass ? 1f : 3f);
+			ate = true;
+		}
+		if (isBaby())
+		{
+			level().addParticle(ParticleTypes.HAPPY_VILLAGER, getRandomX(1), getRandomY() + 0.5, getRandomZ(1), 0, 0, 0);
+			if (!level().isClientSide)
+			{
+				ageUp(grass ? 20 : 60);
+				ate = true;
+			}
+		}
+		if (!grass && !level().isClientSide && isTamed() && getAge() == 0 && !isInLove())
+		{
+			setInLove(player);
+			ate = true;
+		}
+		if (!isTamed() && getTemper() < getMaxTemper() && !level().isClientSide)
+		{
+			modifyTemper(grass ? 2 : 5);
+			ate = true;
+		}
+		if (ate)
+		{
+			playSound(SoundEvents.HORSE_EAT, 1f, 0.7f);
+			gameEvent(GameEvent.EAT);
+		}
+		return ate;
+	}
+
 	@Override
 	public int getMaxSpawnClusterSize()
 	{
@@ -78,6 +146,13 @@ public class Chull extends AbstractChestedHorse
 		//this.getAge()
 
 		//todo baby chulls drop chips, adults drop marks
+	}
+
+	@Override
+	protected @NotNull Vec3 getPassengerAttachmentPoint(@NotNull Entity entity, @NotNull EntityDimensions dimensions, float partialTick)
+	{
+		final Vec3 seat = entity.getAttachments().get(EntityAttachment.VEHICLE, 0, entity.getYRot());
+		return new Vec3(0, dimensions.height() * 0.5 - 1.1 + seat.y, 0);
 	}
 
 	@Override

@@ -1,0 +1,204 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#gem",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#gem",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#gem",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#gem",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#gem",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#gem",
+          "tintindex": 0
+        }
+      },
+      "from": [
+        6,
+        5,
+        8
+      ],
+      "to": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        5,
+        4,
+        7
+      ],
+      "to": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        5,
+        3,
+        7
+      ],
+      "to": [
+        11,
+        4,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        5,
+        12,
+        7
+      ],
+      "to": [
+        11,
+        13,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        7,
+        7,
+        13
+      ],
+      "to": [
+        9,
+        9,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        6,
+        4,
+        15
+      ],
+      "to": [
+        10,
+        12,
+        16
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "gem": "surgebinding:block/gem_block",
+    "lattice": "minecraft:block/iron_bars",
+    "metal": "minecraft:block/iron_block",
+    "particle": "minecraft:block/iron_block"
+  }
+}

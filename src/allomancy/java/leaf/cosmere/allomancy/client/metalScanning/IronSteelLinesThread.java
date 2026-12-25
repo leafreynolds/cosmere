@@ -4,6 +4,7 @@
 
 package leaf.cosmere.allomancy.client.metalScanning;
 
+import leaf.cosmere.allomancy.common.entities.CoinProjectile;
 import leaf.cosmere.allomancy.common.manifestation.AllomancyIronSteel;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.CosmereTags;
@@ -15,6 +16,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -242,12 +245,18 @@ public class IronSteelLinesThread implements Runnable
 							if (entityContainsMetal(entity)
 									&& !isEntityObscured(entity, player, level))
 							{
-								nextScan.foundEntities.add(
-										entity.position().add(
-												0,
-												entity.getBoundingBox().getYsize() / 2,
-												0));
-								closestMetalThingLookedAt.set(compareVectors(entity.position().add(0, entity.getBoundingBox().getYsize() / 2, 0), player, closestMetalThingLookedAt.get()));
+								final Vec3 centre = entity.getBoundingBox().getCenter();
+								nextScan.foundEntities.add(centre);
+								ScanResult.EntityScanResult entry = new ScanResult.EntityScanResult(entity.getId(), centre);
+								if (containsMetal(entity) || entity instanceof ItemEntity || entity instanceof CoinProjectile)
+								{
+									nextScan.foundFullEntities.add(entry);
+								}
+								else if (entity instanceof LivingEntity)
+								{
+									nextScan.foundEquipmentEntities.add(entry);
+								}
+								closestMetalThingLookedAt.set(compareVectors(centre, player, closestMetalThingLookedAt.get()));
 							}
 						}
 						catch (ConcurrentModificationException coModE)
@@ -319,7 +328,7 @@ public class IronSteelLinesThread implements Runnable
 		{
 			Vec3 currVec = player.getEyePosition();
 			currVec = currVec.add(-0.75D, 0D, 0D);
-			Vec3 endPos = entity.position();
+			Vec3 endPos = entity.getBoundingBox().getCenter();
 			endPos = endPos.add(-0.75D, 0D, 0D);
 
 			// linear interpolation to see if the entity is obscured by blocks

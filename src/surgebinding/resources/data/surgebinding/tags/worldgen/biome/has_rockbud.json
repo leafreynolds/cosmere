@@ -1,0 +1,30 @@
+{
+  "values": [
+    "surgebinding:alethkar",
+    "surgebinding:alethkar_hills",
+    "surgebinding:alethkar_crags",
+    "surgebinding:jah_keved",
+    "surgebinding:jah_keved_forest",
+    "surgebinding:jah_keved_hills",
+    "surgebinding:herdaz",
+    "surgebinding:herdaz_hills",
+    "surgebinding:herdaz_crags",
+    "surgebinding:unclaimed_lowlands",
+    "surgebinding:unclaimed_hills",
+    "surgebinding:unclaimed_crags",
+    "surgebinding:shattered_plains",
+    "surgebinding:shattered_chasms",
+    "surgebinding:iri",
+    "surgebinding:iri_hills",
+    "surgebinding:thaylenah",
+    "surgebinding:makabak",
+    "surgebinding:makabak_scrub",
+    "surgebinding:horneater_foothills",
+    "surgebinding:reshi_isles",
+    "surgebinding:reshi_jungle",
+    "surgebinding:reshi_highlands",
+    "surgebinding:misted_foothills",
+    "surgebinding:misted_mountains",
+    "surgebinding:misted_summits"
+  ]
+}

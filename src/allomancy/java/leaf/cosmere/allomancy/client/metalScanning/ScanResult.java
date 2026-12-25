@@ -20,7 +20,13 @@ import java.util.Map;
  */
 public final class ScanResult
 {
+	public record EntityScanResult(int entityId, Vec3 scanCentre)
+	{
+	}
+
 	public final List<Vec3> foundEntities = new ArrayList<>();
+	public final List<EntityScanResult> foundFullEntities = new ArrayList<>();
+	public final List<EntityScanResult> foundEquipmentEntities = new ArrayList<>();
 	public final List<BlockPos> foundBlocks = new ArrayList<>();
 	public BlockScanResult targetedCluster = null;
 	public boolean hasTargetedCluster = false;
@@ -34,6 +40,8 @@ public final class ScanResult
 	public void Clear()
 	{
 		foundEntities.clear();
+		foundFullEntities.clear();
+		foundEquipmentEntities.clear();
 		foundBlocks.clear();
 		clusterResults.clear();
 		clusters.clear();
@@ -124,10 +132,12 @@ public final class ScanResult
 
 	public Vec3 finalizeClusters()
 	{
+		clusterResults.removeIf(cluster -> !cluster.isRoot());
 		clusterCenters = clusterResults.stream().map(BlockScanResult::getPosition).toList();
 
-		if (hasTargetedCluster)
+		if (hasTargetedCluster && targetedCluster != null)
 		{
+			targetedCluster = targetedCluster.getRoot();
 			return targetedCluster.getPosition();
 		}
 		return null;

@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import leaf.cosmere.api.IHasMetalType;
 import leaf.cosmere.common.Cosmere;
-import leaf.cosmere.feruchemy.common.registries.FeruchemyItems;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -187,7 +186,7 @@ public class BraceletModel extends HumanoidModel<LivingEntity>
 				buffer,
 				renderType(TEXTURE),
 				false,
-				stack.getItem() == FeruchemyItems.BANDS_OF_MOURNING.get());
+				false);
 
 		modelPartToRender.render(
 				matrixStack,

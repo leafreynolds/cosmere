@@ -1,0 +1,26 @@
+{
+  "values": [
+    "surgebinding:alethkar",
+    "surgebinding:alethkar_hills",
+    "surgebinding:jah_keved",
+    "surgebinding:jah_keved_forest",
+    "surgebinding:jah_keved_hills",
+    "surgebinding:herdaz",
+    "surgebinding:herdaz_hills",
+    "surgebinding:unclaimed_lowlands",
+    "surgebinding:unclaimed_hills",
+    "surgebinding:iri",
+    "surgebinding:iri_hills",
+    "surgebinding:thaylenah",
+    "surgebinding:babatharnam",
+    "surgebinding:babatharnam_jungle",
+    "surgebinding:reshi_isles",
+    "surgebinding:reshi_jungle",
+    "surgebinding:purelake_islands",
+    {
+      "id": "surgebinding:horneater_oceans",
+      "required": false
+    },
+    "surgebinding:makabak_scrub"
+  ]
+}

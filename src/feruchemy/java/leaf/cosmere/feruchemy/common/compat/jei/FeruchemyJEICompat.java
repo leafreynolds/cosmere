@@ -39,6 +39,7 @@ public class FeruchemyJEICompat implements IModPlugin
 				registration.registerSubtypeInterpreter(FeruchemyItems.METAL_NECKLACES.get(metalType).asItem(), CustomDataSubtypeInterpreter.ALL);
 				registration.registerSubtypeInterpreter(FeruchemyItems.METAL_RINGS.get(metalType).asItem(), CustomDataSubtypeInterpreter.ALL);
 				registration.registerSubtypeInterpreter(FeruchemyItems.METAL_BRACELETS.get(metalType).asItem(), CustomDataSubtypeInterpreter.ALL);
+				registration.registerSubtypeInterpreter(FeruchemyItems.METAL_MEDALLIONS.get(metalType).asItem(), CustomDataSubtypeInterpreter.ALL);
 			}
 		}
 	}
@@ -53,6 +54,7 @@ public class FeruchemyJEICompat implements IModPlugin
 				addItemInfoPage(reg, FeruchemyItems.METAL_NECKLACES.get(metalType).asItem());
 				addItemInfoPage(reg, FeruchemyItems.METAL_RINGS.get(metalType).asItem());
 				addItemInfoPage(reg, FeruchemyItems.METAL_BRACELETS.get(metalType).asItem());
+				addItemInfoPage(reg, FeruchemyItems.METAL_MEDALLIONS.get(metalType).asItem());
 			}
 		}
 	}

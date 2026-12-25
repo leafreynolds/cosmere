@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "surgebinding:urithiru_oathgate",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "surgebinding:oathgate_sites",
+    "kind": "urithiru",
+    "salt": 1868207302
+  }
+}

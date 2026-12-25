@@ -1,13 +1,140 @@
 {
   "variants": {
-    "state=1": {
-      "model": "surgebinding:block/prickletac1"
-    },
-    "state=2": {
-      "model": "surgebinding:block/prickletac2"
-    },
-    "state=3": {
-      "model": "surgebinding:block/prickletac3"
-    }
+    "age=0,retracted=false": [
+      {
+        "model": "surgebinding:block/prickletac_age0"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age0",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age0",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age0",
+        "y": 270
+      }
+    ],
+    "age=0,retracted=true": [
+      {
+        "model": "surgebinding:block/prickletac_age0_retracted"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age0_retracted",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age0_retracted",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age0_retracted",
+        "y": 270
+      }
+    ],
+    "age=1,retracted=false": [
+      {
+        "model": "surgebinding:block/prickletac_age1"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age1",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age1",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age1",
+        "y": 270
+      }
+    ],
+    "age=1,retracted=true": [
+      {
+        "model": "surgebinding:block/prickletac_age1_retracted"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age1_retracted",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age1_retracted",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age1_retracted",
+        "y": 270
+      }
+    ],
+    "age=2,retracted=false": [
+      {
+        "model": "surgebinding:block/prickletac_age2"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age2",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age2",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age2",
+        "y": 270
+      }
+    ],
+    "age=2,retracted=true": [
+      {
+        "model": "surgebinding:block/prickletac_age2_retracted"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age2_retracted",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age2_retracted",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age2_retracted",
+        "y": 270
+      }
+    ],
+    "age=3,retracted=false": [
+      {
+        "model": "surgebinding:block/prickletac_age3"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age3",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age3",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age3",
+        "y": 270
+      }
+    ],
+    "age=3,retracted=true": [
+      {
+        "model": "surgebinding:block/prickletac_age3_retracted"
+      },
+      {
+        "model": "surgebinding:block/prickletac_age3_retracted",
+        "y": 90
+      },
+      {
+        "model": "surgebinding:block/prickletac_age3_retracted",
+        "y": 180
+      },
+      {
+        "model": "surgebinding:block/prickletac_age3_retracted",
+        "y": 270
+      }
+    ]
   }
 }

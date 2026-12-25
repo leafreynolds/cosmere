@@ -1,0 +1,2404 @@
+{
+  "variants": {
+    "facing=east,gem=0,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=0,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=1,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=2,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=3,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=4,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=5,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=6,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=7,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=8,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=east,gem=9,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 90
+    },
+    "facing=north,gem=0,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=0,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=1,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=2,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=3,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=4,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=5,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=6,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=7,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=8,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=0": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=1": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=10": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=11": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=12": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=13": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=14": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=15": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=2": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=3": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=4": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=5": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=6": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=7": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=8": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=north,gem=9,light=9": {
+      "model": "surgebinding:block/oathgate_lamp"
+    },
+    "facing=south,gem=0,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=0,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=1,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=2,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=3,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=4,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=5,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=6,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=7,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=8,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=south,gem=9,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 180
+    },
+    "facing=west,gem=0,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=0,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=1,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=2,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=3,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=4,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=5,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=6,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=7,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=8,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=0": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=1": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=10": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=11": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=12": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=13": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=14": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=15": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=2": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=3": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=4": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=5": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=6": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=7": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=8": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    },
+    "facing=west,gem=9,light=9": {
+      "model": "surgebinding:block/oathgate_lamp",
+      "y": 270
+    }
+  }
+}

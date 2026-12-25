@@ -17,7 +17,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import static leaf.cosmere.allomancy.common.registries.AllomancyManifestations.ALLOMANCY_POWERS;
@@ -30,7 +30,7 @@ public class AllomancyKeybindings
 	public static KeyMapping ALLOMANCY_SOOTHE;
 	public static KeyMapping ALLOMANCY_RIOT;
 
-	public static final Map<Metals.MetalType, KeyMapping> ALLOMANCY_POWER = new HashMap<>();
+	public static final Map<Metals.MetalType, KeyMapping> ALLOMANCY_POWER = new EnumMap<>(Metals.MetalType.class);
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event)

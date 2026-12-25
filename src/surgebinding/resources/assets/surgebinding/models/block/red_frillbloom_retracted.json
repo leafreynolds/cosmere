@@ -1,0 +1,8 @@
+{
+  "parent": "surgebinding:block/frillbloom_retracted_base",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "fan": "surgebinding:block/red_frillbloom_closed",
+    "particle": "surgebinding:block/red_frillbloom_closed"
+  }
+}

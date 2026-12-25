@@ -36,4 +36,11 @@ repositories {
 		//Registrate (and flywheel-fabric)
 		url = "https://maven.tterrag.com/"
 	}
+	maven {
+		// Gravity API (built from tags of MoonlitJolteon/Gravity-Api-Reforged)
+		url = "https://jitpack.io"
+		content {
+			includeGroup "com.github.MoonlitJolteon"
+		}
+	}
 }

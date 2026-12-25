@@ -18,7 +18,6 @@ public class AviarLootTableGen extends BaseLootProvider
 	{
 		super(packOutput, List.of(
 				new SubProviderEntry(AviarBlockLootTableGen::new, LootContextParamSets.BLOCK)
-				//,new SubProviderEntry(ExampleEntityLootTableGen::new, LootContextParamSets.ENTITY)
 		), registries);
 	}
 }

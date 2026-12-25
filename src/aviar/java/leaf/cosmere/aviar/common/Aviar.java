@@ -51,7 +51,6 @@ public class Aviar implements IModModule
 		AviarEffects.EFFECTS.register(modBus);
 		AviarEntityTypes.ENTITY_TYPES.register(modBus);
 		AviarItems.ITEMS.register(modBus);
-		AviarManifestations.MANIFESTATIONS.register(modBus);
 		AviarCreativeTabs.CREATIVE_TABS.register(modBus);
 
 		versionNumber = new Version(ModLoadingContext.get().getActiveContainer());

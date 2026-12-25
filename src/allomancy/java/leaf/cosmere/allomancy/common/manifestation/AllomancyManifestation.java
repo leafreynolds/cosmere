@@ -1,5 +1,5 @@
 /*
- * File updated ~ 7 - 11 - 2023 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.allomancy.common.manifestation;
@@ -7,15 +7,17 @@ package leaf.cosmere.allomancy.common.manifestation;
 import leaf.cosmere.allomancy.client.AllomancyKeybindings;
 import leaf.cosmere.allomancy.common.capabilities.AllomancySpiritwebSubmodule;
 import leaf.cosmere.allomancy.common.config.AllomancyConfigs;
+import leaf.cosmere.allomancy.common.datamaps.AllomancyDataMaps;
 import leaf.cosmere.allomancy.common.registries.AllomancyStats;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.IHasMetalType;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.api.Metals;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
-import leaf.cosmere.common.charge.MetalmindChargeHelper;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +27,6 @@ import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -211,18 +212,7 @@ public class AllomancyManifestation extends Manifestation implements IHasMetalTy
 
 			if (secondsOfFeruchemyToAdd > 0)
 			{
-				final ItemStack metalmindStack =
-						MetalmindChargeHelper.adjustMetalmindChargeExact(
-								data,
-								metalType,
-								secondsOfFeruchemyToAdd,
-								true,
-								true);
-
-				if (!metalmindStack.isEmpty())
-				{
-					//compound successful
-				}
+				FeruchemyCharge.adjust(data, metalType, InvestitureUnits.fromBeu(secondsOfFeruchemyToAdd * FeruchemyCharge.BEU_PER_MODE_SECOND), true);
 			}
 		}
 	}
@@ -269,7 +259,7 @@ public class AllomancyManifestation extends Manifestation implements IHasMetalTy
 	public float getInvestitureHud(ISpiritweb spiritweb)
 	{
 		AllomancySpiritwebSubmodule allo = (AllomancySpiritwebSubmodule) spiritweb.getSubmodule(Manifestations.ManifestationTypes.ALLOMANCY);
-		final float retVal = (float)allo.getIngestedMetal(metalType)/(AllomancyConfigs.SERVER.MAX_INGESTIBLE_METAL.get()* metalType.getAllomancyBurnTimeSeconds());
+		final float retVal = (float) allo.getIngestedMetal(metalType) / (AllomancyConfigs.SERVER.MAX_INGESTIBLE_METAL.get() * AllomancyDataMaps.secondsPerNugget(metalType));
 		return retVal;
 	}
 

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "retracted=false": {
+      "model": "surgebinding:block/rosharan_grass"
+    },
+    "retracted=true": {
+      "model": "surgebinding:block/rosharan_grass_retracted"
+    }
+  }
+}

@@ -4,6 +4,18 @@
 
 package leaf.cosmere.sandmastery.common.eventHandlers;
 
+import dev.munebase.gravity_api.api.GravityChangerAPI;
+import dev.munebase.gravity_api.util.RotationUtil;
+import leaf.cosmere.sandmastery.common.utils.MiscHelper;
+import leaf.cosmere.sandmastery.common.utils.RibbonRules;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import leaf.cosmere.api.Manifestations;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.sandmastery.common.Sandmastery;
@@ -131,5 +143,76 @@ public class SandmasteryCommonEventHandler
 				sb.adjustHydration(hydration.amount());
 			}
 		});
+	}
+
+	// the defensive field: ribbons orbiting the master knock projectiles away
+	@SubscribeEvent
+	public static void onProjectileImpact(ProjectileImpactEvent event)
+	{
+		final Projectile projectile = event.getProjectile();
+		if (projectile.level().isClientSide
+				|| !(event.getRayTraceResult() instanceof EntityHitResult hit)
+				|| !(hit.getEntity() instanceof LivingEntity target)
+				|| projectile.getOwner() == target)
+		{
+			return;
+		}
+		SpiritwebCapability.get(target).ifPresent(spiritweb ->
+		{
+			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(spiritweb);
+			final double speed = projectile.getDeltaMovement().length();
+			final double maxSpeed = SandmasteryConfigs.SERVER.MAX_DEFLECT_SPEED.get();
+			//a raised shield catches what comes at its front, the rest of the field barely guards while the master holds it
+			final boolean shielded = submodule.isShieldRaised() && MiscHelper.inShieldCone(target.getLookAngle(), projectile.getDeltaMovement().reverse());
+			final double chance = shielded
+			                      ? RibbonRules.deflectChance(2 * submodule.getShieldRibbons(), speed, maxSpeed * 2)
+			                      : RibbonRules.deflectChance(submodule.fieldCount(), speed, maxSpeed) * passiveFactor(submodule);
+			if (chance <= 0 || target.getRandom().nextDouble() >= chance || !submodule.spend(spiritweb, 1))
+			{
+				return;
+			}
+			event.setCanceled(true);
+			projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-0.3));
+			projectile.hurtMarked = true;
+		});
+	}
+
+	// the defensive field soaks melee hits, less of the harder ones, and shoves the attacker back
+	@SubscribeEvent
+	public static void onIncomingDamage(LivingIncomingDamageEvent event)
+	{
+		final LivingEntity target = event.getEntity();
+		final DamageSource source = event.getSource();
+		if (target.level().isClientSide
+				|| !(source.getDirectEntity() instanceof LivingEntity attacker)
+				|| source.getEntity() != attacker
+				|| attacker == target
+				|| source.is(DamageTypeTags.IS_PROJECTILE))
+		{
+			return;
+		}
+		SpiritwebCapability.get(target).ifPresent(spiritweb ->
+		{
+			SandmasterySpiritwebSubmodule submodule = SandmasterySpiritwebSubmodule.get(spiritweb);
+			final boolean shielded = submodule.isShieldRaised() && MiscHelper.inShieldCone(target.getLookAngle(), attacker.position().subtract(target.position()));
+			final int field = shielded ? 2 * submodule.getShieldRibbons() : submodule.fieldCount();
+			final double maxAbsorb = SandmasteryConfigs.SERVER.MAX_ABSORB.get() * (shielded ? 1.5 : 1);
+			final double factor = shielded ? 1 : passiveFactor(submodule);
+			final float absorbed = (float) (RibbonRules.meleeAbsorbed(event.getAmount(), field, maxAbsorb) * factor);
+			if (absorbed <= 0 || !submodule.spend(spiritweb, absorbed * 0.5))
+			{
+				return;
+			}
+			event.setAmount(event.getAmount() - absorbed);
+			//knockback() pushes in the attacker's own frame, so give it the direction in that frame
+			final Vec3 away = RotationUtil.vecWorldToPlayer(target.position().subtract(attacker.position()), GravityChangerAPI.getGravityDirection(attacker));
+			attacker.knockback(0.2 * Math.sqrt(field) * factor, away.x, away.z);
+		});
+	}
+
+	//holding a shield takes the master's focus off the rest of the field
+	private static double passiveFactor(SandmasterySpiritwebSubmodule submodule)
+	{
+		return submodule.isShieldRaised() ? SandmasteryConfigs.SERVER.SHIELD_PASSIVE_FACTOR.get() : 1;
 	}
 }

@@ -10,13 +10,14 @@ import leaf.cosmere.api.helpers.CodecHelper;
 import leaf.cosmere.common.Cosmere;
 import leaf.cosmere.common.cap.entity.SpiritwebCapability;
 import leaf.cosmere.common.network.ICosmerePacket;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
@@ -53,12 +54,12 @@ public record SyncPushPullMessage(CompoundTag data) implements ICosmerePacket
 					boolean isPushMessage = data.contains(pushBlocks);
 					String target = isPushMessage ? pushBlocks : pullBlocks;
 
-					CodecHelper.BlockPosListCodec.decode(NbtOps.INSTANCE,
-									data.getList(target, net.minecraft.nbt.Tag.TAG_INT_ARRAY))
+					CodecHelper.Vec3ListCodec.decode(NbtOps.INSTANCE,
+									data.getList(target, Tag.TAG_LIST))
 							.resultOrPartial(CosmereAPI.logger::error)
 							.ifPresent(listINBTPair ->
 							{
-								List<BlockPos> messageBlocks = listINBTPair.getFirst();
+								List<Vec3> messageBlocks = listINBTPair.getFirst();
 
 								if (isPushMessage)
 								{

@@ -1,0 +1,55 @@
+{
+  "values": {
+    "allomancy:aluminum": {
+      "seconds_per_nugget": 30
+    },
+    "allomancy:atium": {
+      "seconds_per_nugget": 30
+    },
+    "allomancy:bendalloy": {
+      "seconds_per_nugget": 150
+    },
+    "allomancy:brass": {
+      "seconds_per_nugget": 300
+    },
+    "allomancy:bronze": {
+      "seconds_per_nugget": 450
+    },
+    "allomancy:cadmium": {
+      "seconds_per_nugget": 450
+    },
+    "allomancy:chromium": {
+      "seconds_per_nugget": 30
+    },
+    "allomancy:copper": {
+      "seconds_per_nugget": 600
+    },
+    "allomancy:duralumin": {
+      "seconds_per_nugget": 30
+    },
+    "allomancy:electrum": {
+      "seconds_per_nugget": 150
+    },
+    "allomancy:gold": {
+      "seconds_per_nugget": 150
+    },
+    "allomancy:iron": {
+      "seconds_per_nugget": 300
+    },
+    "allomancy:nicrosil": {
+      "seconds_per_nugget": 30
+    },
+    "allomancy:pewter": {
+      "seconds_per_nugget": 150
+    },
+    "allomancy:steel": {
+      "seconds_per_nugget": 300
+    },
+    "allomancy:tin": {
+      "seconds_per_nugget": 900
+    },
+    "allomancy:zinc": {
+      "seconds_per_nugget": 300
+    }
+  }
+}

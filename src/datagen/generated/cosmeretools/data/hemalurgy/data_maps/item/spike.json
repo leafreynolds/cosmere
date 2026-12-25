@@ -1,256 +1,307 @@
 {
   "values": {
     "cosmeretools:aluminum_axe": {
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 27
     },
     "cosmeretools:aluminum_hoe": {
       "metal": "aluminum"
     },
     "cosmeretools:aluminum_pickaxe": {
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 27
     },
     "cosmeretools:aluminum_shovel": {
-      "metal": "aluminum"
+      "metal": "aluminum",
+      "nuggets": 9
     },
     "cosmeretools:aluminum_sword": {
       "metal": "aluminum"
     },
     "cosmeretools:atium_axe": {
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 27
     },
     "cosmeretools:atium_hoe": {
       "metal": "atium"
     },
     "cosmeretools:atium_pickaxe": {
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 27
     },
     "cosmeretools:atium_shovel": {
-      "metal": "atium"
+      "metal": "atium",
+      "nuggets": 9
     },
     "cosmeretools:atium_sword": {
       "metal": "atium"
     },
     "cosmeretools:bendalloy_axe": {
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 27
     },
     "cosmeretools:bendalloy_hoe": {
       "metal": "bendalloy"
     },
     "cosmeretools:bendalloy_pickaxe": {
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 27
     },
     "cosmeretools:bendalloy_shovel": {
-      "metal": "bendalloy"
+      "metal": "bendalloy",
+      "nuggets": 9
     },
     "cosmeretools:bendalloy_sword": {
       "metal": "bendalloy"
     },
     "cosmeretools:brass_axe": {
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 27
     },
     "cosmeretools:brass_hoe": {
       "metal": "brass"
     },
     "cosmeretools:brass_pickaxe": {
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 27
     },
     "cosmeretools:brass_shovel": {
-      "metal": "brass"
+      "metal": "brass",
+      "nuggets": 9
     },
     "cosmeretools:brass_sword": {
       "metal": "brass"
     },
     "cosmeretools:bronze_axe": {
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 27
     },
     "cosmeretools:bronze_hoe": {
       "metal": "bronze"
     },
     "cosmeretools:bronze_pickaxe": {
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 27
     },
     "cosmeretools:bronze_shovel": {
-      "metal": "bronze"
+      "metal": "bronze",
+      "nuggets": 9
     },
     "cosmeretools:bronze_sword": {
       "metal": "bronze"
     },
     "cosmeretools:cadmium_axe": {
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 27
     },
     "cosmeretools:cadmium_hoe": {
       "metal": "cadmium"
     },
     "cosmeretools:cadmium_pickaxe": {
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 27
     },
     "cosmeretools:cadmium_shovel": {
-      "metal": "cadmium"
+      "metal": "cadmium",
+      "nuggets": 9
     },
     "cosmeretools:cadmium_sword": {
       "metal": "cadmium"
     },
     "cosmeretools:chromium_axe": {
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 27
     },
     "cosmeretools:chromium_hoe": {
       "metal": "chromium"
     },
     "cosmeretools:chromium_pickaxe": {
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 27
     },
     "cosmeretools:chromium_shovel": {
-      "metal": "chromium"
+      "metal": "chromium",
+      "nuggets": 9
     },
     "cosmeretools:chromium_sword": {
       "metal": "chromium"
     },
     "cosmeretools:copper_axe": {
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 27
     },
     "cosmeretools:copper_hoe": {
       "metal": "copper"
     },
     "cosmeretools:copper_pickaxe": {
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 27
     },
     "cosmeretools:copper_shovel": {
-      "metal": "copper"
+      "metal": "copper",
+      "nuggets": 9
     },
     "cosmeretools:copper_sword": {
       "metal": "copper"
     },
     "cosmeretools:duralumin_axe": {
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 27
     },
     "cosmeretools:duralumin_hoe": {
       "metal": "duralumin"
     },
     "cosmeretools:duralumin_pickaxe": {
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 27
     },
     "cosmeretools:duralumin_shovel": {
-      "metal": "duralumin"
+      "metal": "duralumin",
+      "nuggets": 9
     },
     "cosmeretools:duralumin_sword": {
       "metal": "duralumin"
     },
     "cosmeretools:electrum_axe": {
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 27
     },
     "cosmeretools:electrum_hoe": {
       "metal": "electrum"
     },
     "cosmeretools:electrum_pickaxe": {
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 27
     },
     "cosmeretools:electrum_shovel": {
-      "metal": "electrum"
+      "metal": "electrum",
+      "nuggets": 9
     },
     "cosmeretools:electrum_sword": {
       "metal": "electrum"
     },
     "cosmeretools:lerasatium_axe": {
-      "metal": "lerasatium"
+      "metal": "lerasatium",
+      "nuggets": 27
     },
     "cosmeretools:lerasatium_hoe": {
       "metal": "lerasatium"
     },
     "cosmeretools:lerasatium_pickaxe": {
-      "metal": "lerasatium"
+      "metal": "lerasatium",
+      "nuggets": 27
     },
     "cosmeretools:lerasatium_shovel": {
-      "metal": "lerasatium"
+      "metal": "lerasatium",
+      "nuggets": 9
     },
     "cosmeretools:lerasatium_sword": {
       "metal": "lerasatium"
     },
     "cosmeretools:lerasium_axe": {
-      "metal": "lerasium"
+      "metal": "lerasium",
+      "nuggets": 27
     },
     "cosmeretools:lerasium_hoe": {
       "metal": "lerasium"
     },
     "cosmeretools:lerasium_pickaxe": {
-      "metal": "lerasium"
+      "metal": "lerasium",
+      "nuggets": 27
     },
     "cosmeretools:lerasium_shovel": {
-      "metal": "lerasium"
+      "metal": "lerasium",
+      "nuggets": 9
     },
     "cosmeretools:lerasium_sword": {
       "metal": "lerasium"
     },
     "cosmeretools:nicrosil_axe": {
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 27
     },
     "cosmeretools:nicrosil_hoe": {
       "metal": "nicrosil"
     },
     "cosmeretools:nicrosil_pickaxe": {
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 27
     },
     "cosmeretools:nicrosil_shovel": {
-      "metal": "nicrosil"
+      "metal": "nicrosil",
+      "nuggets": 9
     },
     "cosmeretools:nicrosil_sword": {
       "metal": "nicrosil"
     },
     "cosmeretools:pewter_axe": {
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 27
     },
     "cosmeretools:pewter_hoe": {
       "metal": "pewter"
     },
     "cosmeretools:pewter_pickaxe": {
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 27
     },
     "cosmeretools:pewter_shovel": {
-      "metal": "pewter"
+      "metal": "pewter",
+      "nuggets": 9
     },
     "cosmeretools:pewter_sword": {
       "metal": "pewter"
     },
     "cosmeretools:steel_axe": {
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 27
     },
     "cosmeretools:steel_hoe": {
       "metal": "steel"
     },
     "cosmeretools:steel_pickaxe": {
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 27
     },
     "cosmeretools:steel_shovel": {
-      "metal": "steel"
+      "metal": "steel",
+      "nuggets": 9
     },
     "cosmeretools:steel_sword": {
       "metal": "steel"
     },
     "cosmeretools:tin_axe": {
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 27
     },
     "cosmeretools:tin_hoe": {
       "metal": "tin"
     },
     "cosmeretools:tin_pickaxe": {
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 27
     },
     "cosmeretools:tin_shovel": {
-      "metal": "tin"
+      "metal": "tin",
+      "nuggets": 9
     },
     "cosmeretools:tin_sword": {
       "metal": "tin"
     },
     "cosmeretools:zinc_axe": {
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 27
     },
     "cosmeretools:zinc_hoe": {
       "metal": "zinc"
     },
     "cosmeretools:zinc_pickaxe": {
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 27
     },
     "cosmeretools:zinc_shovel": {
-      "metal": "zinc"
+      "metal": "zinc",
+      "nuggets": 9
     },
     "cosmeretools:zinc_sword": {
       "metal": "zinc"

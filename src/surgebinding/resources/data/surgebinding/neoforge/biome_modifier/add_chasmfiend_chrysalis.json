@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "surgebinding:shattered_plains",
+  "features": "surgebinding:chasmfiend_chrysalis",
+  "step": "surface_structures"
+}

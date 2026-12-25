@@ -10,12 +10,8 @@ import leaf.cosmere.surgebinding.common.capabilities.IBondData;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 
@@ -27,8 +23,6 @@ public class NightbloodItem extends SwordItem implements IBondableItem
 	protected final float attackDamage;
 	protected final float attackSpeedIn;
 
-	private ItemAttributeModifiers attributeModifiers = null;
-	protected static final UUID NIGHTBLOOD_SURGE_UUID = UUID.fromString("CB3F55D3-4865-4180-A497-9C13A33DB5CC");
 
 	public NightbloodItem(Tier tier, int attackDamageIn, float attackSpeedIn, Properties builderIn)
 	{
@@ -122,27 +116,6 @@ public class NightbloodItem extends SwordItem implements IBondableItem
 			}
 		}
 		super.inventoryTick(pStack, pLevel, pEntity, pItemSlot, pIsSelected);
-	}
-
-	/**
-	 * Gets a map of item attribute modifiers, used by damage when used as melee weapon.
-	 */
-	@Override
-	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
-	{
-		if (attributeModifiers == null)
-		{
-			attributeModifiers = ItemAttributeModifiers.builder()
-					.add(Attributes.ATTACK_DAMAGE,
-							new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage, AttributeModifier.Operation.ADD_VALUE),
-							EquipmentSlotGroup.MAINHAND)
-					.add(Attributes.ATTACK_SPEED,
-							new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedIn, AttributeModifier.Operation.ADD_VALUE),
-							EquipmentSlotGroup.MAINHAND)
-					.build();
-		}
-
-		return attributeModifiers;
 	}
 
 	@Override

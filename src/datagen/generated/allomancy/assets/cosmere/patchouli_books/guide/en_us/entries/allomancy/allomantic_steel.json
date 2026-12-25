@@ -9,7 +9,11 @@
     },
     {
       "type": "text",
-      "text": "If they pushed on something lighter, the object would move. Clever use of Steelpushing can lead to a pseudo flight through use of small metal objects, such as coins or nuggets. Many coinshots generally carry around a pouch of coins, for ease of access. A Coinshot can access their abilities by pressing $(k:key.cosmere.allomancy.push)$() Steel is the external pushing metal and one of four physical metals (alongside Iron, Pewter, and Tin)"
+      "text": "If they pushed on something lighter, the object would move. Clever use of Steelpushing can lead to a pseudo flight through use of small metal objects, such as coins or nuggets. Many coinshots generally carry around a pouch of coins, for ease of access. Steel is the external pushing metal and one of four physical metals (alongside Iron, Pewter, and Tin). "
+    },
+    {
+      "type": "text",
+      "text": "A Coinshot can access their abilities by pressing $(k:key.cosmere.allomancy.push)$(). By double-tapping $(k:key.jump)$(), one can enter a 'Steelflight' mode which lasts until touching the ground again. Steer this mode with $(k:key.forward)$(), $(k:key.left)$(), $(k:key.back)$(), and $(k:key.right)$()."
     },
     {
       "type": "relations",

@@ -1,6 +1,5 @@
 /*
- * File updated ~ 19 - 11 - 2023 ~ Leaf
- * File updated ~ 2 - 5 - 2025 ~ SoaringEaqle
+ * File updated ~ 30 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.common.cap.entity;
@@ -40,6 +39,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -68,9 +68,9 @@ public class SpiritwebCapability implements ISpiritweb
 	@OnlyIn(Dist.CLIENT)
 	private SpiritwebHud spiritwebHud;
 
-	public List<BlockPos> pushBlocks = new ArrayList<>(4);
+	public List<Vec3> pushBlocks = new ArrayList<>(4);
 	public List<Integer> pushEntities = new ArrayList<>(4);
-	public List<BlockPos> pullBlocks = new ArrayList<>(4);
+	public List<Vec3> pullBlocks = new ArrayList<>(4);
 	public List<Integer> pullEntities = new ArrayList<>(4);
 	public int pushPullWeight = 1;
 
@@ -149,12 +149,12 @@ public class SpiritwebCapability implements ISpiritweb
 		}
 
 		CompoundTag powerSaveList = new CompoundTag();
-		for(PowerSaveState saveState: powerSaveStorage)
+		for (PowerSaveState saveState : powerSaveStorage)
 		{
 			CompoundTag data = new CompoundTag();
-			for(Manifestation manifest: saveState.manifestations.keySet())
+			for (Manifestation manifest : saveState.manifestations.keySet())
 			{
-				data.putInt(manifest.getRegistryName().toString(),saveState.manifestations.get(manifest));
+				data.putInt(manifest.getRegistryName().toString(), saveState.manifestations.get(manifest));
 			}
 			powerSaveList.put(Integer.toString(saveState.num), data);
 		}
@@ -219,16 +219,16 @@ public class SpiritwebCapability implements ISpiritweb
 		if (nbt.contains("PowerSaveStates"))
 		{
 			CompoundTag saveNBT = (CompoundTag) nbt.get("PowerSaveStates");
-			for(PowerSaveState state : powerSaveStorage)
+			for (PowerSaveState state : powerSaveStorage)
 			{
 				CompoundTag data = (CompoundTag) saveNBT.get(Integer.toString(state.num));
 
-				if(data == null)
+				if (data == null)
 				{
 					continue;
 				}
 
-				HashMap<Manifestation,Integer> manifestations = new HashMap<>();
+				HashMap<Manifestation, Integer> manifestations = new HashMap<>();
 
 				for (Manifestation manifestation : CosmereAPI.manifestationRegistry())
 				{
@@ -631,7 +631,9 @@ public class SpiritwebCapability implements ISpiritweb
 		for (int i = 0; i < type.getNumberOfManifestations(); i++)
 		{
 			if (hasManifestation(type.getManifestation(i)))
+			{
 				return true;
+			}
 		}
 		return false;
 	}
@@ -748,7 +750,9 @@ public class SpiritwebCapability implements ISpiritweb
 		for (Manifestation manifestation : CosmereAPI.manifestationRegistry())
 		{
 			if (manifestation == ManifestationRegistry.NONE.getManifestation())
+			{
 				continue;
+			}
 			if (hasManifestation(manifestation))
 			{
 				list.add(manifestation);
@@ -761,7 +765,7 @@ public class SpiritwebCapability implements ISpiritweb
 	public HashMap<Manifestation, Integer> getManifestationsAndModes(boolean ignoreTemporaryPower, boolean ignoreInactivePower)
 	{
 		HashMap<Manifestation, Integer> list = new HashMap<>();
-		for (Manifestation manifestation: CosmereAPI.manifestationRegistry())
+		for (Manifestation manifestation : CosmereAPI.manifestationRegistry())
 		{
 			if (manifestation == ManifestationRegistry.NONE.getManifestation())
 			{
@@ -820,7 +824,9 @@ public class SpiritwebCapability implements ISpiritweb
 		final int pMax = manifestation.modeMax(this);
 		final int pMin = manifestation.modeMin(this);
 		mode = Mth.clamp(mode, pMin, pMax);
-		int lastMode = MANIFESTATIONS_MODE.put(manifestation, mode);
+		//a manifestation with no mode yet,
+		//or one removed on deactivate
+		int lastMode = Objects.requireNonNullElse(MANIFESTATIONS_MODE.put(manifestation, mode), 0);
 		manifestation.onModeChange(this, lastMode);
 	}
 
@@ -901,13 +907,15 @@ public class SpiritwebCapability implements ISpiritweb
 	public AbstractWidget getSpiritwebHud()
 	{
 		if (spiritwebHud == null && livingEntity instanceof Player player)
+		{
 			spiritwebHud = new SpiritwebHud(player);
+		}
 		return spiritwebHud;
 	}
 
 	public void saveNewState(int num)
 	{
-		if(num < 0 || num > 8)
+		if (num < 0 || num > 8)
 		{
 			return;
 		}
@@ -917,7 +925,7 @@ public class SpiritwebCapability implements ISpiritweb
 	public void activatePowerState(int num)
 	{
 		//
-		if(num < 0 || num > 8)
+		if (num < 0 || num > 8)
 		{
 			return;
 		}
@@ -948,7 +956,7 @@ public class SpiritwebCapability implements ISpiritweb
 			 */
 			for (var manifest : manifestations.keySet())
 			{
-				if(!spiritweb.MANIFESTATIONS_MODE.containsKey(manifest))
+				if (!spiritweb.MANIFESTATIONS_MODE.containsKey(manifest))
 				{
 					return false;
 				}

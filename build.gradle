@@ -76,7 +76,8 @@ ext {
 			"jade_version"     : jade_version_range,
 			"jei_version"      : jei_version_range,
 			"curios_version"   : curios_version_range,
-			"dynamickeybinds_version": dynamickeybinds_version_range
+			"dynamickeybinds_version": dynamickeybinds_version_range,
+			"gravity_api_version": gravity_api_version_range
 	]
 }
 
@@ -115,6 +116,11 @@ sourceSets {
 		compileClasspath += main.output + api.output
 	}
 	runData {
+		compileClasspath += runMain.compileClasspath
+		runtimeClasspath += runMain.runtimeClasspath
+	}
+	//client run only, fml finds mods on the jvm classpath so dev mods need their own source set
+	clientRun {
 		compileClasspath += runMain.compileClasspath
 		runtimeClasspath += runMain.runtimeClasspath
 	}
@@ -375,6 +381,7 @@ neoForge {
 		}
 		client {
 			client()
+			sourceSet = sourceSets.clientRun
 			systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
 			if (project.hasProperty('mc_uuid')) {
 				programArguments.addAll '--uuid', project.getProperty('mc_uuid')
@@ -401,6 +408,10 @@ neoForge {
 			type = "gameTestServer"
 			gameDirectory = file('runGameTests')
 			systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
+			// map preview images from the roshar tests, slow
+			if (project.hasProperty('roshar_previews')) {
+				systemProperty 'cosmere.rosharPreviews', 'true'
+			}
 		}
 		data {
 			data()

@@ -8,6 +8,15 @@
     "surgebinding:small_sapphire_bud",
     "surgebinding:sapphire_cluster",
     "surgebinding:budding_sapphire",
+    "surgebinding:gem_cutting_station",
+    "surgebinding:oathgate_keyhole",
+    "surgebinding:oathgate_lamp",
+    "surgebinding:hardened_crem",
+    "surgebinding:packed_crem",
+    "surgebinding:pale_packed_crem",
+    "surgebinding:dark_packed_crem",
+    "surgebinding:crem_cobble",
+    "surgebinding:chasmfiend_chrysalis",
     "surgebinding:smokestone_block",
     "surgebinding:smokestone_ore",
     "surgebinding:deepslate_smokestone_ore",
@@ -29,9 +38,13 @@
     "surgebinding:heliodor_block",
     "surgebinding:heliodor_ore",
     "surgebinding:deepslate_heliodor_ore",
-    "surgebinding:lavis_polyp",
     "surgebinding:prickletac",
-    "surgebinding:rockbud_variant",
-    "surgebinding:vinebud"
+    "surgebinding:rockbud",
+    "surgebinding:orange_shalebark",
+    "surgebinding:yellow_shalebark",
+    "surgebinding:blue_shalebark",
+    "surgebinding:red_shalebark",
+    "surgebinding:large_rockbud",
+    "surgebinding:frost_rockbud"
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fingermoss": {
+      "conditions": {
+        "items": [
+          {
+            "items": "surgebinding:fingermoss"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "surgebinding:magenta_dye_from_fingermoss"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fingermoss"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "surgebinding:magenta_dye_from_fingermoss"
+    ]
+  }
+}

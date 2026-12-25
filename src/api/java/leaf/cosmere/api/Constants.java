@@ -37,7 +37,6 @@ public class Constants
 	public static class NBT
 	{
 
-		public static final String CHARGE_LEVEL = "charge_level";
 
 		public static final String ATTUNED_PLAYER = "attuned_player";
 		public static final String ATTUNED_PLAYER_NAME = "attuned_player_name";
@@ -61,6 +60,7 @@ public class Constants
 		public static final String BRACELET = "_bracelet";
 		public static final String RING = "_ring";
 		public static final String NECKLACE = "_necklace";
+		public static final String MEDALLION = "_medallion";
 		public static final String INGOT = "_ingot";
 		public static final String NUGGET = "_nugget";
 		public static final String SPIKE = "_spike";
@@ -111,6 +111,10 @@ public class Constants
 		public static final String KEY_SHARDBLADE = "key.cosmere.stormlight.shardblade";
 		public static final String KEY_REQUEST_STORMLIGHT = "key.cosmere.stormlight.request_stormlight";
 		public static final String KEY_DISPATCH_STORMLIGHT = "key.cosmere.stormlight.dispatch_stormlight";
+		public static final String KEY_LASH = "key.cosmere.stormlight.lash";
+		public static final String KEY_UNLASH = "key.cosmere.stormlight.unlash";
+		public static final String KEY_LASH_MODIFIER = "key.cosmere.stormlight.lash_modifier";
+		public static final String KEY_REDIRECT_MODIFIER = "key.cosmere.stormlight.redirect_modifier";
 		public static final String TOOLTIP_ITEM_INFO = "tooltip.item.info.";
 		public static final String CONTAINED_POWERS_FOUND = "tooltip.cosmere.power.found";
 

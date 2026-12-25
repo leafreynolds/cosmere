@@ -6,11 +6,13 @@ package leaf.cosmere.feruchemy.common.loot;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import leaf.cosmere.api.Constants;
+import leaf.cosmere.api.IHasMetalType;
 import leaf.cosmere.api.Metals;
-import leaf.cosmere.api.helpers.StackNBTHelper;
+import leaf.cosmere.api.investiture.IInvestitureStore;
 import leaf.cosmere.common.cap.item.CosmereItemCapabilities;
-import leaf.cosmere.common.charge.IChargeable;
+import leaf.cosmere.common.datamaps.CosmereDataMaps;
+import leaf.cosmere.common.datamaps.MetalmindProperties;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import leaf.cosmere.feruchemy.common.registries.FeruchemyLootFunctions;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import java.util.List;
+import java.util.Optional;
 
 public class InvestMetalmindLootFunction extends LootItemConditionalFunction
 {
@@ -41,32 +44,32 @@ public class InvestMetalmindLootFunction extends LootItemConditionalFunction
 	@Override
 	protected ItemStack run(ItemStack stack, LootContext lootContext)
 	{
-		final IChargeable chargeable = CosmereItemCapabilities.getChargeable(stack);
+		final IInvestitureStore store = CosmereItemCapabilities.getInvestitureStore(stack);
+		final Metals.MetalType metalType = metalOf(stack);
 
-		if (chargeable == null)
+		//only metal stores get invested, and nicrosil holds powers rather than charge
+		if (store == null || metalType == null || !metalType.hasFeruchemicalEffect() || metalType == Metals.MetalType.NICROSIL)
 		{
 			return stack;
 		}
-
-		final Metals.MetalType metalType = chargeable.getChargeMetalType(stack);
-
-		//chargeables that aren't made of a metal at all (gemstones, sand jars) never get invested
-		if (metalType == null || !metalType.hasFeruchemicalEffect() || metalType == Metals.MetalType.NICROSIL)
-		{
-			return stack;
-		}
-
-		int maxCharge = chargeable.getMaxCharge(stack);
 
 		final int strengthBeforeLuck = 2 + lootContext.getRandom().nextInt(8);
-
 		final float strengthLevel = Mth.clamp(strengthBeforeLuck + lootContext.getLuck(), 1, 10);
 
-		chargeable.setCharge(stack, (int) Mth.lerp(strengthLevel / 10, 1, maxCharge));
-
-		StackNBTHelper.setUuid(stack, Constants.NBT.ATTUNED_PLAYER, Constants.NBT.UNKEYED_UUID);
-		StackNBTHelper.setString(stack, Constants.NBT.ATTUNED_PLAYER_NAME, "Unkeyed"); // todo translation
+		//found metalminds are unkeyed so whoever finds them can tap them
+		long amount = (long) Mth.lerp(strengthLevel / 10, 1, store.capacity());
+		store.insert(FeruchemyCharge.key(metalType, Optional.empty()), amount, false);
 
 		return stack;
+	}
+
+	private static Metals.MetalType metalOf(ItemStack stack)
+	{
+		if (stack.getItem() instanceof IHasMetalType hasMetalType)
+		{
+			return hasMetalType.getMetalType();
+		}
+		MetalmindProperties properties = CosmereDataMaps.getMetalmindProperties(stack.getItem());
+		return properties != null ? properties.metal() : null;
 	}
 }

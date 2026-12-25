@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "surgebinding:block/hardened_crem_height2"
+    },
+    "layers=2": {
+      "model": "surgebinding:block/hardened_crem_height4"
+    },
+    "layers=3": {
+      "model": "surgebinding:block/hardened_crem_height6"
+    },
+    "layers=4": {
+      "model": "surgebinding:block/hardened_crem_height8"
+    },
+    "layers=5": {
+      "model": "surgebinding:block/hardened_crem_height10"
+    },
+    "layers=6": {
+      "model": "surgebinding:block/hardened_crem_height12"
+    },
+    "layers=7": {
+      "model": "surgebinding:block/hardened_crem_height14"
+    },
+    "layers=8": {
+      "model": "surgebinding:block/hardened_crem_height16"
+    }
+  }
+}

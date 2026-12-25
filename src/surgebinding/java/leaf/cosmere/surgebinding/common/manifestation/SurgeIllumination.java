@@ -9,6 +9,8 @@ import leaf.cosmere.api.Roshar;
 import leaf.cosmere.api.helpers.EffectsHelper;
 import leaf.cosmere.api.spiritweb.ISpiritweb;
 import leaf.cosmere.surgebinding.common.capabilities.SurgebindingSpiritwebSubmodule;
+import leaf.cosmere.surgebinding.common.config.SurgebindingConfigs;
+import leaf.cosmere.surgebinding.common.config.SurgebindingServerConfig;
 import leaf.cosmere.surgebinding.common.registries.SurgebindingManifestations;
 import net.minecraft.world.effect.MobEffects;
 
@@ -31,7 +33,7 @@ public class SurgeIllumination extends SurgebindingManifestation
 				sg.isActive(data))
 		{
 			SurgebindingSpiritwebSubmodule submodule = (SurgebindingSpiritwebSubmodule) data.getSubmodule(Manifestations.ManifestationTypes.SURGEBINDING);
-			if (submodule.adjustStormlight(-2, true))
+			if (submodule.spendStormlight(SurgebindingServerConfig.units(SurgebindingConfigs.SERVER.ILLUMINATION_BEU_PER_TICK), true))
 			{
 				data.getLiving().addEffect(EffectsHelper.getNewEffect(MobEffects.NIGHT_VISION, 9, 60));
 			}

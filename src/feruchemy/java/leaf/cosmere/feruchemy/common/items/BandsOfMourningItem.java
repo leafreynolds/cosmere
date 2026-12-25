@@ -1,5 +1,5 @@
 /*
- * File updated ~ 23 - 8 - 2026 ~ Leaf
+ * File updated ~ 29 - 11 - 2026 ~ Leaf
  */
 
 package leaf.cosmere.feruchemy.common.items;
@@ -10,7 +10,10 @@ import leaf.cosmere.api.IHasMetalType;
 import leaf.cosmere.api.Metals;
 import leaf.cosmere.api.helpers.CompoundNBTHelper;
 import leaf.cosmere.api.helpers.StackNBTHelper;
+import leaf.cosmere.api.investiture.InvestitureKey;
+import leaf.cosmere.api.investiture.InvestitureUnits;
 import leaf.cosmere.api.manifestation.Manifestation;
+import leaf.cosmere.common.investiture.FeruchemyCharge;
 import leaf.cosmere.feruchemy.common.Feruchemy;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -21,9 +24,15 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.SlotContext;
 
-public class BandsOfMourningItem extends BraceletMetalmindItem
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+//worn in the medallion slot
+public class BandsOfMourningItem extends MedallionMetalmindItem
 {
 	private static final String STORED_INVESTITURE = "StoredInvestiture";
+	private static final double CAPACITY_BEU = 100_000;
 
 	public BandsOfMourningItem()
 	{
@@ -34,7 +43,11 @@ public class BandsOfMourningItem extends BraceletMetalmindItem
 	public void addFilled(CreativeModeTab.Output output)
 	{
 		ItemStack fullPower = new ItemStack(this);
-		setCharge(fullPower, getMaxCharge(fullPower));
+		long perMetal = getInvestitureCapacity(fullPower) / feruchemicalMetals().size();
+		for (Metals.MetalType metal : feruchemicalMetals())
+		{
+			getStore(fullPower).insert(FeruchemyCharge.key(metal, Optional.empty()), perMetal, false);
+		}
 
 		CompoundTag nbt = StackNBTHelper.getCompound(fullPower, STORED_INVESTITURE, false);
 
@@ -54,15 +67,27 @@ public class BandsOfMourningItem extends BraceletMetalmindItem
 	}
 
 	@Override
-	public float getMaxChargeModifier()
+	public long getInvestitureCapacity(ItemStack stack)
 	{
-		return 1;
+		return InvestitureUnits.fromBeu(CAPACITY_BEU);
 	}
 
 	@Override
-	public int getMaxCharge(ItemStack stack)
+	public boolean acceptsInvestiture(ItemStack stack, InvestitureKey key)
 	{
-		return Integer.MAX_VALUE - 100;
+		return feruchemicalMetals().stream().anyMatch(metal -> FeruchemyCharge.isChargeFor(key, metal));
+	}
+
+	//unkeyed and keyed charge for each metal
+	@Override
+	public int getMaxInvestitureKinds(ItemStack stack)
+	{
+		return feruchemicalMetals().size() * 2;
+	}
+
+	private static List<Metals.MetalType> feruchemicalMetals()
+	{
+		return Arrays.stream(Metals.MetalType.values()).filter(Metals.MetalType::hasFeruchemicalEffect).toList();
 	}
 
 

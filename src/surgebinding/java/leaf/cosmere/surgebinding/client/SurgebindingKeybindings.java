@@ -18,7 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import static leaf.cosmere.api.Constants.Strings.KEY_SHARDBLADE;
@@ -33,8 +33,12 @@ public class SurgebindingKeybindings
 	public static KeyMapping SHARDBLADE;
 	public static KeyMapping REQUEST_STORMLIGHT;
 	public static KeyMapping DISPATCH_STORMLIGHT;
+	public static KeyMapping LASH;
+	public static KeyMapping UNLASH;
+	public static KeyMapping REDIRECT_MODIFIER;
+	public static KeyMapping LASH_MODIFIER;
 
-	public static final Map<Roshar.Surges, KeyMapping> SURGEBINDING_POWER = new HashMap<>();
+	public static final Map<Roshar.Surges, KeyMapping> SURGEBINDING_POWER = new EnumMap<>(Roshar.Surges.class);
 
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event)
@@ -53,6 +57,10 @@ public class SurgebindingKeybindings
 		event.register(SHARDBLADE = new KeyMapping(KEY_SHARDBLADE, GLFW.GLFW_KEY_X, KEYS_SURGEBINDING_CATEGORY));
 		REQUEST_STORMLIGHT = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_REQUEST_STORMLIGHT_DEF);
 		DISPATCH_STORMLIGHT = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_DISPATCH_STORMLIGHT_DEF);
+		LASH = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_LASH_DEF);
+		UNLASH = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_UNLASH_DEF);
+		REDIRECT_MODIFIER = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_REDIRECT_MODIFIER_DEF);
+		LASH_MODIFIER = PowerKeyMappings.register(event, SurgebindingManifestations.KEY_LASH_MODIFIER_DEF);
 	}
 
 }

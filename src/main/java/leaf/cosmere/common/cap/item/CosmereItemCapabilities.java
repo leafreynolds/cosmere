@@ -4,8 +4,8 @@
 
 package leaf.cosmere.common.cap.item;
 
+import leaf.cosmere.api.investiture.IInvestitureStore;
 import leaf.cosmere.common.Cosmere;
-import leaf.cosmere.common.charge.IChargeable;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 
@@ -13,16 +13,16 @@ import javax.annotation.Nullable;
 
 public final class CosmereItemCapabilities
 {
-	public static final ItemCapability<IChargeable, Void> CHARGEABLE =
-			ItemCapability.createVoid(Cosmere.rl("chargeable"), IChargeable.class);
+	public static final ItemCapability<IInvestitureStore, Void> INVESTITURE_STORE =
+			ItemCapability.createVoid(Cosmere.rl("investiture_store"), IInvestitureStore.class);
 
 	private CosmereItemCapabilities()
 	{
 	}
 
 	@Nullable
-	public static IChargeable getChargeable(ItemStack stack)
+	public static IInvestitureStore getInvestitureStore(ItemStack stack)
 	{
-		return stack.isEmpty() ? null : stack.getCapability(CHARGEABLE);
+		return stack.isEmpty() ? null : stack.getCapability(INVESTITURE_STORE);
 	}
 }

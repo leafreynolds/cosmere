@@ -4,6 +4,7 @@
 
 package leaf.cosmere.feruchemy.common;
 
+import leaf.cosmere.feruchemy.common.eventHandlers.FeruchemyModBusEventHandler;
 import leaf.cosmere.api.CosmereAPI;
 import leaf.cosmere.api.IModModule;
 import leaf.cosmere.api.ISpiritwebSubmodule;
@@ -49,6 +50,8 @@ public class Feruchemy implements IModModule
 		FeruchemyLootFunctions.LOOT_FUNCTIONS.register(modBus);
 		FeruchemyEffects.EFFECTS.register(modBus);
 		FeruchemyCreativeTabs.CREATIVE_TABS.register(modBus);
+
+		FeruchemyModBusEventHandler.addDataMapCapabilities();
 
 		//Set our version number to match the neoforge.mods.toml file, which matches the one in our build.gradle
 		versionNumber = new Version(ModLoadingContext.get().getActiveContainer());

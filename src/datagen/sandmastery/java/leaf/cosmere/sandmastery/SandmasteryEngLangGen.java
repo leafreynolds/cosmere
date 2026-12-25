@@ -80,6 +80,7 @@ public class SandmasteryEngLangGen extends LanguageProvider
 	private void addEntities()
 	{
 		add("entity.sandmastery.diem_target", "Diem Target");
+		add("entity.sandmastery.sand_decoy", "Sand Decoy");
 	}
 
 	private void addAdvancements()
@@ -144,7 +145,54 @@ public class SandmasteryEngLangGen extends LanguageProvider
 	{
 		add("gui.sandmastery.sand_pouch.taking_black", "Black");
 		add("gui.sandmastery.sand_pouch.taking_white", "White");
-		add("gui.sandmastery.ribbons_free", "Ribbons free: %s");
+		add("gui.sandmastery.ribbons", "Ribbons");
+		add("gui.sandmastery.banner.stair", "Stair");
+		add("gui.sandmastery.banner.shield", "Shield");
+		add("gui.sandmastery.banner.wall", "Wall");
+		add("gui.sandmastery.banner.building", "Building");
+		add("gui.sandmastery.banner.decoy", "Decoy");
+		add("gui.sandmastery.build_guide.title", "Build Guide");
+		add("gui.sandmastery.build_guide.parts", "Parts %s/%s");
+		add("gui.sandmastery.build_guide.unplaced", " (not placed)");
+		add("gui.sandmastery.build_guide.add", "Add");
+		add("gui.sandmastery.build_guide.remove", "Remove");
+		add("gui.sandmastery.build_guide.clear", "Clear");
+		add("gui.sandmastery.build_guide.shape", "Shape: %s");
+		add("gui.sandmastery.build_guide.shape.circle", "Circle");
+		add("gui.sandmastery.build_guide.shape.sphere", "Sphere");
+		add("gui.sandmastery.build_guide.shape.dome", "Dome");
+		add("gui.sandmastery.build_guide.shape.line", "Line");
+		add("gui.sandmastery.build_guide.shape.rectangle", "Rectangle");
+		add("gui.sandmastery.build_guide.shape.box", "Box");
+		add("gui.sandmastery.build_guide.shape.cylinder", "Cylinder");
+		add("gui.sandmastery.build_guide.shape.polygon", "Polygon");
+		add("gui.sandmastery.build_guide.size.radius_x", "Radius X");
+		add("gui.sandmastery.build_guide.size.radius_z", "Radius Z");
+		add("gui.sandmastery.build_guide.size.radius_up", "Radius up");
+		add("gui.sandmastery.build_guide.size.radius", "Radius");
+		add("gui.sandmastery.build_guide.size.length", "Length");
+		add("gui.sandmastery.build_guide.size.width", "Width");
+		add("gui.sandmastery.build_guide.size.depth", "Depth");
+		add("gui.sandmastery.build_guide.size.height", "Height");
+		add("gui.sandmastery.build_guide.size.sides", "Sides");
+		add("gui.sandmastery.build_guide.size.rotation", "Rotation");
+		add("gui.sandmastery.build_guide.upright", "Upright");
+		add("gui.sandmastery.build_guide.flat", "Flat");
+		add("gui.sandmastery.build_guide.rotate", "Rotate 90°");
+		add("gui.sandmastery.build_guide.mode.scaffold", "Solidify as: scaffold");
+		add("gui.sandmastery.build_guide.mode.offhand", "Solidify as: offhand block");
+		add("gui.sandmastery.build_guide.hint", "Tap Building to place the selected part where you look, hold it to solidify. Shift steps by 5");
+		add("gui.sandmastery.in_reserve", "In Reserve");
+		add("gui.sandmastery.dormant", "Dormant: %s");
+		add("gui.sandmastery.ribbon_charge", "Sand");
+		add("gui.sandmastery.hydration", "Water");
+		add("gui.sandmastery.booster_hint", "Hold %s to pull your reserve into the powers you are using");
+		add("gui.sandmastery.allocate_hint", "Left click adds a dormant ribbon, right click returns one. Hold to keep going, Shift moves 5");
+		add("gui.sandmastery.banner.elevate", "Elevate");
+		add("gui.sandmastery.banner.platform", "Platform");
+		add("gui.sandmastery.banner.launch", "Launch");
+		add("gui.sandmastery.banner.strike", "Strike");
+		add("gui.sandmastery.banner.cushion", "Cushion");
 
 		add(DiemRank.ACOLENT.getTranslationKey(), "Acolent");
 		add(DiemRank.UNDERFEN.getTranslationKey(), "Underfen");
@@ -290,8 +338,13 @@ public class SandmasteryEngLangGen extends LanguageProvider
 		//KeyBindings
 		add(KEY_SANDMASTERY_LAUNCH, "Use Launch Mastery");
 		add(KEY_SANDMASTERY_ELEVATE, "Use Elevate Mastery");
-		add(KEY_SANDMASTERY_PROJECTILE, "Use Projectile Mastery");
+		add(KEY_SANDMASTERY_STRIKE, "Use Strike Mastery");
 		add(KEY_SANDMASTERY_PLATFORM, "Use Platform Mastery");
+		add(KEY_SANDMASTERY_BOOST, "Boost Sand Mastery");
+		add(KEY_SANDMASTERY_WALL, "Use Wall Mastery");
+		add(KEY_SANDMASTERY_SHIELD, "Use Shield Mastery");
+		add(KEY_SANDMASTERY_BUILDING, "Use Building Mastery");
+		add(KEY_SANDMASTERY_DECOY, "Use Decoy Mastery");
 	}
 
 	private void addStats()

@@ -1,0 +1,8 @@
+{
+  "parent": "surgebinding:block/frillbloom_tall_base",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "fan": "surgebinding:block/yellow_frillbloom",
+    "particle": "surgebinding:block/yellow_frillbloom"
+  }
+}

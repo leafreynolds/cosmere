@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "retracted=true,tall=true": {
+      "model": "surgebinding:block/orange_frillbloom_retracted"
+    },
+    "retracted=true,tall=false": {
+      "model": "surgebinding:block/orange_frillbloom_retracted"
+    },
+    "retracted=false,tall=true": {
+      "model": "surgebinding:block/orange_frillbloom_tall"
+    },
+    "retracted=false,tall=false": {
+      "model": "surgebinding:block/orange_frillbloom"
+    }
+  }
+}

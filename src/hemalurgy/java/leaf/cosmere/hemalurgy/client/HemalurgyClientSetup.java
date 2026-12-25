@@ -32,7 +32,8 @@ public class HemalurgyClientSetup
 	@SubscribeEvent
 	public static void init(final FMLClientSetupEvent event)
 	{
-		HemalurgyRenderers.register();
+		//queued since client setup runs mods in parallel
+		event.enqueueWork(HemalurgyRenderers::register);
 	}
 
 

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "surgebinding:horneater_oceans",
+  "features": "surgebinding:horneater_lake",
+  "step": "lakes"
+}

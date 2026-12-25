@@ -9,6 +9,7 @@ package leaf.cosmere.surgebinding;
 import leaf.cosmere.api.helpers.RegistryHelper;
 import leaf.cosmere.api.providers.IItemProvider;
 import leaf.cosmere.surgebinding.common.Surgebinding;
+import leaf.cosmere.surgebinding.common.items.KnobweedSapItem;
 import leaf.cosmere.surgebinding.common.items.NightbloodItem;
 import leaf.cosmere.surgebinding.common.items.ShardbladeItem;
 import leaf.cosmere.surgebinding.common.items.ShardplateCurioItem;
@@ -72,6 +73,11 @@ public class SurgebindingItemModelsGen extends ItemModelProvider
 				complexItem(path, "shardplate_helmet", "shardplate_helmet_visor");
 				continue;
 			}
+			else if (item instanceof KnobweedSapItem)
+			{
+				knobweedSap(path);
+				continue;
+			}
 
 
 			//else normal item texture rules apply
@@ -91,6 +97,28 @@ public class SurgebindingItemModelsGen extends ItemModelProvider
 		return this.getBuilder(path)
 				.parent(new ModelFile.UncheckedModelFile("item/generated"))
 				.texture("layer0", modLoc("item/" + texturePath));
+	}
+
+	//fill vanilla bottle with sap
+	private void knobweedSap(String path)
+	{
+		final ItemModelBuilder sap = sapInBottle(path, path);
+		for (int rows = 1; rows < KnobweedSapItem.SAP_ROWS; rows++)
+		{
+			final String level = path + "_level_" + rows;
+			sap.override()
+					.predicate(KnobweedSapItem.FILL, rows)
+					.model(sapInBottle(level, level))
+					.end();
+		}
+	}
+
+	private ItemModelBuilder sapInBottle(String path, String sapTexture)
+	{
+		return this.getBuilder(path)
+				.parent(new ModelFile.UncheckedModelFile("item/generated"))
+				.texture("layer0", modLoc("item/" + sapTexture))
+				.texture("layer1", mcLoc("item/potion"));
 	}
 
 	public ItemModelBuilder complexItem(String path, String texturePath1, String texturePath2)

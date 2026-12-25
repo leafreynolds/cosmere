@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/duralumin"
+            "items": "#c:nuggets/duralumin"
           }
         ]
       },

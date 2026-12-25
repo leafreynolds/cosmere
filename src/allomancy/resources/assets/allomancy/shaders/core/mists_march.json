@@ -1,0 +1,9 @@
+{
+    "vertex": "allomancy:mists_march",
+    "fragment": "allomancy:mists_march",
+    "samplers": [
+        { "name": "DepthSampler" }
+    ],
+    "uniforms": [
+    ]
+}

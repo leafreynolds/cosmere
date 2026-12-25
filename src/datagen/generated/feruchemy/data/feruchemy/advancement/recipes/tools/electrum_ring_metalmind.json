@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/electrum"
+            "items": "#c:nuggets/electrum"
           }
         ]
       },

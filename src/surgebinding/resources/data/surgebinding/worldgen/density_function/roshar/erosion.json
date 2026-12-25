@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "surgebinding:roshar_map",
+          "channel": "erosion"
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.3,
+          "argument2": {
+            "type": "minecraft:shifted_noise",
+            "noise": "minecraft:erosion",
+            "shift_x": "minecraft:shift_x",
+            "shift_y": 0.0,
+            "shift_z": "minecraft:shift_z",
+            "xz_scale": 0.125,
+            "y_scale": 0.0
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "surgebinding:roshar_map",
+          "channel": "mountain"
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.55,
+          "argument2": {
+            "type": "minecraft:shifted_noise",
+            "noise": "minecraft:continentalness",
+            "shift_x": "minecraft:shift_x",
+            "shift_y": 0.0,
+            "shift_z": "minecraft:shift_z",
+            "xz_scale": 0.06,
+            "y_scale": 0.0
+          }
+        }
+      }
+    }
+  }
+}
