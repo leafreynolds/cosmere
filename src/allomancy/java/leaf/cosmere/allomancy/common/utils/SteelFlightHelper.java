@@ -525,13 +525,6 @@ public final class SteelFlightHelper
 		// make sure that background scanner always has a range
 		IronSteelLinesThread.getInstance().setScanRange(range);
 
-		boolean pushKeyDown = !screenOpen && PowerKeyMappings.isDown(AllomancyKeybindings.ALLOMANCY_STEEL_PUSH);
-		if (!pushKeyDown)
-		{
-			sendIfChanged(true, false, Vec3.ZERO, Collections.emptyList(), Collections.emptyList(), 1);
-			return;
-		}
-
 		Direction gravity = GravityChangerAPI.getGravityDirection(player);
 		Vec3 desiredDir = computeDesiredDirection(
 				player.getYRot(),

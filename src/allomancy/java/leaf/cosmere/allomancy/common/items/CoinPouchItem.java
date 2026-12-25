@@ -103,7 +103,7 @@ public class CoinPouchItem extends ProjectileWeaponItem
 				((ServerPlayer) player).openMenu(container, buf -> buf.writeBoolean(true));
 			}
 		}
-		else if (player.level().isClientSide && PowerKeyMappings.isDown(AllomancyKeybindings.ALLOMANCY_STEEL_PUSH))
+		else if (player.level().isClientSide && (PowerKeyMappings.isDown(AllomancyKeybindings.ALLOMANCY_STEEL_PUSH) || inSteelFlight))
 		{
 			//assume they wanna shoot a projectile
 			//so let them tell the server
